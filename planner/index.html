@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fffdf6;--ink:#22306b;--dark:#1c1f26;--pink:#c2185b;--soft:#5b6488;--red:#c0392b;--pk:#ffd6e3;--yl:#ffe58a;--bl:#d9e2f5;--gr:#dfeedd;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Mali,system-ui,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 18px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:30px;color:var(--dark);font-weight:600;line-height:1.5}.mk{background:linear-gradient(transparent 60%,var(--pk) 60%)}
+.kick{color:var(--pink);font-weight:600;font-size:14px}
+.sub{color:var(--soft);font-size:14px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:inherit;font-size:14px;border:0;border-radius:999px;padding:8px 14px;background:#f3eee3;color:var(--ink);cursor:pointer;min-height:40px}
+nav button[aria-selected=true]{background:var(--pk);color:var(--pink);font-weight:600}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:18px;box-shadow:0 6px 24px rgba(34,48,107,.08);padding:18px 20px}
+h2{margin:0 0 8px;font-size:19px;color:var(--dark);font-weight:600;line-height:1.5}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1ece2}.item:last-child{border:0}
+.item .t{flex:1;min-width:0}.item .t b{font-weight:600;color:var(--dark)}.tag{font-size:12px;border-radius:999px;padding:1px 9px;font-weight:600;white-space:nowrap}
+.d1{background:var(--pk);color:var(--pink)}.d3{background:var(--bl);color:#2a4d9b}.d7{background:var(--gr);color:#2f6b2a}.d21{background:var(--yl);color:#7a5a00}
+.late{color:var(--red);font-size:12px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--pink);cursor:pointer}
+form{display:grid;gap:8px}label{font-size:13px;color:var(--soft)}
+input[type=text],input[type=date],select{font:inherit;font-size:15px;width:100%;border:1.5px solid #ece6d8;border-radius:10px;padding:8px 10px;background:#fffdf8;color:var(--ink);min-height:42px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px;background:var(--ink);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:#f3eee3;color:var(--ink)}.btn.pk{background:var(--pink)}
+.err{color:var(--red);font-size:13px;min-height:1em}
+.count{display:flex;gap:10px;flex-wrap:wrap}.cd{flex:1;min-width:140px;background:#fffaf0;border-radius:14px;padding:10px 14px}
+.cd .num{font-size:30px;font-weight:600;color:var(--red);line-height:1.3}
+.empty{color:#9b8fa8;font-size:14px;padding:8px 0}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}@media(max-width:600px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.day{background:#fffaf0;border-radius:12px;padding:8px;min-height:84px;font-size:12px}.day .h{font-weight:600;color:var(--pink)}.day.today{background:var(--pk)}
+.dot{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pro{position:relative;opacity:.95}.lock{font-size:12px;background:var(--yl);color:#7a5a00;border-radius:999px;padding:1px 9px;font-weight:600;margin-left:6px}
+.del{border:0;background:none;color:#b3a9b9;cursor:pointer;font-size:18px;min-width:36px;min-height:36px}
+.bar{height:10px;background:#f1ece2;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
+a{color:var(--pink)}
+.hide{display:none}
+</style></head><body><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><a href="/" style="color:inherit;font-weight:600;text-decoration:none">← Study Kit</a><div id="auth"></div></div><header><div><div class="kick">Study Kit</div><h1>Study <span class="mk">Planner</span></h1><div class="sub">จดว่าเรียนอะไรวันไหน แล้วระบบจัดรอบทบทวน D1 D3 D7 D21 ให้</div></div>
+<nav role="tablist"><button role="tab" aria-selected="true" data-v="today">วันนี้</button><button role="tab" aria-selected="false" data-v="lec">เลคเชอร์</button><button role="tab" aria-selected="false" data-v="exam">วันสอบ</button><button role="tab" aria-selected="false" data-v="tools">เครื่องมือ</button></nav></header>
+
+<section id="v-today" class="grid">
+ <div class="card"><h2>ต้องทบทวน<span class="mk">วันนี้</span></h2><div id="due"></div></div>
+ <div style="display:grid;gap:16px;align-content:start">
+  <div class="card"><h2>นับถอยหลัง</h2><div id="cdn" class="count"></div></div>
+  <div class="card"><h2>ความคืบหน้า</h2><div id="prog"></div></div>
+ </div>
+ <div class="card" style="grid-column:1/-1"><h2>14 วันข้างหน้า</h2><div id="days" class="days"></div></div>
+</section>
+
+<section id="v-lec" class="grid hide">
+ <div class="card"><h2>เพิ่มเลคเชอร์</h2>
+  <form id="fl" novalidate><div class="row2"><div><label for="ls">วิชา / block</label><input id="ls" type="text" placeholder="เช่น HRU-1"></div><div><label for="ld">วันที่เรียน (D0)</label><input id="ld" type="date"></div></div>
+  <div><label for="lt">ชื่อเลคเชอร์</label><input id="lt" type="text" placeholder="เช่น Micturition"></div>
+  <div class="err" id="le" role="alert"></div><button class="btn pk" type="submit">เพิ่ม และจัดรอบทบทวน</button></form></div>
+ <div class="card"><h2>เลคเชอร์ทั้งหมด</h2><div id="ll"></div></div>
+</section>
+
+<section id="v-exam" class="grid hide">
+ <div class="card"><h2>เพิ่มวันสอบ</h2>
+  <form id="fe" novalidate><div><label for="en">ชื่อการสอบ</label><input id="en" type="text" placeholder="เช่น Block exam HRU"></div><div><label for="ed">วันสอบ</label><input id="ed" type="date"></div>
+  <div class="err" id="ee" role="alert"></div><button class="btn pk" type="submit">เพิ่มวันสอบ</button></form></div>
+ <div class="card"><h2>วันสอบทั้งหมด</h2><div id="el"></div></div>
+</section>
+
+<section id="v-tools" class="grid hide">
+ <div class="card"><h2>ส่งรอบทบทวนเข้าปฏิทิน</h2><div class="sub">ดาวน์โหลดไฟล์ .ics แล้วเปิดด้วย Google Calendar หรือ Apple Calendar จะมีแจ้งเตือนทุกรอบ</div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ics">ดาวน์โหลด .ics</button><button class="btn alt" id="bk">สำรองข้อมูล (.json)</button></div><div class="err" id="te" role="status"></div></div>
+ <div class="card"><h2>จดเลคเชอร์</h2><div class="sub">แปลงสไลด์ 1 หน้า เป็นหน้า Cornell พร้อมพิมพ์</div><p><a href="/generator">เปิด Cornell Note Generator</a></p></div>
+ <div class="card pro"><h2>แจ้งเตือนทาง LINE<span class="lock">Pro</span></h2><div class="sub">เช้าทุกวันส่งรายการที่ต้องทบทวนเข้า LINE (ยังไม่เปิดในเวอร์ชันนี้)</div></div>
+ <div class="card"><h2>ซิงก์ข้ามเครื่อง</h2><div class="sub" id="syncmsg">เข้าสู่ระบบด้วย Google (มุมขวาบน) แล้วข้อมูลจะตามไปทุกเครื่อง</div></div>
+</section>
+</div>
+<script>
+const GAP=[1,3,7,21],KEY='studyplanner.v1';
+let S={lec:[],exam:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+if(!S.lec.length&&!S.exam.length){const t=new Date();const iso=d=>{const x=new Date(t);x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+ S={lec:[{id:1,s:'HRU-1',t:'ตัวอย่าง: Micturition',d:iso(-3),done:{1:true}},{id:2,s:'HRU-1',t:'ตัวอย่าง: Renal metabolism',d:iso(-1),done:{}},{id:3,s:'Endo',t:'ตัวอย่าง: Thyroid hormone',d:iso(-7),done:{1:true,3:true}}],exam:[{id:4,n:'ตัวอย่าง: Block exam',d:iso(18)}],demo:true}}
+let cloudT=null;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(window.SK&&SK.user&&!S.demo){clearTimeout(cloudT);cloudT=setTimeout(()=>SK.save('planner',S).catch(e=>console.warn(e)),600)}};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return d};
+const diff=d=>Math.round((d-today())/864e5);
+const fmt=d=>d.toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function reviews(){const o=[];S.lec.forEach(l=>GAP.forEach(g=>o.push({l,g,date:add(l.d,g),done:!!(l.done||{})[g]})));return o}
+function render(){
+ const R=reviews(),T=today();
+ const due=R.filter(r=>!r.done&&r.date<=T).sort((a,b)=>a.date-b.date);
+ document.getElementById('due').innerHTML=due.length?due.map(r=>{const late=-diff(r.date);return`<label class="item"><input type="checkbox" data-l="${r.l.id}" data-g="${r.g}"><span class="t"><b>${esc(r.l.t)}</b><br><span class="sub">${esc(r.l.s)}</span>${late>0?` <span class="late">เลยมา ${late} วัน</span>`:''}</span><span class="tag d${r.g}">D${r.g}</span></label>`}).join(''):'<div class="empty">วันนี้ไม่มีรอบทบทวน ไปเรียนเรื่องใหม่ได้เลย</div>';
+ const ex=S.exam.filter(e=>diff(pd(e.d))>=0).sort((a,b)=>pd(a.d)-pd(b.d));
+ document.getElementById('cdn').innerHTML=ex.length?ex.slice(0,3).map(e=>`<div class="cd"><div class="num">${diff(pd(e.d))}</div><div>วัน ถึง <b>${esc(e.n)}</b></div><div class="sub">${fmt(pd(e.d))}</div></div>`).join(''):'<div class="empty">ยังไม่มีวันสอบ เพิ่มได้ที่แท็บวันสอบ</div>';
+ const past=R.filter(r=>r.date<=T),dn=past.filter(r=>r.done).length,pc=past.length?Math.round(dn/past.length*100):0;
+ document.getElementById('prog').innerHTML=`<div class="sub">ทำรอบที่ถึงกำหนดแล้ว ${dn}/${past.length} รอบ</div><div class="bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><div class="sub" style="margin-top:6px">${S.lec.length} เลคเชอร์ ทบทวนครบ 4 รอบแล้ว ${S.lec.filter(l=>GAP.every(g=>(l.done||{})[g])).length} เรื่อง</div>`;
+ let h='';for(let i=0;i<14;i++){const d=new Date(T);d.setDate(d.getDate()+i);const it=R.filter(r=>+r.date===+d&&!r.done),eo=S.exam.filter(e=>+pd(e.d)===+d);
+  h+=`<div class="day ${i?'':'today'}"><div class="h">${i?d.toLocaleDateString('th-TH',{weekday:'short',day:'numeric'}):'วันนี้'}</div>${eo.map(e=>`<span class="dot" style="color:var(--red);font-weight:600">สอบ ${esc(e.n)}</span>`).join('')}${it.map(r=>`<span class="dot">D${r.g} ${esc(r.l.t)}</span>`).join('')}</div>`}
+ document.getElementById('days').innerHTML=h;
+ document.getElementById('ll').innerHTML=S.lec.length?[...S.lec].sort((a,b)=>pd(b.d)-pd(a.d)).map(l=>`<div class="item"><span class="t"><b>${esc(l.t)}</b><br><span class="sub">${esc(l.s)} เรียน ${fmt(pd(l.d))}</span></span>${GAP.map(g=>`<span class="tag d${g}" style="${(l.done||{})[g]?'':'opacity:.35'}" title="${fmt(add(l.d,g))}">D${g}</span>`).join('')}<button class="del" aria-label="ลบ ${esc(l.t)}" data-dl="${l.id}">×</button></div>`).join(''):'<div class="empty">ยังไม่มีเลคเชอร์</div>';
+ document.getElementById('el').innerHTML=S.exam.length?[...S.exam].sort((a,b)=>pd(a.d)-pd(b.d)).map(e=>`<div class="item"><span class="t"><b>${esc(e.n)}</b><br><span class="sub">${fmt(pd(e.d))} (อีก ${diff(pd(e.d))} วัน)</span></span><button class="del" aria-label="ลบ ${esc(e.n)}" data-de="${e.id}">×</button></div>`).join(''):'<div class="empty">ยังไม่มีวันสอบ</div>';
+}
+function clearDemo(){if(S.demo){S={lec:[],exam:[]}}}
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset.l){const l=S.lec.find(x=>x.id==c.dataset.l);l.done=l.done||{};l.done[c.dataset.g]=c.checked;save();setTimeout(render,250)}});
+document.addEventListener('click',e=>{const b=e.target;
+ if(b.dataset.dl){S.lec=S.lec.filter(x=>x.id!=b.dataset.dl);save();render()}
+ if(b.dataset.de){S.exam=S.exam.filter(x=>x.id!=b.dataset.de);save();render()}
+ if(b.dataset.v){document.querySelectorAll('nav button').forEach(n=>n.setAttribute('aria-selected',n===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',s.id!=='v-'+b.dataset.v))}});
+const ld=document.getElementById('ld');ld.value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+['ls','lt','ld'].forEach(i=>document.getElementById(i).addEventListener('input',()=>document.getElementById('le').textContent=''));
+['en','ed'].forEach(i=>document.getElementById(i).addEventListener('input',()=>document.getElementById('ee').textContent=''));
+document.getElementById('fl').addEventListener('submit',e=>{e.preventDefault();const s=ls.value.trim(),t=lt.value.trim(),d=ld.value;
+ if(!t||!d){document.getElementById('le').textContent='ใส่ชื่อเลคเชอร์และวันที่เรียนก่อน';return}
+ clearDemo();S.lec.push({id:Date.now(),s:s||'ไม่ระบุวิชา',t,d,done:{}});save();lt.value='';render();document.getElementById('le').textContent='เพิ่มแล้ว รอบแรก D1 คือ '+fmt(add(d,1))});
+document.getElementById('fe').addEventListener('submit',e=>{e.preventDefault();const n=en.value.trim(),d=ed.value;
+ if(!n||!d){document.getElementById('ee').textContent='ใส่ชื่อการสอบและวันสอบก่อน';return}
+ clearDemo();S.exam.push({id:Date.now(),n,d});save();en.value='';render()});
+let dl=null;(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null)).then(d=>dl=d).catch(()=>{});
+async function saveFile(name,text,type){const blob=new Blob([text],{type});if(dl){await dl.save({filename:name,data:blob})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}}
+const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+document.getElementById('ics').onclick=async()=>{const R=reviews().filter(r=>!r.done&&r.date>=today());const te=document.getElementById('te');
+ if(!R.length&&!S.exam.length){te.textContent='ยังไม่มีรอบทบทวนที่จะเกิดขึ้น';return}
+ let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//StudyKit//Planner//TH\r\n';const st=ymd(new Date())+'T000000Z';
+ R.forEach((r,i)=>{const e=new Date(r.date);e.setDate(e.getDate()+1);s+=`BEGIN:VEVENT\r\nUID:sk-${r.l.id}-${r.g}@studykit\r\nDTSTAMP:${st}\r\nDTSTART;VALUE=DATE:${ymd(r.date)}\r\nDTEND;VALUE=DATE:${ymd(e)}\r\nSUMMARY:ทบทวน D${r.g}: ${r.l.t}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:ทบทวน\r\nTRIGGER:PT8H\r\nEND:VALARM\r\nEND:VEVENT\r\n`});
+ S.exam.forEach(x=>{const d=pd(x.d),e=new Date(d);e.setDate(e.getDate()+1);s+=`BEGIN:VEVENT\r\nUID:sk-ex-${x.id}@studykit\r\nDTSTAMP:${st}\r\nDTSTART;VALUE=DATE:${ymd(d)}\r\nDTEND;VALUE=DATE:${ymd(e)}\r\nSUMMARY:สอบ ${x.n}\r\nEND:VEVENT\r\n`});
+ s+='END:VCALENDAR\r\n';try{await saveFile('study-reviews.ics',s,'text/calendar');te.textContent='ดาวน์โหลดแล้ว '+R.length+' รอบทบทวน'}catch(e){te.textContent='ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'}};
+document.getElementById('bk').onclick=()=>saveFile('study-planner-backup.json',JSON.stringify(S,null,1),'application/json');
+render();
+(function hook(){if(!window.SK)return setTimeout(hook,200);SK.onUser(async u=>{const m=document.getElementById('syncmsg');
+ if(!u){if(m)m.textContent=SK.ready?'เข้าสู่ระบบด้วย Google (มุมขวาบน) แล้วข้อมูลจะตามไปทุกเครื่อง':'ยังไม่ได้ตั้งค่า Firebase ข้อมูลเก็บในเครื่องนี้เท่านั้น';return}
+ try{const c=await SK.load('planner');if(c&&Array.isArray(c.lec)){S=c;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if(!S.demo){await SK.save('planner',S)}
+ if(m)m.textContent='ซิงก์อยู่กับ '+(u.email||'บัญชี Google');render()}catch(e){console.warn(e);if(m)m.textContent='ซิงก์ไม่สำเร็จ ข้อมูลยังเก็บในเครื่องนี้'}})})();
+</script><script type="module" src="/auth.js"></script></body></html>

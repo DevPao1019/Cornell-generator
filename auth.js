@@ -1,0 +1,44 @@
+import { firebaseConfig } from "/firebase-config.js";
+const V = "10.12.2", B = `https://www.gstatic.com/firebasejs/${V}/`;
+const ready = !String(firebaseConfig.apiKey || "").startsWith("YOUR");
+let user = null, fa = null, fs = null, auth = null, db = null;
+const subs = [];
+const SK = window.SK = {
+  ready, get user() { return user; },
+  onUser(cb) { subs.push(cb); if (inited) cb(user); },
+  async login() {
+    if (!ready) { alert("ยังไม่ได้ตั้งค่า Firebase (ดูไฟล์ README)"); return; }
+    try { await fa.signInWithPopup(auth, new fa.GoogleAuthProvider()); }
+    catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") await fa.signInWithRedirect(auth, new fa.GoogleAuthProvider()); else if (e.code !== "auth/popup-closed-by-user") alert("เข้าสู่ระบบไม่สำเร็จ: " + e.code); }
+  },
+  logout() { return fa && fa.signOut(auth); },
+  async load(key) { if (!user) return null; const s = await fs.getDoc(fs.doc(db, "users", user.uid, "data", key)); return s.exists() ? s.data().v : null; },
+  async save(key, v) { if (!user) return; await fs.setDoc(fs.doc(db, "users", user.uid, "data", key), { v, at: fs.serverTimestamp() }); }
+};
+let inited = false;
+function widget() {
+  const el = document.getElementById("auth"); if (!el) return;
+  el.innerHTML = user
+    ? `<span class="sk-u">${user.photoURL ? `<img src="${user.photoURL}" alt="" referrerpolicy="no-referrer">` : ""}<span>${(user.displayName || user.email || "").replace(/</g, "&lt;")}</span></span><button type="button" class="sk-b alt" id="sk-out">ออกจากระบบ</button>`
+    : `<button type="button" class="sk-b" id="sk-in"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>เข้าสู่ระบบด้วย Google</button>`;
+  const i = document.getElementById("sk-in"), o = document.getElementById("sk-out");
+  if (i) i.onclick = SK.login; if (o) o.onclick = SK.logout;
+}
+const css = document.createElement("style");
+css.textContent = `#auth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sk-b{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;border:1.5px solid #e6dfd0;background:#fff;color:#22306b;border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}.sk-b.alt{background:transparent}.sk-b:focus-visible{outline:2px solid #c2185b;outline-offset:2px}.sk-u{display:inline-flex;align-items:center;gap:8px;font-size:14px}.sk-u img{width:28px;height:28px;border-radius:50%}`;
+document.head.appendChild(css);
+function fire() { inited = true; widget(); subs.forEach(cb => { try { cb(user); } catch (e) { console.error(e); } }); }
+if (!ready) { fire(); }
+else {
+  try {
+    const [app, a, f] = await Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]);
+    fa = a; fs = f;
+    const ap = app.initializeApp(firebaseConfig); auth = a.getAuth(ap); db = f.getFirestore(ap);
+    a.getRedirectResult(auth).catch(() => {});
+    a.onAuthStateChanged(auth, async u => {
+      user = u;
+      if (u) { try { await f.setDoc(f.doc(db, "users", u.uid), { email: u.email, name: u.displayName, lastLogin: f.serverTimestamp() }, { merge: true }); } catch (e) { console.warn(e); } }
+      fire();
+    });
+  } catch (e) { console.error("Firebase load failed", e); fire(); }
+}
