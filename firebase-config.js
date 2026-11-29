@@ -1,8 +1,9 @@
-// วางค่าจาก Firebase Console > Project settings > Your apps > Web app ตรงนี้
-// ถ้ายังเป็น YOUR_... อยู่ เว็บยังใช้ได้ปกติ แค่ปุ่ม Login จะยังไม่ทำงาน
+// ค่าจาก Firebase Console > Project settings > Your apps
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBhwaYVIIvPbxEDjgqvv96WCtxfbnEIswc",
+  authDomain: "study-kit-e874e.firebaseapp.com",
+  projectId: "study-kit-e874e",
+  storageBucket: "study-kit-e874e.firebasestorage.app",
+  messagingSenderId: "487267352691",
+  appId: "1:487267352691:web:a4186942d37062093daa06"
 };
