@@ -38,10 +38,35 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--pink);outl
 .del{border:0;background:none;color:#b3a9b9;cursor:pointer;font-size:18px;min-width:36px;min-height:36px}
 .bar{height:10px;background:#f1ece2;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
 a{color:var(--pink)}
+textarea{font:inherit;font-size:14px;width:100%;border:1.5px solid #ece6d8;border-radius:10px;padding:8px 10px;background:#fffdf8;color:var(--ink)}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.pchips:empty{display:none}
+.pcchip{font:inherit;font-size:14px;border:1.5px solid #ece6d8;background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}.pcchip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pimp{margin-top:14px;border-top:1.5px dashed #ece6d8;padding-top:14px;display:grid;gap:14px}
+.pst{display:flex;gap:12px;align-items:flex-start}.pn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pk);color:var(--pink);font-weight:600;display:grid;place-items:center}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pbtn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:var(--bl);color:#2a4d9b;cursor:pointer}
+.pflash{margin-top:10px;background:var(--gr);color:#2f6b2a;border-radius:12px;padding:8px 12px;font-size:14px}
+details.pl{border-top:1px solid #f1ece2}details.pl:first-of-type{border-top:0}
+details.pl>summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 2px;cursor:pointer}details.pl>summary::-webkit-details-marker{display:none}
+details.pl>summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:8px}
+.pdate{flex:none;width:72px;font-size:13px;color:var(--soft);line-height:1.4}.pdate b{color:var(--pink);font-size:15px}
+details.pl>summary .t{flex:1;min-width:0}details.pl>summary .t b{color:var(--dark);font-weight:600}
+details.pl.hi .pdate{border-left:3px solid var(--yl);padding-left:6px}
+.pring{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:radial-gradient(#fff 58%,transparent 60%),conic-gradient(var(--pink) calc(var(--p)*1%),#f1ece2 0)}
+.pbody{padding:2px 0 14px 84px}@media(max-width:600px){.pbody{padding-left:0}}
+.pdet{margin:0 0 8px;color:var(--soft)}
+.ppath{list-style:none;margin:0;padding:0;position:relative}
+.ppath>li{position:relative;padding:0 0 14px 26px}.ppath>li:before{content:"";position:absolute;left:5px;top:8px;width:12px;height:12px;border-radius:50%;border:2px solid #d8cfe0;background:#fff}
+.ppath>li:after{content:"";position:absolute;left:11px;top:24px;bottom:2px;width:2px;background:#eee7f0}.ppath>li:last-child:after{display:none}
+.ppath>li.ok:before{background:var(--pink);border-color:var(--pink)}
+.ph{font-weight:600;color:var(--pink)}
+.pobj{margin:2px 0 6px;padding-left:20px}.pkw{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.pkw span{background:#fffaf0;border:1px solid #f1e6c8;border-radius:999px;padding:1px 10px;font-size:13px}
+.pstep-c{display:inline-flex;gap:8px;align-items:center;margin-top:6px;font-size:14px;color:var(--ink);cursor:pointer;min-height:36px}
+.prev{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:13px;cursor:pointer;opacity:.55;min-height:36px}.pchip.on,.pchip.due{opacity:1}.pchip.due{box-shadow:0 0 0 2px var(--red)}.pchip input{width:16px;height:16px}
 .hide{display:none}
 </style></head><body><div class="wrap">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><a href="/" style="color:inherit;font-weight:600;text-decoration:none">← Study Kit</a><div id="auth"></div></div><header><div><div class="kick">Study Kit</div><h1>Study <span class="mk">Planner</span></h1><div class="sub">จดว่าเรียนอะไรวันไหน แล้วระบบจัดรอบทบทวน D1 D3 D7 D21 ให้</div></div>
-<nav role="tablist"><button role="tab" aria-selected="true" data-v="today">วันนี้</button><button role="tab" aria-selected="false" data-v="lec">เลคเชอร์</button><button role="tab" aria-selected="false" data-v="exam">วันสอบ</button><button role="tab" aria-selected="false" data-v="tools">เครื่องมือ</button></nav></header>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><a href="/" style="color:inherit;font-weight:600;text-decoration:none">← Study Kit</a><div id="auth"></div></div><header><div><div class="kick">Study Kit</div><h1>Study <span class="mk">Planner</span></h1><div class="sub">เส้นทางเรียนของแต่ละคาบ และรอบทบทวน D1 D3 D7 D21 ในที่เดียว</div></div>
+<nav role="tablist"><button role="tab" aria-selected="true" data-v="today">วันนี้</button><button role="tab" aria-selected="false" data-v="path">เส้นทางเรียน</button><button role="tab" aria-selected="false" data-v="lec">เลคเชอร์</button><button role="tab" aria-selected="false" data-v="exam">วันสอบ</button><button role="tab" aria-selected="false" data-v="tools">เครื่องมือ</button></nav></header>
 
 <section id="v-today" class="grid">
  <div class="card"><h2>ต้องทบทวน<span class="mk">วันนี้</span></h2><div id="due"></div></div>
@@ -50,6 +75,18 @@ a{color:var(--pink)}
   <div class="card"><h2>ความคืบหน้า</h2><div id="prog"></div></div>
  </div>
  <div class="card" style="grid-column:1/-1"><h2>14 วันข้างหน้า</h2><div id="days" class="days"></div></div>
+</section>
+
+<section id="v-path" class="hide">
+ <div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2 style="margin:0">Learning <span class="mk">Paths</span></h2><div class="sub">เอาตารางเรียนหรือคู่มือบทเรียนมาทำเป็นเส้นทางของแต่ละคาบ รอบทบทวนเชื่อมกับ Planner ให้เอง</div></div><button type="button" class="btn pk" id="popen">นำเข้าวิชา</button></div>
+  <div id="pchips" class="pchips"></div>
+  <div id="pimp" hidden class="pimp">
+   <div class="pst"><span class="pn">1</span><div><b>ก๊อป prompt ไปใช้กับ Claude หรือ ChatGPT</b><div class="sub">วาง prompt แล้วแนบตารางเรียน คู่มือบทเรียน หรือรูปถ่ายตารางก็ได้</div><div class="pbtns"><button type="button" class="pbtn" id="pcopyg">ก๊อป prompt ทำคู่มือบทเรียน</button></div></div></div>
+   <div class="pst"><span class="pn">2</span><div style="flex:1;min-width:0"><label for="pin"><b style="color:var(--ink)">วางผลที่ได้ (JSON) ตรงนี้</b></label><textarea id="pin" rows="7" placeholder='{"course": "...", "lectures": [ ... ]}'></textarea><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn" id="pgo">นำเข้า</button><span id="pimsg" class="sub" role="alert"></span></div><div class="sub" style="margin-top:6px">นำเข้าวิชาเดิมซ้ำได้ คาบที่ชื่อและวันตรงกันจะอัปเดตโดยไม่ลบความคืบหน้า การสอบในตารางจะไปอยู่แท็บวันสอบ</div></div></div>
+  </div>
+  <div id="pflash" class="pflash" hidden role="status"></div>
+ </div>
+ <div id="pview"></div>
 </section>
 
 <section id="v-lec" class="grid hide">
@@ -79,7 +116,12 @@ const GAP=[1,3,7,21],KEY='studyplanner.v1';
 let S={lec:[],exam:[]};
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 if(!S.lec.length&&!S.exam.length){const t=new Date();const iso=d=>{const x=new Date(t);x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
- S={lec:[{id:1,s:'HRU-1',t:'ตัวอย่าง: Micturition',d:iso(-3),done:{1:true}},{id:2,s:'HRU-1',t:'ตัวอย่าง: Renal metabolism',d:iso(-1),done:{}},{id:3,s:'Endo',t:'ตัวอย่าง: Thyroid hormone',d:iso(-7),done:{1:true,3:true}}],exam:[{id:4,n:'ตัวอย่าง: Block exam',d:iso(18)}],demo:true}}
+ S={lec:[{id:1,s:'HRU-1',t:'ตัวอย่าง: Micturition',d:iso(-3),done:{1:true}},{id:2,s:'HRU-1',t:'ตัวอย่าง: Renal metabolism',d:iso(-1),done:{}},{id:3,s:'Endo',t:'ตัวอย่าง: Thyroid hormone',d:iso(-7),done:{1:true,3:true}}],exam:[{id:4,n:'ตัวอย่าง: Block exam',d:iso(18)}],demo:true,
+ paths:[{id:9,name:'ตัวอย่าง: HRU-1',lec:[
+  {id:91,title:'ตัวอย่าง: Micturition',date:iso(-3),time:'09:00-11:00',type:'lecture',by:'',obj:['อธิบายการควบคุม micturition reflex','บอกเส้นประสาทที่เลี้ยง bladder'],kw:['detrusor','pelvic n.','pudendal n.','IUS','EUS'],detail:'การเก็บและขับปัสสาวะ',hi:true,st:{pre:true,cls:true,sum:true},wk:'',lid:1},
+  {id:92,title:'ตัวอย่าง: Renal metabolism',date:iso(-1),time:'13:00-15:00',type:'lecture',by:'',obj:['อธิบายการใช้พลังงานของแต่ละส่วนของ nephron'],kw:['gluconeogenesis','HIF','AMPK'],detail:'',hi:false,st:{pre:true},wk:'',lid:2},
+  {id:93,title:'ตัวอย่าง: Acid-base',date:iso(2),time:'09:00-10:00',type:'lecture',by:'',obj:[],kw:['HCO3','anion gap'],detail:'',hi:false,st:{},wk:''}]}]}}
+S.paths=S.paths||[];
 let cloudT=null;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(window.SK&&SK.user&&!S.demo){clearTimeout(cloudT);cloudT=setTimeout(()=>SK.save('planner',S).catch(e=>console.warn(e)),600)}};
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
@@ -100,10 +142,11 @@ function render(){
  let h='';for(let i=0;i<14;i++){const d=new Date(T);d.setDate(d.getDate()+i);const it=R.filter(r=>+r.date===+d&&!r.done),eo=S.exam.filter(e=>+pd(e.d)===+d);
   h+=`<div class="day ${i?'':'today'}"><div class="h">${i?d.toLocaleDateString('th-TH',{weekday:'short',day:'numeric'}):'วันนี้'}</div>${eo.map(e=>`<span class="dot" style="color:var(--red);font-weight:600">สอบ ${esc(e.n)}</span>`).join('')}${it.map(r=>`<span class="dot">D${r.g} ${esc(r.l.t)}</span>`).join('')}</div>`}
  document.getElementById('days').innerHTML=h;
+ if(window.renderPaths)renderPaths();
  document.getElementById('ll').innerHTML=S.lec.length?[...S.lec].sort((a,b)=>pd(b.d)-pd(a.d)).map(l=>`<div class="item"><span class="t"><b>${esc(l.t)}</b><br><span class="sub">${esc(l.s)} เรียน ${fmt(pd(l.d))}</span></span>${GAP.map(g=>`<span class="tag d${g}" style="${(l.done||{})[g]?'':'opacity:.35'}" title="${fmt(add(l.d,g))}">D${g}</span>`).join('')}<button class="del" aria-label="ลบ ${esc(l.t)}" data-dl="${l.id}">×</button></div>`).join(''):'<div class="empty">ยังไม่มีเลคเชอร์</div>';
  document.getElementById('el').innerHTML=S.exam.length?[...S.exam].sort((a,b)=>pd(a.d)-pd(b.d)).map(e=>`<div class="item"><span class="t"><b>${esc(e.n)}</b><br><span class="sub">${fmt(pd(e.d))} (อีก ${diff(pd(e.d))} วัน)</span></span><button class="del" aria-label="ลบ ${esc(e.n)}" data-de="${e.id}">×</button></div>`).join(''):'<div class="empty">ยังไม่มีวันสอบ</div>';
 }
-function clearDemo(){if(S.demo){S={lec:[],exam:[]}}}
+function clearDemo(){if(S.demo){S={lec:[],exam:[],paths:[]}}}
 document.addEventListener('change',e=>{const c=e.target;if(c.dataset.l){const l=S.lec.find(x=>x.id==c.dataset.l);l.done=l.done||{};l.done[c.dataset.g]=c.checked;save();setTimeout(render,250)}});
 document.addEventListener('click',e=>{const b=e.target;
  if(b.dataset.dl){S.lec=S.lec.filter(x=>x.id!=b.dataset.dl);save();render()}
@@ -131,6 +174,6 @@ document.getElementById('bk').onclick=()=>saveFile('study-planner-backup.json',J
 render();
 (function hook(){if(!window.SK)return setTimeout(hook,200);SK.onUser(async u=>{const m=document.getElementById('syncmsg');
  if(!u){if(m)m.textContent=SK.ready?'เข้าสู่ระบบด้วย Google (มุมขวาบน) แล้วข้อมูลจะตามไปทุกเครื่อง':'ยังไม่ได้ตั้งค่า Firebase ข้อมูลเก็บในเครื่องนี้เท่านั้น';return}
- try{const c=await SK.load('planner');if(c&&Array.isArray(c.lec)){S=c;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if(!S.demo){await SK.save('planner',S)}
+ try{const c=await SK.load('planner');if(c&&Array.isArray(c.lec)){S=c;S.paths=S.paths||[];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if(!S.demo){await SK.save('planner',S)}
  if(m)m.textContent='ซิงก์อยู่กับ '+(u.email||'บัญชี Google');render()}catch(e){console.warn(e);if(m)m.textContent='ซิงก์ไม่สำเร็จ ข้อมูลยังเก็บในเครื่องนี้'}})})();
-</script><script type="module" src="/auth.js"></script></body></html>
+</script><script src="/planner/paths.js"></script><script type="module" src="/auth.js"></script></body></html>

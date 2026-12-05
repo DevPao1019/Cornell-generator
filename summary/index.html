@@ -1,5 +1,5 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>สรุปสไลด์ด้วย AI | Study Kit</title>
+<title>จัดหน้าสรุป Cornell | Study Kit</title>
 <style>
 @font-face{font-family:Mali;src:url(/summary/fonts/mali-thai-400-normal.woff2);font-weight:400;unicode-range:U+0E00-0E7F}
 @font-face{font-family:Mali;src:url(/summary/fonts/mali-latin-400-normal.woff2);font-weight:400}
@@ -54,12 +54,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </style></head><body>
 <div class="ui">
 <div class="top"><a href="/">← Study Kit</a><div id="auth"></div></div>
-<h1>สรุปสไลด์ <span>ด้วย AI</span></h1>
-<div class="sub">ใช้ได้เฉพาะอีเมลที่ตั้งไว้ในเซิร์ฟเวอร์ ไฟล์สไลด์ไม่ถูกเก็บ ภาพแต่ละหน้าถูกส่งให้ AI ประมวลผลครั้งเดียว</div>
+<h1>จัดหน้าสรุป <span>Cornell ลายมือ</span></h1>
+<div class="sub">วาง JSON ที่ได้จาก prompt "Cornell ลายมือ" ในหน้า Learning Paths ใส่ PDF สไลด์ แล้วได้หน้าสไลด์ซ้าย สรุปขวา ทุกอย่างทำในเครื่องคุณ ไม่มีไฟล์ถูกส่งออกไป</div>
 
-<div class="box" id="gate" hidden></div>
 
-<div class="box" id="form">
+<div class="box">
+<label for="pdf0">1. ไฟล์ PDF สไลด์ (ไฟล์เดียวกับที่แนบให้ AI)</label>
+<input type="file" id="pdf0" accept="application/pdf">
+<label for="paste">2. วาง JSON ที่ได้จาก AI</label>
+<textarea id="paste" placeholder='{"lecture": {...}, "slides": [ ... ]}'></textarea>
+<div class="row"><button id="pgo">จัดหน้า</button><button class="alt" id="print0" disabled>บันทึกเป็น PDF</button></div>
+<div class="msg" id="msg0" role="status"></div>
+<div class="small">กด "บันทึกเป็น PDF" แล้วเลือก Save as PDF ขนาด A4 แนวนอน ปิดหัวท้ายกระดาษ บน iPad ใช้ปุ่มแชร์ แล้วเลือกพิมพ์ จากนั้นถ่างนิ้วที่ภาพตัวอย่างเพื่อบันทึกเป็น PDF</div>
+</div>
+
+<details class="box"><summary style="cursor:pointer;font-weight:600">สรุปด้วย AI อัตโนมัติ (เฉพาะเจ้าของ ต้องตั้งค่า API ก่อน)</summary>
+<div id="form">
 <label for="pdf">1. ไฟล์ PDF สไลด์</label>
 <input type="file" id="pdf" accept="application/pdf">
 <label for="range">หน้าที่ต้องการสรุป (เช่น 3-36 เว้นว่างคือทุกหน้า)</label>
@@ -73,8 +83,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <div class="row"><button id="go" disabled>สรุปด้วย AI</button><button class="alt" id="print" disabled>บันทึกเป็น PDF</button><button class="alt" id="dl" disabled>โหลด JSON</button><button class="alt" id="imp">นำเข้า JSON</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
 <div class="bar" id="bar"><i></i></div>
 <div class="msg" id="msg" role="status"></div>
-<div class="small">กด "บันทึกเป็น PDF" แล้วเลือก Save as PDF ขนาดกระดาษ A4 แนวนอน ปิดหัวท้ายกระดาษ ถ้าไม่ได้ใส่ PDF สไลด์ ภาพสไลด์จะเป็นกรอบว่าง</div>
-</div>
+<div class="small">ฟังก์ชันนี้เสียค่า API ทุกครั้งที่กด ใช้ได้เฉพาะอีเมลที่ตั้งไว้ในเซิร์ฟเวอร์</div>
+</div></details>
 </div>
 <div id="zoom"><div id="out"></div></div>
 <script src="/generator/pdf.min.js"></script>
@@ -170,6 +180,22 @@ async function importJson(f){try{const o=JSON.parse(await f.text());const sl=Arr
   if(S.pdf){for(const s of sl)if(!S.imgs[s.n])S.imgs[s.n]=await renderPage(Math.min(s.n,S.pdf.numPages))}
   msg("นำเข้า "+sl.length+" สไลด์"+(S.pdf?"":" (ไม่ได้ใส่ PDF จึงไม่มีภาพสไลด์)"));await draw()}catch(e){msg("ไฟล์ JSON ไม่ถูกรูปแบบ",1)}}
 
+function parseSum(txt){let s=String(txt||"").trim().replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"");const a=s.indexOf("{"),aa=s.indexOf("[");
+  const o=JSON.parse(aa>=0&&(a<0||aa<a)?s.slice(aa,s.lastIndexOf("]")+1):s.slice(a,s.lastIndexOf("}")+1));const sl=Array.isArray(o)?o:o.slides;
+  if(!Array.isArray(sl)||!sl.length)throw new Error("ไม่เจอรายการ slides");const ok=sl.filter(x=>Number.isInteger(+x.n)&&x.title).map(x=>Object.assign({},x,{n:+x.n}));
+  if(!ok.length)throw new Error("ทุกสไลด์ไม่มีเลขหน้า n หรือ title");return{lecture:o.lecture||null,slides:ok,skip:sl.length-ok.length}}
+async function pasteGo(){const m=$("msg0");m.className="msg";let r;
+  try{r=parseSum($("paste").value)}catch(e){m.className="msg err";m.textContent=e.message&&!/JSON|Unexpected/.test(e.message)?e.message:"อ่าน JSON ไม่ได้ ตรวจว่าก๊อปมาครบตั้งแต่ { จนถึง } ตัวสุดท้าย";return}
+  S.slides=r.slides;if(r.lecture&&r.lecture.title)$("lec").value=r.lecture.title;
+  const f=$("pdf0").files[0];
+  if(f&&(!S.pdf||S.pdfName!==f.name)){try{S.pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;S.pdfName=f.name;S.imgs={}}catch(e){m.className="msg err";m.textContent="เปิด PDF ไม่ได้";return}}
+  const far=[];
+  if(S.pdf){for(let i=0;i<r.slides.length;i++){const n=r.slides[i].n;m.textContent=`กำลังอ่านสไลด์ ${i+1}/${r.slides.length}`;if(n>S.pdf.numPages){far.push(n);continue}if(!S.imgs[n])S.imgs[n]=await renderPage(n)}}
+  await draw();$("print0").disabled=false;
+  m.textContent=`จัดหน้าแล้ว ${r.slides.length} สไลด์ ${Math.ceil(r.slides.length/2)} หน้า`+(S.pdf?"":" (ยังไม่ได้ใส่ PDF จึงไม่มีภาพสไลด์)")+(far.length?` สไลด์ ${far.join(", ")} เกินจำนวนหน้าใน PDF`:"")+(r.skip?` ข้าม ${r.skip} รายการที่ไม่ครบ`:"");
+  $("out").scrollIntoView({behavior:"smooth"})}
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="/generator/pdf.worker.min.js";
+$("pgo").onclick=pasteGo;$("print0").onclick=()=>print();
 $("pdf").onchange=()=>loadPdf().catch(e=>msg("เปิด PDF ไม่ได้",1));
 $("go").onclick=run;
 $("print").onclick=()=>print();
@@ -179,8 +205,7 @@ $("impf").onchange=e=>{const f=e.target.files[0];if(f)importJson(f);e.target.val
 addEventListener("resize",scaleView);
 addEventListener("beforeprint",()=>{$("zoom").dataset.t=$("zoom").style.transform});
 addEventListener("afterprint",scaleView);
-const gate=u=>{const g=$("gate");if(!window.SK||!SK.ready){g.hidden=false;g.textContent="ยังไม่ได้ตั้งค่า Firebase";return}
-  g.hidden=!!u;g.textContent=u?"":"เข้าสู่ระบบด้วย Google ก่อน (ใช้ได้เฉพาะอีเมลของเจ้าของเว็บ)";$("go").disabled=!u};
+const gate=u=>{$("go").disabled=!(window.SK&&SK.ready&&u)};
 const wait=setInterval(()=>{if(window.SK){clearInterval(wait);SK.onUser(gate)}},50);
 })();
 </script></body></html>
