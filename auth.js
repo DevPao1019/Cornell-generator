@@ -12,6 +12,7 @@ const SK = window.SK = {
     catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") await fa.signInWithRedirect(auth, new fa.GoogleAuthProvider()); else if (e.code !== "auth/popup-closed-by-user") alert("เข้าสู่ระบบไม่สำเร็จ: " + e.code); }
   },
   logout() { return fa && fa.signOut(auth); },
+  async token() { return auth && auth.currentUser ? auth.currentUser.getIdToken() : null; },
   async load(key) { if (!user) return null; const s = await fs.getDoc(fs.doc(db, "users", user.uid, "data", key)); return s.exists() ? s.data().v : null; },
   async save(key, v) { if (!user) return; await fs.setDoc(fs.doc(db, "users", user.uid, "data", key), { v, at: fs.serverTimestamp() }); }
 };

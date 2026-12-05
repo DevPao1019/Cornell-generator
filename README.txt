@@ -32,3 +32,16 @@ STUDY KIT — วิธีขึ้น Vercel + เปิด Login ด้วย 
 - Generator ใช้ได้โดยไม่ต้อง Login ไฟล์สไลด์ไม่ถูกอัปโหลด
 - แก้ไฟล์ privacy.html ให้ตรงกับการใช้งานจริง และใส่ช่องทางติดต่อ ก่อนเปิดให้คนทั่วไปใช้
 - แทนที่ [@YOUR_HANDLE] ใน index.html ด้วยชื่อเพจ
+
+
+=== ฟังก์ชันสรุปด้วย AI (เฉพาะเจ้าของ) /summary ===
+หน้านี้ไม่มีลิงก์จากหน้าแรก ใครเปิดก็ใช้ไม่ได้ถ้าอีเมลไม่อยู่ใน ALLOWED_EMAILS (เซิร์ฟเวอร์ตรวจเอง)
+
+ตั้งค่าใน Vercel: Project > Settings > Environment Variables แล้ว Redeploy
+  ANTHROPIC_API_KEY   คีย์จาก console.anthropic.com (ห้ามใส่ในโค้ด)
+  ALLOWED_EMAILS      อีเมล Google ของคุณ (หลายอันคั่นด้วย comma)
+  FIREBASE_API_KEY    ค่า apiKey เดียวกับใน firebase-config.js
+  SUMMARY_MODEL       (ไม่ต้องใส่ก็ได้) ค่าเริ่มต้น claude-sonnet-5-5
+
+กันค่าใช้จ่ายบานปลาย: ตั้ง Spend limit ที่ console.anthropic.com > Settings > Limits
+ดูโทเคนที่ใช้ต่อครั้ง: Vercel > Logs ค้นคำว่า summarize
