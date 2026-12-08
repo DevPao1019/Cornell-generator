@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
 <title>Study Kit — เครื่องมือเรียนสำหรับนักศึกษาแพทย์</title>
 <meta name="description" content="เครื่องมือฟรีสำหรับจดโน้ต Cornell และวางแผนทบทวนแบบ spaced repetition">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fffdf6;--ink:#22306b;--dark:#1c1f26;--pink:#c2185b;--soft:#5b6488;--pk:#ffd6e3;--yl:#ffe58a;--bl:#d9e2f5;--gr:#dfeedd}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Mali,system-ui,sans-serif;line-height:1.6}
-.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 60px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 18px 60px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-weight:600;color:var(--dark);font-size:18px;text-decoration:none}.logo span{background:linear-gradient(transparent 60%,var(--pk) 60%)}
 .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding:48px 0 36px}@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:28px}}
@@ -15,23 +15,22 @@ h1{margin:6px 0 10px;font-size:clamp(32px,5vw,48px);line-height:1.45;color:var(-
 .mk{background:linear-gradient(transparent 60%,var(--pk) 60%)}.hl{background:linear-gradient(transparent 58%,var(--yl) 58%)}
 .sub{color:var(--soft)}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.btn{display:inline-flex;align-items:center;font-weight:600;text-decoration:none;border-radius:14px;padding:12px 20px;background:var(--ink);color:#fff;min-height:48px}.btn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 16px rgba(34,48,107,.08)}
+.btn{display:inline-flex;align-items:center;font-weight:600;text-decoration:none;border-radius:14px;padding:12px 20px;background:var(--ink);color:var(--on-ink);min-height:48px}.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 16px rgba(34,48,107,.08)}
 .btn:focus-visible,a:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){.cards{grid-template-columns:1fr}}
-.card{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(34,48,107,.08);padding:20px 22px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.card{background:var(--card);border-radius:20px;box-shadow:0 6px 24px rgba(34,48,107,.08);padding:20px 22px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
 a.card:hover{transform:translateY(-3px)}
 .card h2{margin:6px 0 0;font-size:20px;color:var(--dark);font-weight:600}
 .pill{align-self:flex-start;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px}
 .go{margin-top:auto;color:var(--pink);font-weight:600;padding-top:8px}
 h3{font-size:22px;color:var(--dark);margin:44px 0 14px;font-weight:600}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){.steps{grid-template-columns:1fr}}
-.n{color:#c0392b;font-weight:600;font-size:26px}
+.n{color:var(--red);font-weight:600;font-size:26px}
 footer{margin-top:48px;color:#9b8fa8;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 footer a{color:inherit}
 @media (prefers-reduced-motion:reduce){a.card{transition:none}}
-</style><script src="/nav.js" defer></script>
+</style>
 </head><body><div class="wrap">
-<div class="bar"><a class="logo" href="/">Study <span>Kit</span></a><div id="auth"></div></div>
 <section class="hero"><div>
 <div class="kick">จากนักศึกษาแพทย์ ถึงน้องๆ ที่อ่านหนังสือหนัก</div>
 <h1>จดให้<span class="mk">เป็นระบบ</span><br>ทบทวนให้<span class="mk">ทันรอบ</span></h1>
@@ -50,10 +49,10 @@ footer a{color:inherit}
 </section>
 <div class="cards">
 <a class="card" href="/generator"><span class="pill" style="background:var(--pk);color:var(--pink)">ฟรี</span><h2>Cornell Note Generator</h2><div class="sub">ใส่ PDF สไลด์ ได้ไฟล์ Cornell หลายแบบ พร้อมจดใน Goodnotes</div><span class="go">เปิดใช้ →</span></a>
-<a class="card" href="/planner"><span class="pill" style="background:var(--bl);color:#2a4d9b">ฟรี + Login เพื่อซิงก์</span><h2>Study Planner</h2><div class="sub">เส้นทางเรียนของแต่ละคาบจากตารางเรียน รอบทบทวน D1 D3 D7 D21 และนับถอยหลังวันสอบ</div><span class="go">เปิดใช้ →</span></a>
-<a class="card" href="/flashcards/"><span class="pill" style="background:var(--gr);color:#2e6b32">ใหม่</span><h2>Flashcards จากสไลด์</h2><div class="sub">ปิดชื่อบนรูปสไลด์แล้วลองทายทีละอัน ข้อที่จำไม่ได้จะกลับมาถามเร็วขึ้น ลากกล่องสร้างการ์ดเองได้</div><span class="go">เริ่มทวน</span></a>
-<a class="card" href="/prompts/"><span class="pill" style="background:var(--gr);color:#2e6b32">ใหม่</span><h2>Prompt สรุปสไลด์</h2><div class="sub">ชุด prompt ที่ให้ Claude เขียนโน้ตเป็นภาษาคน พร้อมตัวตรวจคำสำนวน AI</div><span class="go">เลือกแบบสรุป</span></a>
-<div class="card"><span class="pill" style="background:var(--yl);color:#7a5a00">เร็วๆ นี้</span><h2>Med Study Kit</h2><div class="sub">ชุดหน้า Goodnotes ลายมือ ทั้ง Cornell ตารางทบทวน หน้า recall และเก็บจุดอ่อน</div><span class="go" style="color:var(--soft)">ติดตามใน IG</span></div>
+<a class="card" href="/planner"><span class="pill" style="background:var(--bl);color:var(--chip-bl)">ฟรี + Login เพื่อซิงก์</span><h2>Study Planner</h2><div class="sub">เส้นทางเรียนของแต่ละคาบจากตารางเรียน รอบทบทวน D1 D3 D7 D21 และนับถอยหลังวันสอบ</div><span class="go">เปิดใช้ →</span></a>
+<a class="card" href="/flashcards/"><span class="pill" style="background:var(--gr);color:var(--chip-gr)">ใหม่</span><h2>Flashcards จากสไลด์</h2><div class="sub">ปิดชื่อบนรูปสไลด์แล้วลองทายทีละอัน ข้อที่จำไม่ได้จะกลับมาถามเร็วขึ้น ลากกล่องสร้างการ์ดเองได้</div><span class="go">เริ่มทวน</span></a>
+<a class="card" href="/prompts/"><span class="pill" style="background:var(--gr);color:var(--chip-gr)">ใหม่</span><h2>Prompt สรุปสไลด์</h2><div class="sub">ชุด prompt ที่ให้ Claude เขียนโน้ตเป็นภาษาคน พร้อมตัวตรวจคำสำนวน AI</div><span class="go">เลือกแบบสรุป</span></a>
+<div class="card"><span class="pill" style="background:var(--yl);color:var(--chip-yl)">เร็วๆ นี้</span><h2>Med Study Kit</h2><div class="sub">ชุดหน้า Goodnotes ลายมือ ทั้ง Cornell ตารางทบทวน หน้า recall และเก็บจุดอ่อน</div><span class="go" style="color:var(--soft)">ติดตามใน IG</span></div>
 </div>
 <h3>ใช้ยังไง</h3>
 <div class="steps">

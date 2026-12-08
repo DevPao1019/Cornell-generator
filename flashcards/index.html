@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
 <title>Flashcards ของ Study Kit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -11,16 +11,16 @@
 h1{margin:18px 0 4px;font-size:clamp(26px,4vw,38px);line-height:1.4;color:var(--dark);font-weight:600}
 .sub{color:var(--soft);font-size:14px}
 button,select,input,textarea{font:inherit;color:inherit}
-.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;border:0;border-radius:12px;padding:8px 16px;min-height:40px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none}
-.btn.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #d6d9ea}.btn.pk{background:var(--pk);color:var(--pink)}.btn.ok{background:#2e7d32}.btn.no{background:var(--pink)}.btn:disabled{opacity:.4;cursor:default}
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;border:0;border-radius:12px;padding:8px 16px;min-height:40px;background:var(--ink);color:var(--on-ink);cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--bd)}.btn.pk{background:var(--pk);color:var(--pink)}.btn.ok{background:#2e7d32}.btn.no{background:var(--pink)}.btn:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
-.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
-select,input[type=text],textarea{border:1.5px solid #d6d9ea;border-radius:10px;padding:7px 10px;background:#fff;min-height:40px}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0;position:relative;z-index:30}
+select,input[type=text],textarea{border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;background:var(--card);min-height:40px}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:6px 0 16px}
 .tab{border:0;background:none;padding:10px 18px;font-weight:600;color:var(--soft);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
 .tab.on{color:var(--ink);border-color:var(--pink)}
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}@media(max-width:800px){.layout{grid-template-columns:1fr}}
-.card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(34,48,107,.08);padding:16px 18px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 6px 24px rgba(34,48,107,.08);padding:16px 18px}
 .tree h2{margin:0 0 8px;font-size:15px;color:var(--dark)}
 .fo{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer}
 .fo input{margin-top:6px;accent-color:var(--pink);width:16px;height:16px}.fo small{display:block;color:var(--soft);font-size:12px}
@@ -33,11 +33,13 @@ select,input[type=text],textarea{border:1.5px solid #d6d9ea;border-radius:10px;p
 .edbox{position:absolute;border:2px solid var(--pink);background:rgba(194,24,91,.18);border-radius:3px}
 .edbox.sel{background:rgba(255,229,138,.5)}
 @keyframes pu{50%{box-shadow:0 0 0 5px rgba(194,24,91,.25)}}@media(prefers-reduced-motion:reduce){.occ.act{animation:none}}
-.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;background:var(--bl);color:#2a4d9b;margin-right:6px}
-.chip.pk{background:var(--pk);color:var(--pink)}.chip.yl{background:var(--yl);color:#7a5a00}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;background:var(--bl);color:var(--chip-bl);margin-right:6px}
+.chip.pk{background:var(--pk);color:var(--pink)}.chip.yl{background:var(--yl);color:var(--chip-yl)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .item{margin-bottom:18px}
-.flow{display:flex;flex-direction:column;align-items:center;gap:0;max-width:420px;margin:8px 0}
+.txt{margin-top:6px}.txt>summary{cursor:pointer;padding:2px 0}.tc{padding:12px 0;border-top:1px dashed var(--line);margin-top:10px}
+.qa summary{cursor:pointer;margin-top:6px}.qa .ans{margin-top:8px}
+.flow{display:flex;flex-direction:column;align-items:center;gap:0;max-width:420px;margin:8px auto}
 .flow .st{background:var(--bl);border-radius:10px;padding:6px 14px;text-align:center;min-width:200px}
 .flow .st.q{background:var(--yl);border:2px dashed var(--pink)}.flow .ar{color:#8a93b8;line-height:1.2}
 .prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 14px}.prog i{display:block;height:100%;background:var(--pink)}
@@ -45,32 +47,61 @@ select,input[type=text],textarea{border:1.5px solid #d6d9ea;border-radius:10px;p
 .res{font-weight:600}.res.y{color:#2e7d32}.res.n{color:var(--pink)}
 .empty{text-align:center;padding:36px 12px;color:var(--soft)}
 .er{display:grid;grid-template-columns:28px 1fr 1fr 34px;gap:6px;align-items:center;margin:4px 0}.er span{font-weight:600;color:var(--pink);text-align:center}
-.ix{border:0;background:#f3eef0;border-radius:8px;min-height:36px;cursor:pointer}
-dialog{border:0;border-radius:18px;padding:20px;max-width:640px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(28,31,38,.4)}
-dialog textarea{width:100%;min-height:240px;font-family:ui-monospace,monospace;font-size:12px}
+.ix{border:0;background:var(--tint);border-radius:8px;min-height:36px;cursor:pointer}
+dialog{border:0;border-radius:18px;padding:20px 22px;max-width:620px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(28,31,38,.4)}
+dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
+.more{position:relative}.more summary{list-style:none;cursor:pointer}.more summary::-webkit-details-marker{display:none}
+.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:200px;background:var(--card);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:6px;display:flex;flex-direction:column;animation:sk-rise .18s ease both}
+.more .menu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font-weight:600;cursor:pointer;color:var(--ink);min-height:42px}
+.more .menu button:hover{background:var(--tint)}.more .menu .dng{color:var(--red)}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--dark)}.dh .x{border:0;background:none;font-size:18px;cursor:pointer;width:40px;height:40px;border-radius:10px}.dh .x:hover{background:var(--tint)}
+.drop{display:flex;flex-direction:column;gap:4px;border:2px dashed var(--bd);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--tint2);transition:border-color .2s,background .2s,transform .2s}
+.drop:hover,.drop.on{border-color:var(--pink);background:var(--pk);transform:translateY(-1px)}
+.or{text-align:center;color:var(--soft);font-size:13px;margin:12px 0;display:flex;align-items:center;gap:10px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.opt{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}.opt ol{margin:6px 0 10px;padding-left:20px}
+.pv{background:var(--tint2);border-radius:14px;padding:14px 16px}.pv h3{margin:0 0 6px;font-size:18px;color:var(--dark)}.pv .ok{color:var(--chip-gr);font-weight:600}.pv .warn{color:var(--red)}
+.banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--yl);color:var(--dark);border-radius:16px;padding:12px 16px;margin:0 0 14px}.banner b{color:var(--dark)}.banner .sub{color:inherit;opacity:.85}
+.banner.drag{outline:3px dashed var(--pink)}
 .miss{border:2px dashed var(--line);border-radius:12px;padding:16px;margin:6px 0;color:var(--soft);font-size:14px;max-width:760px}
-.miss b{color:var(--dark)}
+.miss b{color:var(--dark)}.miss.compact{padding:22px 16px;text-align:center;min-height:120px;display:grid;place-items:center}
 .fig img[data-ref]{min-height:160px;background:#f1f5ff}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.on{opacity:1}
-</style><script src="/nav.js" defer></script>
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dark);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.on{opacity:1}
+</style>
 </head><body><div class="wrap">
-<div class="bar"><a class="logo" href="/">Study <span>Kit</span></a><div id="auth"></div></div>
 <h1>Flashcards <span class="mk">จากสไลด์</span></h1>
-<div class="sub">ปิดชื่อบนรูปสไลด์แล้วลองทายทีละอัน ข้อที่จำไม่ได้จะกลับมาถามเร็วขึ้น ข้อที่จำได้จะเว้นไป 1, 3, 7 และ 21 วัน</div>
+<div class="sub">ปิดชื่อบนรูปสไลด์จริงแล้วลองทายทีละอัน ข้อที่จำไม่ได้จะกลับมาถามเร็วขึ้น ข้อที่จำได้จะเว้นไป 1, 3, 7 และ 21 วัน</div>
 <div class="top">
   <select id="deckSel" aria-label="เลือกเด็ค"></select>
-  <button class="btn alt" id="bImp" type="button">วาง JSON</button>
-  <label class="btn alt" style="cursor:pointer">นำเข้าไฟล์ .deck.json<input type="file" id="fImp" accept=".json,application/json" hidden></label>
-  <button class="btn alt" id="bExp" type="button">ส่งออก</button>
   <button class="btn pk" id="bNew" type="button">+ เด็คใหม่</button>
-  <button class="btn alt" id="bShare" type="button">แชร์เข้ากลุ่ม</button>
-  <button class="btn alt" id="bDel" type="button">ลบเด็คนี้</button>
+  <button class="btn" id="bImp" type="button">นำเข้าการ์ด</button>
+  <details class="more" id="more"><summary class="btn alt" role="button">เพิ่มเติม ▾</summary><div class="menu">
+    <button type="button" id="bExp">บันทึกเด็คเป็นไฟล์</button>
+    <button type="button" id="bShare">แชร์เข้ากลุ่ม</button>
+    <button type="button" id="bDel" class="dng">ลบเด็คนี้</button></div></details>
   <span class="sub" id="syncSt" role="status"></span>
 </div>
-<div class="tabs" role="tablist"><button class="tab" data-t="study" role="tab">Study</button><button class="tab" data-t="quiz" role="tab">Quiz</button><button class="tab" data-t="edit" role="tab">แก้ไข / สร้างเอง</button></div>
+<div id="banner"></div>
+<div class="tabs" role="tablist"><button class="tab" data-t="study" role="tab">Study</button><button class="tab" data-t="quiz" role="tab">Quiz</button><button class="tab" data-t="edit" role="tab">สร้าง / แก้ไข</button></div>
 <div class="layout"><aside class="card tree" id="tree"></aside><main id="main"></main></div>
 </div>
-<dialog id="dlg"><b>วาง JSON ที่ได้จาก Claude</b><p class="sub">ไฟล์ต้องเป็น .deck.json ที่มี cards ถ้าการ์ดมีรูป ช่อง img ต้องเป็น data URL หรือลิงก์</p><textarea id="paste" placeholder='{"deck":"HNS Spinal cord","cards":[...]}'></textarea><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn alt" id="pCancel" type="button">ยกเลิก</button><button class="btn" id="pOk" type="button">นำเข้า</button></div></dialog>
+<dialog id="dlg">
+  <div class="dh"><b>นำเข้าการ์ด</b><button class="x" id="pCancel" type="button" aria-label="ปิด">✕</button></div>
+  <div id="stepA">
+    <p class="sub" style="margin:4px 0 12px">เลือกวิธีที่ตรงกับคุณ ไม่ต้องรู้เรื่องโค้ด</p>
+    <label class="drop" id="drop"><input type="file" id="fImp" accept=".json,application/json,.txt" hidden><b>ลากไฟล์การ์ดมาวางที่นี่ หรือกดเลือกไฟล์</b><span class="sub">ไฟล์ที่ได้จากเพื่อน จากกลุ่ม หรือจากปุ่ม "บันทึกเด็คเป็นไฟล์" (นามสกุล .json)</span></label>
+    <div class="or">หรือ</div>
+    <div class="opt"><b>ให้ AI ช่วยทำการ์ดจากสไลด์</b>
+      <ol class="sub"><li>กด "คัดลอกคำสั่ง" แล้วไปวางใน Claude พร้อมแนบไฟล์สไลด์ PDF</li><li>Claude จะตอบกลับมาเป็นข้อความยาวๆ ให้คัดลอกทั้งหมด</li><li>กลับมาวางในช่องข้างล่าง แล้วกด "ตรวจสอบ"</li></ol>
+      <div class="row"><button class="btn alt" id="cpPrompt" type="button">คัดลอกคำสั่งสำหรับ AI</button></div>
+      <textarea id="paste" placeholder="วางข้อความที่ Claude ตอบกลับตรงนี้" aria-label="วางข้อความที่ได้จาก AI"></textarea>
+      <div class="row" style="justify-content:flex-end"><button class="btn" id="pCheck" type="button">ตรวจสอบ</button></div>
+    </div>
+  </div>
+  <div id="stepB" hidden>
+    <div class="pv" id="pv"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="pBack" type="button">กลับ</button><button class="btn" id="pOk" type="button">นำเข้าเด็คนี้</button></div>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script type="module">
 import "/auth.js";
@@ -102,7 +133,7 @@ let decks=[DEMO];
 let ui=Object.assign({deck:"demo",tab:"study",off:{}},jl("flash.ui.v1",{}));
 let prog=jl("flash.prog.v1",{});
 const INT=[0,1,3,7,21];
-let st={cov:{},quiz:null,ed:{card:0,sel:-1}};
+let st={cov:{},quiz:null,ed:{card:0,sel:-1},pdf:{}};
 const cur=()=>decks.find(d=>d.id===ui.deck)||decks[0];
 const fk=c=>(c.folder&&c.folder.length?c.folder.join(" › "):"(ไม่มีโฟลเดอร์)");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -117,6 +148,9 @@ function units(c){
   return[{id:c.id,c,i:0}];
 }
 const cards=()=>cur().cards.filter(c=>!ui.off[cur().id+"|"+fk(c)]);
+const isImg=c=>c.type==="occlusion";
+const useTxt=()=>!!ui.txt||!cards().some(isImg);          // การ์ดข้อความเป็นตัวเสริม: ใส่ใน Quiz เมื่อเปิดเอง หรือเมื่อเด็คไม่มีการ์ดรูปเลย
+const qcards=()=>cards().filter(c=>isImg(c)||useTxt());
 const isDue=u=>!prog[u.id]||prog[u.id].d<=today();
 /* ---------- sync กับบัญชี (ใช้ SK จาก auth.js ถ้า login) ---------- */
 let saveT=null;
@@ -240,6 +274,7 @@ async function storeImg(blob){const k="idb:"+Date.now().toString(36)+Math.random
 const dataToBlob=async u=>(await fetch(u)).blob();
 function missing(ref){
   const d=document.createElement("div");d.className="miss";
+  if(ref.startsWith("pdf:")&&cur().pdf){const pg=(ref.match(/#(\d+)$/)||[])[1];d.className="miss compact";d.innerHTML=`รูปสไลด์หน้า ${esc(pg)} · รอไฟล์ PDF (ใส่ไฟล์ที่แถบสีเหลืองด้านบนครั้งเดียว)`;return d}
   if(ref.startsWith("pdf:")){const dk=cur(),pg=(ref.match(/#(\d+)$/)||[])[1];
     d.innerHTML=`<b>ยังไม่มีไฟล์ PDF ของการ์ดนี้ในเครื่องนี้</b><br>ใส่ไฟล์ ${esc((dk.pdf&&dk.pdf.name)||"PDF เลคเชอร์")} (ใช้หน้า ${esc(pg)}) แล้วรูปจะขึ้นเอง ไม่ต้องทำการ์ดใหม่<div class="row" style="margin-top:8px"><label class="btn alt" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" accept="application/pdf" hidden></label></div>`;
     d.querySelector("input").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await addPdf(f);if(!ref.startsWith("pdf:"+r.fp+"#"))toast("ไฟล์นี้ไม่ใช่ PDF ตัวเดียวกับที่ใช้ทำการ์ด");render()}catch(er){toast("เปิด PDF ไม่ได้")}};
@@ -254,35 +289,49 @@ function fig(c,fn){ // fn(i)=>{cls,txt}
 function renderTree(){
   const d=cur(),g={};d.cards.forEach(c=>{const k=fk(c);(g[k]=g[k]||[]).push(c)});
   const keys=Object.keys(g).sort();
-  $("#tree").innerHTML=`<h2>โฟลเดอร์${d.course?" ของ "+esc(d.course):""}</h2>`+(keys.length?keys.map(k=>{const us=g[k].flatMap(units),due=us.filter(isDue).length;const on=!ui.off[d.id+"|"+k];return `<label class="fo"><input type="checkbox" data-k="${esc(k)}" ${on?"checked":""}><span>${esc(k)}<small>ถึงรอบแล้ว ${due} จาก ${us.length} ข้อ</small></span></label>`}).join(""):`<div class="sub">ยังไม่มีการ์ด</div>`);
+  $("#tree").innerHTML=`<h2>โฟลเดอร์${d.course?" ของ "+esc(d.course):""}</h2>`+(keys.length?keys.map(k=>{const us=g[k].filter(c=>isImg(c)||useTxt()).flatMap(units),due=us.filter(isDue).length;const on=!ui.off[d.id+"|"+k];return `<label class="fo"><input type="checkbox" data-k="${esc(k)}" ${on?"checked":""}><span>${esc(k)}<small>ถึงรอบแล้ว ${due} จาก ${us.length} ข้อ</small></span></label>`}).join(""):`<div class="sub">ยังไม่มีการ์ด</div>`);
   $("#tree").querySelectorAll("input").forEach(i=>i.onchange=()=>{ui.off[d.id+"|"+i.dataset.k]=!i.checked;saveUi();st.quiz=null;render()});
 }
 /* ---------- Study ---------- */
+function txtCard(c){
+  const head=`<div><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}</div>`;
+  if(c.type==="flow")return `<div class="tc">${head}<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+`<div class="st">${esc(s)}</div>`).join("")}</div></div>`;
+  return `<div class="tc">${head}<details class="qa"><summary><b>${esc(c.q)}</b><span class="sub"> แตะเพื่อดูคำตอบ</span></summary><div class="ans">${esc(c.a)}</div></details></div>`;
+}
 function renderStudy(){
-  const cs=cards();if(!cs.length)return `<div class="card empty">ไม่มีการ์ดในโฟลเดอร์ที่เลือก</div>`;
-  return `<div class="row" style="margin-bottom:10px"><button class="btn alt" id="hideAll" type="button">ซ่อนทุก label</button><button class="btn alt" id="showAll" type="button">เปิดทุก label</button><span class="sub">แตะกล่องเพื่อเปิด/ปิดทีละอัน</span></div>`+cs.map(c=>{
-    const head=`<div><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}</div>`;
-    if(c.type==="occlusion"){const cov=st.cov[c.id]||(st.cov[c.id]=c.boxes.map(()=>false));
-      return `<div class="card item">${head}${fig(c,i=>({cls:cov[i]?"":"open"}))}<div class="sub">${c.boxes.map((b,i)=>cov[i]?"":`<div><b>${esc(b.ans)}</b>${b.why?`: ${esc(b.why)}`:""}</div>`).join("")}</div></div>`}
-    if(c.type==="flow")return `<div class="card item">${head}<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+`<div class="st">${esc(s)}</div>`).join("")}</div></div>`;
-    return `<div class="card item">${head}<b>${esc(c.q)}</b><div class="ans">${esc(c.a)}</div></div>`;
-  }).join("");
+  const all=cards();if(!all.length)return `<div class="card empty">ไม่มีการ์ดในโฟลเดอร์ที่เลือก</div>`;
+  const im=all.filter(isImg),tx=all.filter(c=>!isImg(c));
+  let h="";
+  if(im.length){
+    h+=`<div class="row" style="margin-bottom:10px"><button class="btn alt" id="hideAll" type="button">ซ่อนทุก label</button><button class="btn alt" id="showAll" type="button">เปิดทุก label</button><span class="sub">แตะกล่องเพื่อเปิด/ปิดทีละอัน · ${im.length} การ์ดรูป</span></div>`;
+    h+=im.map(c=>{
+      const head=`<div><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}</div>`;
+      const cov=st.cov[c.id]||(st.cov[c.id]=c.boxes.map(()=>false));
+      return `<div class="card item">${head}${fig(c,i=>({cls:cov[i]?"":"open"}))}<div class="sub">${c.boxes.map((b,i)=>cov[i]?"":`<div><b>${esc(b.ans)}</b>${b.why?`: ${esc(b.why)}`:""}</div>`).join("")}</div></div>`}).join("");
+  }else{
+    h+=`<div class="card empty"><div style="font-size:18px;color:var(--dark);font-weight:600">เด็คนี้ยังไม่มีการ์ดรูป</div><p>การ์ดที่ดีที่สุดคือรูปสไลด์จริงที่ปิดชื่อไว้ ลองเลือกไฟล์ PDF แล้วให้ระบบหากล่องให้</p><button class="btn" id="goEdit" type="button">สร้างการ์ดรูปจากสไลด์</button></div>`;
+  }
+  if(tx.length)h+=`<details class="card txt" id="txtSec" ${im.length?"":"open"}><summary><b>การ์ดข้อความ (เสริม) ${tx.length} ใบ</b><span class="sub"> ไว้ฝึกตอบแบบ active recall ที่แท็บ Quiz</span></summary>${tx.map(txtCard).join("")}</details>`;
+  return h;
 }
 function bindStudy(){
-  const set=v=>{cards().filter(c=>c.type==="occlusion").forEach(c=>st.cov[c.id]=c.boxes.map(()=>v));render()};
+  const set=v=>{cards().filter(isImg).forEach(c=>st.cov[c.id]=c.boxes.map(()=>v));render()};
   $("#hideAll")&&($("#hideAll").onclick=()=>set(true));$("#showAll")&&($("#showAll").onclick=()=>set(false));
+  $("#goEdit")&&($("#goEdit").onclick=()=>{ui.tab="edit";saveUi();render()});
+  const ts=$("#txtSec");if(ts)ts.ontoggle=()=>{st.txtOpen=ts.open};if(ts&&st.txtOpen)ts.open=true;
   document.querySelectorAll(".fig .occ").forEach(b=>b.onclick=()=>{const id=b.closest(".fig").dataset.c,arr=st.cov[id];arr[+b.dataset.i]=!arr[+b.dataset.i];render()});
 }
 /* ---------- Quiz ---------- */
 function startQuiz(all){
-  const us=cards().flatMap(units).filter(u=>all||isDue(u));
+  const us=qcards().flatMap(units).filter(u=>all||isDue(u));
   for(let i=us.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[us[i],us[j]]=[us[j],us[i]]}
   st.quiz={q:us,n:us.length,i:0,rev:false,typed:"",ok:0,bad:0,all};render();
 }
 function renderQuiz(){
   const q=st.quiz;
-  if(!q){const us=cards().flatMap(units),due=us.filter(isDue).length;
-    return `<div class="card empty"><div style="font-size:18px;color:var(--dark);font-weight:600">${due} ข้อถึงรอบทวน จาก ${us.length} ข้อ</div><p>ซ่อนทุก label แล้วทายทีละอัน ตอบถูกจะเว้นรอบห่างขึ้น (1 → 3 → 7 → 21 วัน)</p><div class="row" style="justify-content:center"><button class="btn" id="go" type="button" ${due?"":"disabled"}>เริ่มทวนข้อที่ถึงรอบ</button><button class="btn alt" id="goAll" type="button" ${us.length?"":"disabled"}>ทวนทั้งหมด</button></div></div>`}
+  if(!q){const us=qcards().flatMap(units),due=us.filter(isDue).length,nt=cards().filter(c=>!isImg(c)).length,ni=cards().filter(isImg).length;
+    const opt=ni&&nt?`<label class="fo" style="justify-content:center;border:0"><input type="checkbox" id="incTxt" ${ui.txt?"checked":""}><span>รวมการ์ดข้อความด้วย (${nt} ใบ)<small>ปกติทวนเฉพาะการ์ดรูป</small></span></label>`:"";
+    return `<div class="card empty"><div style="font-size:18px;color:var(--dark);font-weight:600">${due} ข้อถึงรอบทวน จาก ${us.length} ข้อ</div>${opt}<p>ซ่อนทุก label แล้วทายทีละอัน ตอบถูกจะเว้นรอบห่างขึ้น (1 → 3 → 7 → 21 วัน)</p><div class="row" style="justify-content:center"><button class="btn" id="go" type="button" ${due?"":"disabled"}>เริ่มทวนข้อที่ถึงรอบ</button><button class="btn alt" id="goAll" type="button" ${us.length?"":"disabled"}>ทวนทั้งหมด</button></div></div>`}
   if(q.i>=q.q.length)return `<div class="card empty"><div style="font-size:20px;color:var(--dark);font-weight:600">จบรอบนี้แล้ว</div><p>รู้ ${q.ok} ข้อ ยังไม่รู้ ${q.bad} ข้อ</p><button class="btn" id="done" type="button">กลับ</button></div>`;
   const u=q.q[q.i],c=u.c,pct=Math.round(q.i/Math.max(q.n,1)*100);
   let body="",ans="";
@@ -300,6 +349,7 @@ function renderQuiz(){
 }
 function bindQuiz(){
   const q=st.quiz;
+  $("#incTxt")&&($("#incTxt").onchange=e=>{ui.txt=e.target.checked;saveUi();render()});
   $("#go")&&($("#go").onclick=()=>startQuiz(false));$("#goAll")&&($("#goAll").onclick=()=>startQuiz(true));$("#done")&&($("#done").onclick=()=>{st.quiz=null;render()});
   if(!q||q.i>=q.q.length)return;
   const t=$("#typed");if(t){t.focus();t.oninput=()=>q.typed=t.value;t.onkeydown=e=>{if(e.key==="Enter"){q.typed=t.value;q.rev=true;render()}}}
@@ -315,9 +365,15 @@ function renderEdit(){
   const d=cur();
   if(d.demo)return `<div class="card empty"><p>เด็คตัวอย่างแก้ไม่ได้ ถ้าอยากแก้ให้คัดลอกไปเป็นเด็คของคุณก่อน</p><button class="btn" id="cp" type="button">คัดลอกไปแก้</button></div>`;
   const ci=Math.min(st.ed.card,d.cards.length-1),c=d.cards[ci];
-  const list=`<div class="card" style="margin-bottom:14px"><div class="row"><b>การ์ด</b>${d.cards.map((x,i)=>`<button class="btn ${i===ci?"":"alt"}" data-card="${i}" type="button" style="padding:4px 12px;min-height:34px">${i+1}. ${({occlusion:"รูป",flow:"flow",basic:"Q/A"})[x.type]||x.type}</button>`).join("")}</div>
-  <div class="row" style="margin-top:10px"><label class="btn alt" style="cursor:pointer">+ รูป (occlusion)<input type="file" id="addImg" accept="image/*" hidden></label><label class="btn alt" style="cursor:pointer">${d.pdf?"เปลี่ยน PDF":"+ จากสไลด์ PDF"}<input type="file" id="addPdf" accept="application/pdf" hidden></label>${d.pdf?`<span class="sub">${esc(d.pdf.name)} (${d.pdf.pages} หน้า)</span><input type="number" id="pgNo" min="1" max="${d.pdf.pages}" value="${esc(st.ed.pg||1)}" aria-label="เลขหน้า" style="width:80px;border:1.5px solid #d6d9ea;border-radius:10px;padding:7px 10px;min-height:40px"><button class="btn" id="addPg" type="button">+ หน้านี้เป็นการ์ด</button>`:""}<button class="btn alt" id="addQA" type="button">+ ถาม–ตอบ</button><button class="btn alt" id="addFlow" type="button">+ Flow</button><input type="text" id="fold" placeholder="โฟลเดอร์ของการ์ดใหม่ เช่น Brainstem" value="${esc(st.ed.fold||"")}" style="flex:1;min-width:180px"></div></div>`;
-  if(!c)return list+`<div class="card empty">ยังไม่มีการ์ด เริ่มจากเพิ่มรูปหรือถาม–ตอบ</div>`;
+  const TL={occlusion:"รูป",flow:"ลำดับขั้น",basic:"ถามตอบ"};
+  const list=`<div class="card" style="margin-bottom:14px">
+  <div class="row" style="justify-content:space-between"><b>1. เพิ่มการ์ดรูปจากสไลด์</b><span class="sub">ระบบหากล่องปิดชื่อให้เองจากข้อความในหน้านั้น</span></div>
+  <div class="row" style="margin-top:8px">${d.pdf?`<span class="chip">${esc(d.pdf.name)}${d.pdf.pages?" · "+d.pdf.pages+" หน้า":""}</span><label class="btn alt" style="cursor:pointer">เปลี่ยนไฟล์ PDF<input type="file" id="addPdf" accept="application/pdf" hidden></label>`:`<label class="btn" style="cursor:pointer">เลือกไฟล์ PDF สไลด์<input type="file" id="addPdf" accept="application/pdf" hidden></label><span class="sub">ไฟล์อยู่ในเครื่องคุณเท่านั้น ไม่ถูกอัปโหลด</span>`}</div>
+  ${d.pdf?`<div class="row" style="margin-top:8px"><label class="sub" for="pgNo">หน้าที่</label><input type="text" id="pgNo" value="${esc(st.ed.pg||"1")}" placeholder="เช่น 8 หรือ 11-14, 22" aria-label="เลขหน้า" style="width:190px"><input type="text" id="fold" placeholder="โฟลเดอร์ เช่น Brainstem" value="${esc(st.ed.fold||"")}" style="flex:1;min-width:160px"><button class="btn" id="addPg" type="button">+ เพิ่มเป็นการ์ด</button></div><div class="sub" style="margin-top:4px">ใส่หลายหน้าพร้อมกันได้ คั่นด้วยจุลภาค หรือใช้ขีดสำหรับช่วงหน้า</div>`:`<input type="hidden" id="fold" value="${esc(st.ed.fold||"")}">`}
+  <div class="row" style="margin-top:10px"><label class="btn alt" style="cursor:pointer">+ อัปโหลดรูปเอง<input type="file" id="addImg" accept="image/*" hidden></label>
+  <details class="more"><summary class="btn alt" role="button">+ การ์ดข้อความ (เสริม) ▾</summary><div class="menu"><button type="button" id="addQA">การ์ดถาม–ตอบ</button><button type="button" id="addFlow">การ์ดลำดับขั้น (flow)</button></div></details></div>
+  ${d.cards.length?`<div class="row" style="margin-top:12px"><b>2. การ์ดในเด็ค</b>${d.cards.map((x,i)=>`<button class="btn ${i===ci?"":"alt"}" data-card="${i}" type="button" style="padding:4px 12px;min-height:34px">${i+1}. ${TL[x.type]||x.type}${x.src?" "+esc(x.src):""}</button>`).join("")}</div>`:""}</div>`;
+  if(!c)return list+`<div class="card empty">ยังไม่มีการ์ด เริ่มจากเลือกไฟล์ PDF แล้วใส่เลขหน้าที่อยากทำ</div>`;
   let ed="";
   if(c.type==="occlusion"){
     ed=`${String(c.img).startsWith("pdf:")?`<div class="row" style="margin:6px 0"><button class="btn" id="autoB" type="button">หากล่องจากข้อความในสไลด์</button><button class="btn alt" id="clrB" type="button" ${c.boxes.length?"":"disabled"}>ลบกล่องทั้งหมด</button></div>`:""}<div class="sub">ลากบนรูปเพื่อสร้างกล่องปิดชื่อ จากนั้นพิมพ์คำตอบข้างล่าง</div><div class="fig" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${c.boxes.map((b,i)=>`<div class="edbox ${i===st.ed.sel?"sel":""}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"></div>`).join("")}</div>`+
@@ -329,6 +385,7 @@ function renderEdit(){
   }
   return list+`<div class="card"><div class="row" style="justify-content:space-between"><div><span class="chip pk">${esc(fk(c))}</span><input type="text" id="cfold" value="${esc((c.folder||[]).join(" > "))}" placeholder="โฟลเดอร์ (คั่นด้วย >)" style="min-width:200px"></div><button class="btn alt" id="delCard" type="button">ลบการ์ดนี้</button></div>${ed}</div>`;
 }
+function parsePages(t,max){const out=[];String(t||"").split(/[,\s]+/).forEach(x=>{const m=x.match(/^(\d+)(?:-(\d+))?$/);if(!m)return;let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)if(i>=1&&i<=max&&!out.includes(i))out.push(i)});return out}
 function bindEdit(){
   const d=cur();
   if(d.demo){$("#cp")&&($("#cp").onclick=()=>{const n=JSON.parse(JSON.stringify(d));n.id="d"+Date.now();n.demo=false;n.name=d.name+" (สำเนา)";decks.push(n);ui.deck=n.id;saveDecks(n);saveUi();render()});return}
@@ -340,9 +397,17 @@ function bindEdit(){
   $("#addQA").onclick=()=>push({id:"c"+Date.now(),type:"basic",folder:nf(),q:"",a:""});
   $("#addFlow").onclick=()=>push({id:"c"+Date.now(),type:"flow",folder:nf(),steps:["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3"],hide:[]});
   $("#addImg").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,1400/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(async b=>{try{push({id:"c"+Date.now(),type:"occlusion",folder:nf(),img:await storeImg(b),boxes:[]})}catch(er){toast("เก็บรูปไม่ได้: "+er.message)}},"image/jpeg",.82)};im.src=u};
-  $("#addPdf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await addPdf(f);d.pdf=r;st.ed.pg=1;saveDecks(d);render();toast("ใส่ "+r.name+" แล้ว เลือกเลขหน้าที่จะทำการ์ด")}catch(er){toast("เปิด PDF ไม่ได้")}};
-  $("#pgNo")&&($("#pgNo").oninput=e=>st.ed.pg=+e.target.value);
-  $("#addPg")&&($("#addPg").onclick=()=>{const n=Math.round(+$("#pgNo").value);if(!(n>=1&&n<=d.pdf.pages)){toast("เลขหน้าต้องอยู่ระหว่าง 1 ถึง "+d.pdf.pages);return}st.ed.pg=n+1;const nc={id:"c"+Date.now(),type:"occlusion",folder:nf(),src:"S"+n,img:"pdf:"+d.pdf.fp+"#"+n,boxes:[]};push(nc);fillAuto(nc,true)});
+  $("#addPdf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await addPdf(f);st.pdf[r.fp]=true;d.pdf=r;st.ed.pg="1";saveDecks(d);render();toast("ใส่ "+r.name+" แล้ว ใส่เลขหน้าที่อยากทำเป็นการ์ด")}catch(er){toast("เปิด PDF ไม่ได้")}};
+  $("#pgNo")&&($("#pgNo").oninput=e=>st.ed.pg=e.target.value);
+  $("#addPg")&&($("#addPg").onclick=async()=>{
+    const pgs=parsePages($("#pgNo").value,d.pdf.pages);
+    if(!pgs.length){toast("ใส่เลขหน้าระหว่าง 1 ถึง "+d.pdf.pages+" เช่น 8 หรือ 11-14, 22");return}
+    if(pgs.length>40){toast("ครั้งละไม่เกิน 40 หน้า");return}
+    const made=[];for(const n of pgs){const nc={id:"c"+Date.now()+"_"+n,type:"occlusion",folder:nf(),src:"S"+n,img:"pdf:"+d.pdf.fp+"#"+n,boxes:[]};d.cards.push(nc);made.push(nc)}
+    st.ed.card=d.cards.length-made.length;st.ed.pg=String(pgs[pgs.length-1]+1);saveDecks();render();
+    let n=0;for(const nc of made){const bs=await autoBoxes(nc.img).catch(()=>null);if(bs&&bs.length){nc.boxes.push(...bs);n+=bs.length}}
+    saveDecks();render();toast("เพิ่ม "+made.length+" การ์ด เจอกล่องอัตโนมัติ "+n+" กล่อง ตรวจและลบกล่องที่ไม่ต้องการได้");
+  });
   if(!c)return;
   $("#delCard").onclick=()=>{d.cards.splice(d.cards.indexOf(c),1);st.ed.card=0;saveDecks();render()};
   $("#cfold").oninput=e=>{c.folder=e.target.value.split(">").map(s=>s.trim()).filter(Boolean);saveDecks()};
@@ -380,9 +445,83 @@ function normDeck(o){
   return{id:"d"+Date.now(),name:String(o.deck||o.name||"เด็คใหม่"),course:String(o.course||""),demo:false,pdf,cards:cs,skipped:o.cards.length-cs.length};
 }
 async function inlineToIdb(d){for(const c of d.cards)if(typeof c.img==="string"&&c.img.startsWith("data:"))c.img=await storeImg(await dataToBlob(c.img))}
-async function doImport(txt){try{const d=normDeck(JSON.parse(txt));const sk=d.skipped;delete d.skipped;await inlineToIdb(d);decks.push(d);ui.deck=d.id;saveDecks(d);saveUi();st.quiz=null;render();toast("นำเข้า "+d.cards.length+" การ์ด"+(sk?` (ข้าม ${sk})`:""))}catch(e){toast("นำเข้าไม่ได้: "+e.message)}}
-$("#fImp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(r.result);r.readAsText(f);e.target.value=""};
-$("#bImp").onclick=()=>{$("#paste").value="";$("#dlg").showModal()};$("#pCancel").onclick=()=>$("#dlg").close();$("#pOk").onclick=()=>{const v=$("#paste").value;$("#dlg").close();doImport(v)};
+const AI_PROMPT=`อ่านสไลด์ที่แนบแล้วทำ flashcard ถามตอบเป็น JSON อย่างเดียว ไม่ต้องอธิบาย
+
+โครงสร้าง
+{
+  "deck": "ชื่อเด็ค เช่น Brainstem",
+  "course": "ชื่อวิชา",
+  "folder": ["ชื่อหัวข้อใหญ่"],
+  "cards": [
+    {"type":"basic","q":"คำถาม","a":"คำตอบ","src":"S5"},
+    {"type":"flow","steps":["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3","ขั้นที่ 4"],"hide":[1,2],"src":"S8"}
+  ]
+}
+- "hide" ในการ์ด flow คือลำดับขั้นที่ซ่อนให้เติม นับจาก 0
+- ไม่ต้องสร้างการ์ดชนิดรูป ฉันจะทำจากสไลด์ในเว็บเอง
+
+กติกา
+- หนึ่งการ์ดถามความรู้หนึ่งอย่าง ถามว่า "ทำไม" หรือ "ถ้าเกิด…จะเป็นยังไง" มากกว่า "คืออะไร"
+- คำตอบยาวไม่เกิน 1 ถึง 2 บรรทัด อ่านรู้เรื่องโดยไม่ต้องเปิดสไลด์
+- ทุกการ์ดมี "src" เป็นเลขสไลด์ที่มา
+- ทำประมาณ 15 ถึง 40 การ์ด ข้ามสไลด์ปกและสารบัญ`;
+function parseLoose(txt){
+  const t=String(txt||"").trim().replace(/^```(?:json)?/i,"").replace(/```\s*$/,"").trim();
+  const a=t.indexOf("{"),b=t.lastIndexOf("}");
+  if(a<0||b<=a)throw new Error("ไม่พบข้อมูลการ์ดในข้อความนี้");
+  try{return JSON.parse(t.slice(a,b+1))}catch(e){throw new Error("ข้อความถูกตัดหรือคัดลอกไม่ครบ")}
+}
+let pend=null;
+const showB=on=>{$("#stepA").hidden=on;$("#stepB").hidden=!on};
+function preview(txt){
+  let d;try{d=normDeck(parseLoose(txt))}catch(e){toast(e.message+" ลองคัดลอกคำตอบของ AI ทั้งหมดอีกครั้ง หรือใช้ไฟล์ที่บันทึกจากเว็บนี้");return}
+  pend=d;const n={occlusion:0,flow:0,basic:0};d.cards.forEach(c=>n[c.type]++);
+  const fo=[...new Set(d.cards.map(fk))];
+  $("#pv").innerHTML=`<h3>${esc(d.name)}</h3><div class="ok">พร้อมนำเข้า ${d.cards.length} การ์ด</div><div class="sub">การ์ดรูป ${n.occlusion} · ถามตอบ ${n.basic} · ลำดับขั้น ${n.flow}${d.skipped?` · ข้ามที่อ่านไม่ได้ ${d.skipped}`:""}</div><div class="sub" style="margin-top:6px">หมวด: ${esc(fo.slice(0,6).join(", "))}${fo.length>6?" …":""}</div>${d.pdf?`<div class="sub" style="margin-top:6px">รูปในเด็คนี้มาจากไฟล์ <b>${esc(d.pdf.name)}</b> หลังนำเข้า เลือกไฟล์นี้ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง</div>`:""}`;
+  showB(true);
+}
+async function commitDeck(d){
+  try{const sk=d.skipped;delete d.skipped;await inlineToIdb(d);decks.push(d);ui.deck=d.id;ui.tab="study";saveDecks(d);saveUi();st.quiz=null;render();toast("นำเข้า "+d.cards.length+" การ์ดแล้ว"+(sk?` (ข้าม ${sk})`:""))}
+  catch(e){toast("นำเข้าไม่ได้: "+e.message)}
+}
+const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f)});
+async function pickFile(f){if(!f)return;try{preview(await readText(f))}catch(e){toast("เปิดไฟล์ไม่ได้")}}
+$("#fImp").onchange=e=>{pickFile(e.target.files[0]);e.target.value=""};
+{const dr=$("#drop");["dragenter","dragover"].forEach(k=>dr.addEventListener(k,e=>{e.preventDefault();dr.classList.add("on")}));["dragleave","drop"].forEach(k=>dr.addEventListener(k,e=>{e.preventDefault();dr.classList.remove("on")}));dr.addEventListener("drop",e=>pickFile(e.dataTransfer.files[0]))}
+$("#bImp").onclick=()=>{$("#paste").value="";pend=null;showB(false);$("#dlg").showModal()};
+$("#pCancel").onclick=()=>$("#dlg").close();$("#pBack").onclick=()=>showB(false);
+$("#pCheck").onclick=()=>{if(!$("#paste").value.trim()){toast("ยังไม่ได้วางข้อความ");return}preview($("#paste").value)};
+$("#pOk").onclick=async()=>{if(!pend)return;const d=pend;pend=null;$("#dlg").close();await commitDeck(d)};
+$("#cpPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(AI_PROMPT);toast("คัดลอกคำสั่งแล้ว ไปวางใน Claude พร้อมแนบสไลด์")}catch(e){toast("คัดลอกอัตโนมัติไม่ได้ ลองเลือกข้อความเองหรือใช้ไฟล์แทน")}};
+document.querySelectorAll("#more .menu button").forEach(b=>b.addEventListener("click",()=>{$("#more").open=false}));
+document.addEventListener("click",e=>{const m=$("#more");if(m&&m.open&&!m.contains(e.target))m.open=false});
+/* แถบเตือนให้ใส่ PDF ครั้งเดียวต่อเด็ค */
+async function refreshPdf(){
+  const d=cur();if(!d||!d.pdf){$("#banner").innerHTML="";return}
+  if(!(d.pdf.fp in st.pdf))st.pdf[d.pdf.fp]=!!(await DB.get("pdfs",d.pdf.fp).catch(()=>null));
+  drawBanner();
+}
+function drawBanner(){
+  const d=cur(),el=$("#banner");if(!d||!d.pdf||st.pdf[d.pdf.fp]){el.innerHTML="";return}
+  el.innerHTML=`<div class="banner" id="bnr"><div style="flex:1;min-width:220px"><b>ใส่ไฟล์สไลด์ PDF ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง</b><div class="sub">เด็คนี้ใช้รูปจากไฟล์ ${esc(d.pdf.name)}${d.pdf.pages?` (${d.pdf.pages} หน้า)`:""} ไฟล์อยู่ในเครื่องคุณเท่านั้น ไม่ถูกอัปโหลดขึ้นเว็บ</div></div><label class="btn" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" id="bnrPdf" accept="application/pdf" hidden></label></div>`;
+  const b=$("#bnr");
+  b.addEventListener("dragover",e=>{e.preventDefault();b.classList.add("drag")});b.addEventListener("dragleave",()=>b.classList.remove("drag"));
+  b.addEventListener("drop",e=>{e.preventDefault();b.classList.remove("drag");attachPdf(e.dataTransfer.files[0])});
+  $("#bnrPdf").onchange=e=>{attachPdf(e.target.files[0]);e.target.value=""};
+}
+async function attachPdf(f){
+  const d=cur();if(!f||!d||!d.pdf)return;
+  try{
+    const r=await addPdf(f);
+    if(r.fp!==d.pdf.fp){
+      if(d.pdf.pages&&r.pages!==d.pdf.pages){toast("ไฟล์นี้มี "+r.pages+" หน้า แต่เด็คนี้ใช้ไฟล์ "+d.pdf.pages+" หน้า น่าจะเป็นคนละฉบับ");return}
+      if(!confirm("ไฟล์นี้ไม่ใช่ไฟล์เดียวกับที่ใช้ทำเด็ค แต่จำนวนหน้าเท่ากัน ใช้ไฟล์นี้แทนไหม?"))return;
+      const old="pdf:"+d.pdf.fp+"#";d.cards.forEach(c=>{if(typeof c.img==="string"&&c.img.startsWith(old))c.img="pdf:"+r.fp+"#"+c.img.slice(old.length)});
+      d.pdf={fp:r.fp,name:r.name,pages:r.pages};saveDecks(d);
+    }
+    st.pdf[r.fp]=true;render();toast("ใส่ไฟล์แล้ว รูปกำลังขึ้น");
+  }catch(e){toast("เปิด PDF ไม่ได้")}
+}
 $("#bExp").onclick=async()=>{const d=cur();const cs=JSON.parse(JSON.stringify(d.cards));for(const c of cs)if(typeof c.img==="string"&&c.img.startsWith("idb:")){const b=await DB.get("imgs",c.img).catch(()=>null);c.img=b?await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}):""}const o={deck:d.name,course:d.course,pdf:d.pdf,cards:cs};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download=(d.name.replace(/[^\wก-๙ .-]/g,"")||"deck")+".deck.json";a.click();URL.revokeObjectURL(a.href)};
 $("#bNew").onclick=()=>{const d={id:"d"+Date.now(),name:"เด็คใหม่ "+(decks.length),course:"",demo:false,cards:[]};decks.push(d);ui.deck=d.id;ui.tab="edit";saveDecks(d);saveUi();render()};
 $("#bShare").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างแชร์ไม่ได้");return}await flushDecks();location.href="/groups?share="+encodeURIComponent(d.id)};
@@ -398,7 +537,7 @@ function render(){
   if(ui.tab==="study"){m.innerHTML=renderStudy();bindStudy()}
   else if(ui.tab==="quiz"){m.innerHTML=renderQuiz();bindQuiz()}
   else{m.innerHTML=renderEdit();bindEdit()}
-  hydrate();
+  hydrate();refreshPdf();
 }
 async function boot(){
   try{

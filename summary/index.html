@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script><meta name="robots" content="noindex,nofollow">
 <title>จัดหน้าสรุป Cornell | Study Kit</title>
 <style>
 @font-face{font-family:Mali;src:url(/summary/fonts/mali-thai-400-normal.woff2);font-weight:400;unicode-range:U+0E00-0E7F}
@@ -7,24 +7,24 @@
 @font-face{font-family:Mali;src:url(/summary/fonts/mali-latin-600-normal.woff2);font-weight:600}
 @page{size:297mm 210mm;margin:0}
 *{box-sizing:border-box}
-body{margin:0;background:#fffdf6;color:#22306b;font-family:Mali,Sarabun,sans-serif;line-height:1.6}
-.ui{max-width:760px;margin:0 auto;padding:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Mali,Sarabun,sans-serif;line-height:1.6}
+.ui{max-width:1100px;margin:0 auto;padding:20px 18px 60px}.ui>.box,.ui>h1,.ui>.sub{max-width:760px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .top a{color:inherit;font-weight:600;text-decoration:none}
-h1{margin:6px 0 2px;font-size:26px;color:#1c1f26}h1 span{background:linear-gradient(transparent 62%,#ffd6e3 62%)}
-.sub{color:#5b6488}
-.box{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(34,48,107,.08);padding:18px 20px;margin:14px 0}
+h1{margin:6px 0 2px;font-size:26px;color:var(--dark)}h1 span{background:linear-gradient(transparent 62%,var(--pk) 62%)}
+.sub{color:var(--soft)}
+.box{background:var(--card);border-radius:20px;box-shadow:0 6px 24px rgba(34,48,107,.08);padding:18px 20px;margin:14px 0}
 label{display:block;font-weight:600;margin:10px 0 4px}
-input[type=text],textarea{width:100%;font:inherit;border:1.5px solid #e6dfd0;border-radius:12px;padding:10px 12px;color:#22306b;background:#fffdf6}
+input[type=text],textarea{width:100%;font:inherit;border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px;color:var(--ink);background:var(--field)}
 textarea{min-height:76px;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-button,.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;background:#c2185b;color:#fff}
-button.alt{background:#fff;color:#22306b;border:1.5px solid #e6dfd0}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--pink);color:var(--on-ink)}
+button.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--bd)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #c2185b;outline-offset:2px}
 .msg{margin-top:10px;font-size:14px}.msg.err{color:#c0392b}
-.bar{height:10px;border-radius:5px;background:#f1ece2;overflow:hidden;margin-top:10px;display:none}.bar i{display:block;height:100%;width:0;background:#c2185b;transition:width .3s}
-.small{font-size:13px;color:#5b6488}
+.bar{height:10px;border-radius:5px;background:var(--tint);overflow:hidden;margin-top:10px;display:none}.bar i{display:block;height:100%;width:0;background:#c2185b;transition:width .3s}
+.small{font-size:13px;color:var(--soft)}
 #zoom{transform-origin:top left}
 .pg{width:297mm;height:210mm;padding:7mm 10mm 6mm;display:flex;flex-direction:column;gap:3mm;overflow:hidden;background:#fffdf6;background-image:radial-gradient(#d9d3c4 .35mm,transparent .4mm);background-size:6mm 6mm;font-family:Mali,Sarabun;margin:0 0 6mm;box-shadow:0 0 0 .3mm #e6dfd0}
 .hd{display:flex;align-items:baseline;gap:3mm;color:#1c1f26}.hd .lk{font-size:8.5pt;color:#9b5f86}.hd h1{margin:0;font-size:13pt;font-weight:600;flex:1}.hd h1 span{background:linear-gradient(transparent 62%,#ffd6e3 62%)}.hd .r{font-size:8.5pt;color:#9b5f86}
@@ -51,10 +51,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
  #zoom{transform:none!important;width:auto!important;height:auto!important}
  .pg{margin:0;box-shadow:none;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-</style><script src="/nav.js" defer></script>
+</style>
 </head><body>
 <div class="ui">
-<div class="top"><a href="/">← Study Kit</a><div id="auth"></div></div>
 <h1>จัดหน้าสรุป <span>Cornell ลายมือ</span></h1>
 <div class="sub">วาง JSON ที่ได้จาก prompt "Cornell ลายมือ" ในหน้า Learning Paths ใส่ PDF สไลด์ แล้วได้หน้าสไลด์ซ้าย สรุปขวา ทุกอย่างทำในเครื่องคุณ ไม่มีไฟล์ถูกส่งออกไป</div>
 
