@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สร้างจากสไลด์ ของ Study Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/kit.css">
+<script src="/nav.js" defer></script>
+<style>
+.opt{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border:1.5px solid var(--line);transition:border-color .15s}
+.opt:hover{border-color:var(--pink)}
+.opt b{font-size:18px;color:var(--dark)}
+.opt .go{margin-top:auto;font-weight:600;color:var(--pink)}
+</style>
+</head><body><div class="wrap">
+<div class="bar"><div id="auth"></div></div>
+<h1>สร้างจาก<span class="mk">สไลด์</span></h1>
+<div class="sub">มี PDF เลคเชอร์อยู่แล้ว เลือกว่าอยากได้อะไรออกมา</div>
+<div class="grid" style="margin-top:16px">
+  <a class="card opt" href="/generator"><span class="tag bl">ไฟล์สำหรับจด</span><b>ชีท Cornell</b><span class="sub">ใส่ PDF แล้วได้ไฟล์ Cornell ไปจดใน Goodnotes เลือกได้หลายแบบ</span><span class="go">เริ่มทำ</span></a>
+  <a class="card opt" href="/prompts"><span class="tag">ภาษาคน</span><b>ชีทสรุป</b><span class="sub">เลือกแบบสรุป แล้วคัดลอก prompt ไปใช้กับ Claude พร้อมตัวตรวจสำนวน AI</span><span class="go">เลือกแบบ</span></a>
+  <a class="card opt" href="/flashcards?tab=edit&amp;new=1"><span class="tag yl">ปิดคำบนรูป</span><b>Flashcards จาก PDF</b><span class="sub">เลือกหน้าสไลด์ ระบบหาคำบนรูปแล้วปิดให้อัตโนมัติ ลากแก้เองได้</span><span class="go">ทำการ์ด</span></a>
+</div>
+<p class="sub">ใส่ PDF ไฟล์เดียวกันในหลายหน้าได้ ตอนนี้แต่ละหน้ายังให้เลือกไฟล์เอง ไฟล์ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์</p>
+</div>
+<script type="module">import "/auth.js";</script>
+</body></html>

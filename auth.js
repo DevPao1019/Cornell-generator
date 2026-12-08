@@ -14,7 +14,9 @@ const SK = window.SK = {
   logout() { return fa && fa.signOut(auth); },
   async token() { return auth && auth.currentUser ? auth.currentUser.getIdToken() : null; },
   async load(key) { if (!user) return null; const s = await fs.getDoc(fs.doc(db, "users", user.uid, "data", key)); return s.exists() ? s.data().v : null; },
-  async save(key, v) { if (!user) return; await fs.setDoc(fs.doc(db, "users", user.uid, "data", key), { v, at: fs.serverTimestamp() }); }
+  async save(key, v) { if (!user) return; await fs.setDoc(fs.doc(db, "users", user.uid, "data", key), { v, at: fs.serverTimestamp() }); },
+  // สำหรับหน้าที่ต้องใช้ Firestore โดยตรง เช่น /groups
+  get fs() { return fs; }, get db() { return db; }
 };
 let inited = false;
 function widget() {
