@@ -109,6 +109,7 @@ dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
     <div class="opt"><b>ให้ AI ช่วยทำการ์ดจากสไลด์</b>
       <ol class="sub"><li>กด "คัดลอกคำสั่ง" แล้วไปวางใน Claude พร้อมแนบไฟล์สไลด์ PDF</li><li>Claude จะตอบกลับมาเป็นข้อความยาวๆ ให้คัดลอกทั้งหมด</li><li>กลับมาวางในช่องข้างล่าง แล้วกด "ตรวจสอบ"</li></ol>
       <fieldset class="pk"><legend>อยากได้การ์ดแบบไหน (เลือกได้หลายแบบ)</legend>
+        <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="img"><span><b>การ์ดรูป ซ่อน label บนสไลด์</b><i>แบบ Lec 2 ต้องใช้แชท Claude ที่รันโค้ดได้ (เปิด code execution) เพราะพิกัดต้องอ่านจากไฟล์ PDF</i></span></label>
         <label><input type="checkbox" name="ty" value="why" checked><span><b>ทำไม / กลไก</b><i>ทำไม X ถึงทำให้เกิด Y</i></span></label>
         <label><input type="checkbox" name="ty" value="clin" checked><span><b>ถ้าเกิด… / เคสคลินิก</b><i>รอยโรคตรงนี้ คนไข้จะมีอาการอะไร</i></span></label>
         <label><input type="checkbox" name="ty" value="cmp" checked><span><b>เปรียบเทียบ</b><i>A ต่างจาก B ยังไง</i></span></label>
@@ -518,33 +519,47 @@ const PT={
   term:{n:"ศัพท์ / นิยาม",r:'การ์ด basic สั้นๆ ถามความหมายหรือหน้าที่ของศัพท์ ใช้เฉพาะคำที่สำคัญจริง',ex:'{"type":"basic","q":"Obex คืออะไร","a":"จุดปลายล่างของ 4th ventricle ที่ต่อกับ central canal","src":"S21","folder":["Medulla"]}'}
 };
 function buildPrompt(){
-  const ty=[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value);
+  const all=[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value);
+  const img=all.includes("img"),ty=all.filter(k=>k!=="img");
   const n=$("#pN").value,en=$("#pL").value==="en";
   const list=ty.map(k=>"- "+PT[k].n+": "+PT[k].r).join("\n");
-  const ex=ty.map(k=>"    "+PT[k].ex).join(",\n");
+  const ex=[...(img?['    {"id":"p8","type":"occlusion","folder":["Brainstem","ผิวด้านหน้า"],"src":"S8","img":"pdf:lec#8","boxes":[{"x":0.1234,"y":0.2345,"w":0.15,"h":0.03,"ans":"Basilar sulcus","why":""}]}']:[]),...ty.map(k=>"    "+PT[k].ex)].join(",\n");
   const mix=ty.length>1?`- กระจายการ์ดให้ครบทุกแบบที่เลือก แต่ให้น้ำหนักตามเนื้อหาของสไลด์ (เช่น สไลด์ที่เป็นเส้นทางเหมาะกับ flow)`:"";
-  return `อ่านสไลด์ที่แนบ แล้วทำ flashcard สำหรับนักศึกษาแพทย์ ตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่นนอก JSON
+  const IMG=img?`
+การ์ดรูป (type "occlusion") ต้องทำด้วยโค้ด ห้ามกะพิกัดจากการดูรูป
+1. เปิดไฟล์ PDF ด้วย Python + PyMuPDF ทุกหน้าใช้ page.get_text("words") ได้คำพร้อมกรอบ (x0,y0,x1,y1)
+2. รวมคำที่อยู่บรรทัดเดียวกันและห่างกันไม่เกินความสูงตัวอักษร 1 ตัวเป็น label เดียว เช่น "Pontomedullary sulcus"
+3. เลือกเฉพาะ label ที่ชี้ส่วนของรูป (ชื่อโครงสร้าง) ตัดหัวข้อสไลด์ ประโยคยาวเกิน 6 คำ เลขหน้า ชื่ออาจารย์ เครดิตรูป
+4. หน้าที่มี label ตั้งแต่ 2 อันทำเป็น 1 การ์ด หน้าที่ไม่มีให้ข้าม
+5. กล่อง = กรอบ label ขยายด้านละ 2 pt แล้วหารด้วยความกว้าง/สูงของหน้า (0–1 จากมุมซ้ายบน) ทศนิยม 4 ตำแหน่ง
+6. "img" ต้องเป็น "pdf:lec#เลขหน้า" (เลขหน้า PDF เริ่มที่ 1) "src" เป็น "S"+เลขหน้า "ans" คือข้อความ label ตามสไลด์ ห้ามแต่งชื่อใหม่ "why" ใส่จุดจำสั้นๆ ถ้าสไลด์บอก ไม่มีให้เว้นว่าง
+7. ก่อนส่ง เรนเดอร์ 2–3 หน้าพร้อมวาดกรอบทับเพื่อเช็กว่าตรง label แล้ว
+8. ส่งผลเป็นไฟล์ .deck.json (ถ้าสร้างไฟล์ไม่ได้ ให้ตอบเป็น JSON) และบอกหน้าที่ข้ามเพราะ label เป็นส่วนหนึ่งของรูป
+`:"";
+  return `อ่านสไลด์ที่แนบ แล้วทำ flashcard สำหรับนักศึกษาแพทย์ ${img?"ส่งกลับเป็นไฟล์ .deck.json":"ตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่นนอก JSON"}
 
 รูปแบบ
 {
   "deck": "ชื่อเลคเชอร์",
-  "course": "ชื่อวิชา",
+  "course": "ชื่อวิชา",${img?`
+  "pdf": {"fp": "lec", "name": "ชื่อไฟล์ PDF ตามจริง.pdf", "pages": จำนวนหน้าของไฟล์},`:""}
   "cards": [
 ${ex}
   ]
 }
 
-แบบการ์ดที่ต้องการ
+${IMG}${ty.length?`
+แบบการ์ดข้อความที่ต้องการ
 ${list}
 ${mix}
-
+`:""}
 กติกา
 - หนึ่งการ์ดถามความรู้หนึ่งอย่าง ไม่ถามเรื่องที่ไม่มีในสไลด์
 - คำตอบสั้น 1–2 บรรทัด อ่านเข้าใจได้โดยไม่ต้องเปิดสไลด์
-- ทุกการ์ดต้องมี "src" เป็นเลขหน้าสไลด์ที่มา เช่น "S12" และ "folder" เป็นหัวข้อย่อย 1 ระดับ
+- ทุกการ์ดต้องมี "src" เป็นเลขหน้า PDF ที่มา เช่น "S12" และ "folder" เป็นหัวข้อย่อย 1 ระดับ
 - ${en?"ใช้ภาษาอังกฤษทั้งหมด":"เขียนเป็นภาษาไทย ใช้ศัพท์แพทย์ภาษาอังกฤษตามสไลด์"}
-- ทำประมาณ ${n} การ์ด ข้ามสไลด์ปก สารบัญ และวัตถุประสงค์
-- ไม่ต้องทำการ์ดชนิดรูป ฉันจะทำจากสไลด์ในเว็บเอง
+${ty.length?`- การ์ดข้อความทำประมาณ ${n} การ์ด`:"- ทำเฉพาะการ์ดรูป"} ข้ามสไลด์ปก สารบัญ และวัตถุประสงค์${img?"":`
+- ไม่ต้องทำการ์ดชนิดรูป ฉันจะทำจากสไลด์ในเว็บเอง`}
 - ถ้าตอบยาวจนถูกตัด ให้หยุดที่การ์ดที่ครบ แล้วปิด ] } ให้ถูกต้อง`;
 }
 function pkSync(){const k=document.querySelectorAll('input[name=ty]:checked').length;$("#cpPrompt").disabled=!k;$("#pkInfo").textContent=k?"":"เลือกอย่างน้อย 1 แบบ";try{localStorage.setItem("sk.pk",JSON.stringify({ty:[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value),n:$("#pN").value,l:$("#pL").value}))}catch(e){}}
