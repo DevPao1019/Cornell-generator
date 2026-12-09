@@ -1,3 +1,4 @@
+html{scrollbar-gutter:stable}
 /* Study Kit shell: แถบเมนู ธีม และอนิเมชันที่ใช้ร่วมกันทุกหน้า (โหลดใน <head> ผ่าน <link> เพื่อให้ขึ้นก่อนหน้าแรกวาดจอ) */
 
 /* ---------- ธีม: ค่าเริ่มต้นครีม, มืดเลือกได้ในปุ่มตั้งค่า ---------- */
@@ -23,23 +24,24 @@ body{background:var(--bg);color:var(--ink);padding-top:var(--nav-h)}
 #sk-nav{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--nav-h);background:#22306b;color:#fff;
   font-family:Mali,system-ui,sans-serif;box-shadow:0 2px 14px rgba(20,30,70,.18);view-transition-name:sk-nav}
 html[data-theme=dark] #sk-nav{background:#1b2150;box-shadow:0 2px 14px rgba(0,0,0,.4)}
-#sk-nav .sk-in{max-width:var(--w);height:100%;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:6px}
-#sk-nav .sk-lg{color:#fff;font-weight:700;text-decoration:none;font-size:17px;margin-right:12px;white-space:nowrap;letter-spacing:.2px}
+#sk-nav .sk-in{max-width:1100px;box-sizing:border-box;height:100%;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:6px}
+#sk-nav .sk-lg{color:#fff;font-weight:600;text-decoration:none;font-size:17px;margin-right:12px;width:86px;flex:none;white-space:nowrap;letter-spacing:.2px}
 #sk-nav .sk-lg span{background:linear-gradient(transparent 62%,rgba(255,214,227,.45) 62%)}
-#sk-nav .sk-tabs{display:flex;gap:4px}
-#sk-nav a.sk-t{position:relative;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:8px 15px;border-radius:12px;min-height:40px;
-  display:inline-flex;align-items:center;transition:background .18s,transform .18s,color .18s}
-#sk-nav a.sk-t:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
-#sk-nav a.sk-t:active{transform:scale(.96)}
+#sk-nav .sk-tabs{display:flex;gap:6px}
+#sk-nav a.sk-t{position:relative;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:8px 0;width:84px;box-sizing:border-box;border-radius:12px;min-height:40px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:background .18s,color .18s}
+#sk-nav a.sk-t:hover{background:rgba(255,255,255,.14)}
+#sk-nav a.sk-t:active{background:rgba(255,255,255,.22)}
 #sk-nav a.sk-t.on{background:#ffd6e3;color:#8a1240;view-transition-name:sk-pill}
 #sk-nav .sk-gap{flex:1}
 #sk-nav .sk-tools{display:flex;align-items:center;gap:8px}
 #sk-nav #auth{display:flex;align-items:center;gap:8px}
 #sk-nav .sk-b{padding:6px 12px;font-size:13px}
 #sk-nav .sk-u span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sk-nav .sk-gear{width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .18s,transform .35s}
-#sk-nav .sk-gear:hover{background:rgba(255,255,255,.14);transform:rotate(60deg)}
-#sk-nav .sk-gear:active{transform:rotate(60deg) scale(.92)}
+#sk-nav .sk-gear{width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .18s}
+#sk-nav .sk-gear svg{transition:transform .35s}
+#sk-nav .sk-gear:hover{background:rgba(255,255,255,.14)}#sk-nav .sk-gear:hover svg{transform:rotate(60deg)}
+#sk-nav .sk-gear:active{background:rgba(255,255,255,.22)}
 #sk-nav a:focus-visible,#sk-nav button:focus-visible{outline:2px solid #ffd6e3;outline-offset:2px}
 
 /* แผงตั้งค่า */
@@ -62,7 +64,7 @@ html[data-theme=dark] #sk-nav{background:#1b2150;box-shadow:0 2px 14px rgba(0,0,
   #sk-nav .sk-in{padding:0 12px}
   #sk-nav .sk-tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#22306b;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -4px 16px rgba(0,0,0,.18);view-transition-name:sk-tabs}
   html[data-theme=dark] #sk-nav .sk-tabs{background:#1b2150}
-  #sk-nav .sk-tabs a.sk-t{flex:1;justify-content:center;font-size:13px;padding:6px 4px;min-height:44px}
+  #sk-nav .sk-tabs a.sk-t{flex:1;width:auto;justify-content:center;font-size:13px;padding:6px 4px;min-height:44px}
   #sk-nav .sk-u span{display:none}
   #sk-nav .sk-b{font-size:12px;padding:6px 10px}
   body{padding-bottom:76px}
@@ -81,14 +83,14 @@ a.card:hover,.card.link:hover{transform:translateY(-3px);box-shadow:0 14px 32px 
 
 /* การ์ดและส่วนหัวเลื่อนขึ้นทีละใบเมื่อเปิดหน้า */
 @keyframes sk-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.wrap>*,.ui>*,main>*{animation:sk-rise .42s cubic-bezier(.2,.7,.2,1) both}
-.wrap>*:nth-child(1),.ui>*:nth-child(1){animation-delay:0s}
-.wrap>*:nth-child(2),.ui>*:nth-child(2){animation-delay:.04s}
-.wrap>*:nth-child(3),.ui>*:nth-child(3){animation-delay:.08s}
-.wrap>*:nth-child(4),.ui>*:nth-child(4){animation-delay:.12s}
-.wrap>*:nth-child(n+5),.ui>*:nth-child(n+5){animation-delay:.16s}
-.grid>*{animation:sk-rise .42s cubic-bezier(.2,.7,.2,1) both}
-.grid>*:nth-child(2){animation-delay:.06s}.grid>*:nth-child(3){animation-delay:.12s}.grid>*:nth-child(4){animation-delay:.18s}
+html.sk-enter .wrap>*,html.sk-enter .ui>*,html.sk-enter main>*{animation:sk-rise .42s cubic-bezier(.2,.7,.2,1) both}
+html.sk-enter .wrap>*:nth-child(1),html.sk-enter .ui>*:nth-child(1){animation-delay:0s}
+html.sk-enter .wrap>*:nth-child(2),html.sk-enter .ui>*:nth-child(2){animation-delay:.04s}
+html.sk-enter .wrap>*:nth-child(3),html.sk-enter .ui>*:nth-child(3){animation-delay:.08s}
+html.sk-enter .wrap>*:nth-child(4),html.sk-enter .ui>*:nth-child(4){animation-delay:.12s}
+html.sk-enter .wrap>*:nth-child(n+5),html.sk-enter .ui>*:nth-child(n+5){animation-delay:.16s}
+html.sk-enter .grid>*{animation:sk-rise .42s cubic-bezier(.2,.7,.2,1) both}
+html.sk-enter .grid>*:nth-child(2){animation-delay:.06s}html.sk-enter .grid>*:nth-child(3){animation-delay:.12s}html.sk-enter .grid>*:nth-child(4){animation-delay:.18s}
 
 /* เปลี่ยนหน้าแบบลื่น (Chrome/Edge): เมนูอยู่นิ่ง ส่วนเนื้อหาเฟด และแท็บที่เลือกเลื่อนไปหาแท็บใหม่ */
 @view-transition{navigation:auto}
@@ -99,7 +101,7 @@ a.card:hover,.card.link:hover{transform:translateY(-3px);box-shadow:0 14px 32px 
 ::view-transition-group(sk-pill){animation-duration:.32s;animation-timing-function:cubic-bezier(.3,.8,.2,1)}
 ::view-transition-group(sk-nav){animation:none}
 /* ถ้าเบราว์เซอร์ใช้ view transition ไม่ได้ shell.js จะใส่ class sk-fade ให้ */
-html.sk-fade body>*:not(#sk-nav):not(#sk-set){animation:sk-rise .3s ease both}
+html.sk-enter.sk-fade body>*:not(#sk-nav):not(#sk-set){animation:sk-rise .3s ease both}
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}

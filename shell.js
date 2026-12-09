@@ -26,6 +26,7 @@
 
   // ถ้าเบราว์เซอร์ยังไม่รองรับ view transition ข้ามหน้า ใช้เฟดเบาๆ แทน
   if (!("CSSViewTransitionRule" in window)) root.classList.add("sk-fade");
+  root.classList.add("sk-enter"); setTimeout(function () { root.classList.remove("sk-enter"); }, 900);
 
   var TABS = [
     ["วันนี้", "/today", ["/today"]],
