@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>กลุ่ม ของ Study Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
+<link rel="stylesheet" href="/kit.css">
+<style>
+.code{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:2px;background:var(--yl);border-radius:8px;padding:2px 10px;color:var(--dark)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:13px}
+#share{border:2px solid var(--pink)}
+</style>
+</head><body><div class="wrap">
+<h1><span class="mk">กลุ่ม</span>ติวกับเพื่อน</h1>
+<div class="sub">แชร์ได้เฉพาะคนที่แอดมินรับเข้ากลุ่มแล้ว คนนอกเห็นแค่ชื่อกลุ่ม ของที่แชร์เป็นสำเนา เพื่อนแก้ของตัวเองได้โดยไม่กระทบของคุณ</div>
+<div id="app" style="margin-top:16px"><div class="card empty">กำลังโหลด…</div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module">
+import "/auth.js";
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2800)}
+const MAX_MEMBERS=50,MAX_GROUPS=5;
+const qp=new URLSearchParams(location.search);
+let shareId=qp.get("share");
+let F,D,U=null,mine=[],open=null; // open = {gid, g, role, items, members, reqs}
+
+/* ---------- เด็คในเครื่อง (IndexedDB เดียวกับหน้า Flashcards) ---------- */
+const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open("studykit",1);r.onupgradeneeded=()=>{["decks","imgs","pdfs"].forEach(n=>{if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)})};r.onsuccess=()=>{const t=r.result.transaction("decks",mode),q=fn(t.objectStore("decks"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)};r.onerror=()=>rej(r.error)});
+const localDecks=()=>idb("readonly",o=>o.getAll()).catch(()=>[]);
+const okImg=s=>typeof s==="string"&&(/^pdf:[\w-]+#\d+$/.test(s)||/^https:\/\//.test(s)||/^\/[^\/]/.test(s));
+function cleanDeck(o){ // ของจากคนอื่น: เก็บเฉพาะช่องที่รู้จัก
+  if(!o||!Array.isArray(o.cards))return null;
+  const cards=[];
+  o.cards.forEach((c,k)=>{const b={id:"g"+Date.now().toString(36)+"_"+k,type:c.type,folder:Array.isArray(c.folder)?c.folder.map(String).slice(0,6):[],src:c.src?String(c.src).slice(0,20):""};
+    if(c.type==="occlusion"){if(!okImg(c.img)||!Array.isArray(c.boxes))return;b.img=c.img;b.boxes=c.boxes.filter(x=>[x.x,x.y,x.w,x.h].every(v=>typeof v==="number"&&v>=0&&v<=1)).map(x=>({x:x.x,y:x.y,w:x.w,h:x.h,ans:String(x.ans||"").slice(0,200),why:String(x.why||"").slice(0,400)}))}
+    else if(c.type==="flow"){if(!Array.isArray(c.steps))return;b.steps=c.steps.map(v=>String(v).slice(0,200));b.hide=Array.isArray(c.hide)?c.hide.filter(Number.isInteger):[]}
+    else if(c.type==="basic"){b.q=String(c.q||"").slice(0,500);b.a=String(c.a||"").slice(0,1500)}else return;
+    cards.push(b)});
+  const pdf=o.pdf&&typeof o.pdf.fp==="string"&&/^[\w-]+$/.test(o.pdf.fp)?{fp:o.pdf.fp,name:String(o.pdf.name||"PDF").slice(0,120),pages:+o.pdf.pages||0}:undefined;
+  return{name:String(o.name||"ชุดการ์ด").slice(0,100),course:String(o.course||"").slice(0,40),pdf,cards};
+}
+
+/* ---------- รายชื่อกลุ่มของฉัน (เก็บในบัญชีตัวเอง) ---------- */
+const saveMine=()=>SK.save("my-groups",mine).catch(()=>{});
+async function refreshMine(){
+  mine=(await SK.load("my-groups").catch(()=>null))||[];
+  let ch=false;
+  for(const m of [...mine]){
+    try{
+      const mem=await F.getDoc(F.doc(D,"groups",m.gid,"members",U.uid));
+      if(mem.exists()){const role=mem.data().role;if(m.state!=="joined"||m.role!==role){m.state="joined";m.role=role;ch=true}continue}
+      if(m.state==="pending"){const rq=await F.getDoc(F.doc(D,"groups",m.gid,"requests",U.uid));if(rq.exists())continue;toast("คำขอเข้ากลุ่ม "+m.name+" ไม่ได้รับการอนุมัติ")}
+      else toast("คุณไม่ได้อยู่ในกลุ่ม "+m.name+" แล้ว");
+      mine.splice(mine.indexOf(m),1);ch=true;
+    }catch(e){/* ออฟไลน์ ข้ามไปก่อน */}
+  }
+  if(ch)saveMine();
+}
+
+/* ---------- การกระทำ ---------- */
+const CH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CH[b%CH.length]).join("");
+async function freeCode(){for(let i=0;i<6;i++){const c=newCode();if(!(await F.getDoc(F.doc(D,"codes",c))).exists())return c}throw new Error("สุ่มรหัสไม่ได้")}
+async function createGroup(name){
+  name=name.trim().slice(0,60);if(!name)return toast("ตั้งชื่อกลุ่มก่อน");
+  if(mine.filter(m=>m.role==="admin").length>=MAX_GROUPS)return toast("สร้างได้ไม่เกิน "+MAX_GROUPS+" กลุ่มต่อคน");
+  const ref=F.doc(F.collection(D,"groups")),code=await freeCode(),b=F.writeBatch(D);
+  b.set(ref,{name,code,owner:U.uid,createdAt:F.serverTimestamp()});
+  b.set(F.doc(D,"groups",ref.id,"members",U.uid),{name:U.displayName||U.email||"",role:"admin",at:F.serverTimestamp()});
+  b.set(F.doc(D,"codes",code),{gid:ref.id,name});
+  await b.commit();
+  mine.push({gid:ref.id,name,role:"admin",state:"joined"});await saveMine();
+  toast("สร้างกลุ่มแล้ว ส่งรหัส "+code+" ให้เพื่อน");openGroup(ref.id);
+}
+async function joinGroup(code,note){
+  code=code.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length!==6)return toast("รหัสกลุ่มมี 6 ตัว");
+  if(mine.length>=MAX_GROUPS*2)return toast("อยู่ได้ไม่เกิน "+MAX_GROUPS*2+" กลุ่ม");
+  const c=await F.getDoc(F.doc(D,"codes",code));if(!c.exists())return toast("ไม่เจอกลุ่มนี้ ลองเช็ครหัสอีกที");
+  const {gid,name}=c.data();if(mine.some(m=>m.gid===gid))return toast("คุณอยู่ในกลุ่มนี้หรือขอเข้าไปแล้ว");
+  await F.setDoc(F.doc(D,"groups",gid,"requests",U.uid),{name:(U.displayName||U.email||"").slice(0,80),note:String(note||"").slice(0,120),at:F.serverTimestamp()});
+  mine.push({gid,name,role:"member",state:"pending"});await saveMine();toast("ส่งคำขอแล้ว รอแอดมินกลุ่ม "+name+" กดรับ");render();
+}
+async function cancelReq(gid){await F.deleteDoc(F.doc(D,"groups",gid,"requests",U.uid)).catch(()=>{});mine=mine.filter(m=>m.gid!==gid);await saveMine();render()}
+async function openGroup(gid){
+  const g=(await F.getDoc(F.doc(D,"groups",gid))).data(),m=mine.find(x=>x.gid===gid);
+  const items=(await F.getDocs(F.query(F.collection(D,"groups",gid,"items"),F.orderBy("at","desc"),F.limit(100)))).docs.map(d=>({id:d.id,...d.data()}));
+  const members=(await F.getDocs(F.collection(D,"groups",gid,"members"))).docs.map(d=>({uid:d.id,...d.data()}));
+  const reqs=m.role==="admin"?(await F.getDocs(F.collection(D,"groups",gid,"requests"))).docs.map(d=>({uid:d.id,...d.data()})):[];
+  open={gid,g,role:m.role,items,members,reqs};render();
+}
+async function approve(r,ok){
+  const gid=open.gid;
+  if(ok){if(open.members.length>=MAX_MEMBERS)return toast("กลุ่มเต็ม "+MAX_MEMBERS+" คนแล้ว");
+    const b=F.writeBatch(D);b.set(F.doc(D,"groups",gid,"members",r.uid),{name:r.name,role:"member",at:F.serverTimestamp()});b.delete(F.doc(D,"groups",gid,"requests",r.uid));await b.commit();toast("รับ "+r.name+" เข้ากลุ่มแล้ว")}
+  else{await F.deleteDoc(F.doc(D,"groups",gid,"requests",r.uid));toast("ไม่รับ "+r.name)}
+  openGroup(gid);
+}
+async function removeMember(uid,name){
+  if(!confirm(uid===U.uid?"ออกจากกลุ่มนี้?":"เอา "+name+" ออกจากกลุ่ม?"))return;
+  await F.deleteDoc(F.doc(D,"groups",open.gid,"members",uid));
+  if(uid===U.uid){mine=mine.filter(m=>m.gid!==open.gid);await saveMine();open=null;render()}else openGroup(open.gid);
+}
+async function newGroupCode(){
+  if(!confirm("เปลี่ยนรหัสกลุ่ม? รหัสเก่าจะใช้ขอเข้าไม่ได้อีก"))return;
+  const code=await freeCode(),b=F.writeBatch(D);
+  b.delete(F.doc(D,"codes",open.g.code));b.set(F.doc(D,"codes",code),{gid:open.gid,name:open.g.name});b.update(F.doc(D,"groups",open.gid),{code});
+  await b.commit();toast("รหัสใหม่ "+code);openGroup(open.gid);
+}
+async function shareDeck(gid,deckId){
+  const d=(await localDecks()).find(x=>x.id===deckId);if(!d)return toast("ไม่เจอชุดการ์ดนี้ในเครื่อง");
+  const keep=d.cards.filter(c=>c.type!=="occlusion"||okImg(c.img)),skipped=d.cards.length-keep.length;
+  if(!keep.length)return toast("ชุดนี้มีแต่รูปที่อัปโหลดเอง ยังแชร์ไม่ได้ ทำการ์ดจาก PDF แทน");
+  const payload=JSON.stringify({name:d.name,course:d.course||"",pdf:d.pdf,cards:keep});
+  if(payload.length>900000)return toast("ชุดการ์ดใหญ่เกินจะแชร์");
+  // รายการกับเนื้อการ์ดแยกกัน ตอนเปิดกลุ่มจะได้ไม่ต้องโหลดการ์ดทุกชุด
+  const ref=F.doc(F.collection(D,"groups",gid,"items")),b=F.writeBatch(D);
+  b.set(ref,{kind:"deck",title:d.name.slice(0,120),n:keep.length,pdfName:d.pdf?String(d.pdf.name).slice(0,120):"",by:U.uid,byName:(U.displayName||"").slice(0,80),at:F.serverTimestamp(),copies:0});
+  b.set(F.doc(D,"groups",gid,"blobs",ref.id),{by:U.uid,deck:payload});
+  await b.commit();
+  toast("แชร์ "+d.name+" แล้ว"+(skipped?" (ข้ามรูปที่อัปโหลดเอง "+skipped+" ใบ)":""));
+  shareId=null;history.replaceState(null,"",location.pathname);openGroup(gid);
+}
+async function copyItem(it){
+  let o;try{const bl=await F.getDoc(F.doc(D,"groups",open.gid,"blobs",it.id));o=bl.exists()?cleanDeck(JSON.parse(bl.data().deck)):null}catch(e){o=null}
+  if(!o||!o.cards.length)return toast("ชุดนี้เปิดไม่ได้");
+  const d={id:"d"+Date.now(),name:o.name+" (จาก "+(it.byName||"เพื่อน")+")",course:o.course,pdf:o.pdf,demo:false,t:Date.now(),cards:o.cards};
+  await idb("readwrite",s=>s.put(d,d.id));
+  F.updateDoc(F.doc(D,"groups",open.gid,"items",it.id),{copies:(it.copies||0)+1}).catch(()=>{});
+  toast("คัดลอกแล้ว "+(o.pdf?"ใส่ไฟล์ "+o.pdf.name+" ตอนเปิด รูปจะขึ้นเอง":""));
+  setTimeout(()=>location.href="/flashcards?deck="+encodeURIComponent(d.id)+"&tab=study",900);
+}
+async function delItem(it){if(!confirm("ลบ "+it.title+" ออกจากกลุ่ม?"))return;const b=F.writeBatch(D);b.delete(F.doc(D,"groups",open.gid,"items",it.id));b.delete(F.doc(D,"groups",open.gid,"blobs",it.id));await b.commit();openGroup(open.gid)}
+
+/* ---------- หน้าจอ ---------- */
+const act=(fn)=>async(...a)=>{try{await fn(...a)}catch(e){console.error(e);toast("ทำไม่สำเร็จ: "+(e.code||e.message))}};
+async function render(){
+  const app=$("#app");
+  if(!SK.ready){app.innerHTML=`<div class="card empty">ยังไม่ได้ตั้งค่า Firebase กลุ่มต้องใช้การ login</div>`;return}
+  if(!U){app.innerHTML=`<div class="card"><h2>เข้าสู่ระบบก่อน</h2><div class="sub">กลุ่มต้องรู้ว่าคุณเป็นใคร แอดมินจะเห็นชื่อ Google ของคุณตอนขอเข้า</div><div class="row" style="margin-top:10px"><button class="btn" id="lg" type="button">เข้าสู่ระบบด้วย Google</button></div></div>`;$("#lg").onclick=()=>SK.login();return}
+  const decks=await localDecks();
+  const joined=mine.filter(m=>m.state==="joined");
+  let h="";
+  if(shareId){const d=decks.find(x=>x.id===shareId);
+    h+=`<div class="card" id="share"><h2>แชร์ “${esc(d?d.name:"ชุดการ์ด")}” เข้ากลุ่มไหน</h2><div class="sub">เพื่อนจะได้สำเนาไปทวนเอง การ์ดจาก PDF ส่งไปแค่ตำแหน่งกล่องกับเลขหน้า ไม่ได้ส่งสไลด์</div><div class="row" style="margin-top:10px">${joined.length?joined.map(m=>`<button class="btn" type="button" data-sh="${esc(m.gid)}">${esc(m.name)}</button>`).join(""):`<span class="sub">ยังไม่มีกลุ่ม สร้างหรือเข้าร่วมกลุ่มก่อน</span>`}<button class="btn alt" type="button" id="shX">ยกเลิก</button></div></div>`}
+  if(open){
+    const o=open,adm=o.role==="admin";
+    h+=`<div class="row" style="margin-bottom:12px"><button class="btn alt" id="back" type="button">กลับ</button><h2 style="margin:0;flex:1">${esc(o.g.name)}</h2>${adm?`<span class="sub">รหัสกลุ่ม</span><span class="code">${esc(o.g.code)}</span><button class="btn alt sm" id="nc" type="button">เปลี่ยนรหัส</button>`:""}</div>
+    <div class="two"><div>
+      <div class="card"><h2>ของที่แชร์ในกลุ่ม</h2>${o.items.length?o.items.map((it,i)=>`<div class="li"><div class="t"><b>${esc(it.title)}</b><div class="sub">${it.n||0} การ์ด โดย ${esc(it.byName||"สมาชิก")}${it.pdfName?` ใช้ไฟล์ ${esc(it.pdfName)}`:""} คัดลอกไป ${it.copies||0} คน</div></div><button class="btn sm" type="button" data-cp="${i}">คัดลอกไปของฉัน</button>${it.by===U.uid||adm?`<button class="btn alt sm" type="button" data-di="${i}" aria-label="ลบ ${esc(it.title)}">ลบ</button>`:""}</div>`).join(""):`<div class="empty">ยังไม่มีใครแชร์อะไร</div>`}
+        <div class="row" style="margin-top:12px"><select id="dk" aria-label="เลือกชุดการ์ดที่จะแชร์" style="flex:1;min-width:180px">${decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} (${d.cards.length} การ์ด)</option>`).join("")||`<option value="">ยังไม่มีชุดการ์ดในเครื่องนี้</option>`}</select><button class="btn" id="sh" type="button" ${decks.length?"":"disabled"}>แชร์ชุดการ์ดของฉัน</button></div></div>
+    </div><div>
+      ${adm?`<div class="card"><h2>ขอเข้ากลุ่ม</h2>${o.reqs.length?o.reqs.map((r,i)=>`<div class="li"><div class="t"><b>${esc(r.name)}</b><div class="sub">${esc(r.note||"")}</div></div><button class="btn sm" type="button" data-ok="${i}">รับ</button><button class="btn alt sm" type="button" data-no="${i}">ไม่รับ</button></div>`).join(""):`<div class="empty">ไม่มีคำขอค้าง</div>`}</div>`:""}
+      <div class="card"><h2>สมาชิก ${o.members.length}/${MAX_MEMBERS}</h2>${o.members.map((m,i)=>`<div class="li"><div class="t">${esc(m.name)}${m.role==="admin"?` <span class="tag">แอดมิน</span>`:""}</div>${m.uid===U.uid&&m.role!=="admin"?`<button class="btn alt sm" type="button" data-rm="${i}">ออกจากกลุ่ม</button>`:adm&&m.uid!==U.uid?`<button class="btn alt sm" type="button" data-rm="${i}" aria-label="เอา ${esc(m.name)} ออก">เอาออก</button>`:""}</div>`).join("")}</div>
+    </div></div>`;
+  }else{
+    h+=`<div class="two"><div class="card"><h2>กลุ่มของฉัน</h2>${mine.length?mine.map((m,i)=>`<div class="li"><div class="t"><b>${esc(m.name)}</b><div class="sub">${m.state==="pending"?"รอแอดมินรับเข้า":m.role==="admin"?"คุณเป็นแอดมิน":"สมาชิก"}</div></div>${m.state==="pending"?`<button class="btn alt sm" type="button" data-cx="${i}">ยกเลิกคำขอ</button>`:`<button class="btn sm" type="button" data-op="${i}">เปิดกลุ่ม</button>`}</div>`).join(""):`<div class="empty">ยังไม่ได้อยู่กลุ่มไหน</div>`}</div>
+    <div><div class="card"><h2>เข้าด้วยรหัสกลุ่ม</h2><label class="f" for="jc">รหัส 6 ตัวจากเพื่อน</label><input type="text" id="jc" maxlength="8" autocomplete="off" placeholder="เช่น RNL68K"><label class="f" for="jn">บอกแอดมินว่าเป็นใคร (ไม่บังคับ)</label><input type="text" id="jn" maxlength="120" placeholder="เช่น MD 68 ห้อง B"><div class="row" style="margin-top:10px"><button class="btn" id="jb" type="button">ขอเข้ากลุ่ม</button></div></div>
+    <div class="card"><h2>สร้างกลุ่ม</h2><label class="f" for="gn">ชื่อกลุ่ม</label><input type="text" id="gn" maxlength="60" placeholder="เช่น MD Renal 68"><div class="row" style="margin-top:10px"><button class="btn" id="gb" type="button">สร้างกลุ่ม</button></div><div class="sub" style="margin-top:6px">คุณจะเป็นแอดมิน ได้รหัสไว้ส่งให้เพื่อน กลุ่มละไม่เกิน ${MAX_MEMBERS} คน</div></div></div></div>`;
+  }
+  app.innerHTML=h;
+  const on=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.onclick=act(()=>fn(b)));
+  on("[data-sh]",b=>shareDeck(b.dataset.sh,shareId));on("#shX",()=>{shareId=null;history.replaceState(null,"",location.pathname);render()});
+  on("[data-op]",b=>openGroup(mine[+b.dataset.op].gid));on("[data-cx]",b=>cancelReq(mine[+b.dataset.cx].gid));
+  on("#jb",()=>joinGroup($("#jc").value,$("#jn").value));on("#gb",()=>createGroup($("#gn").value));
+  on("#back",()=>{open=null;render()});on("#nc",()=>newGroupCode());on("#sh",()=>shareDeck(open.gid,$("#dk").value));
+  on("[data-cp]",b=>copyItem(open.items[+b.dataset.cp]));on("[data-di]",b=>delItem(open.items[+b.dataset.di]));
+  on("[data-ok]",b=>approve(open.reqs[+b.dataset.ok],true));on("[data-no]",b=>approve(open.reqs[+b.dataset.no],false));
+  on("[data-rm]",b=>{const m=open.members[+b.dataset.rm];return removeMember(m.uid,m.name)});
+}
+SK.onUser(async u=>{U=u;open=null;F=SK.fs;D=SK.db;if(u){try{await refreshMine()}catch(e){}}render()});
+</script></body></html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
+<title>Prompt สรุปสไลด์ ของ Study Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fffdf6;--ink:#22306b;--dark:#1c1f26;--pink:#c2185b;--soft:#5b6488;--pk:#ffd6e3;--yl:#ffe58a;--bl:#d9e2f5;--gr:#dfeedd;--line:#e8e2d4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Mali,system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 18px 60px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:600;color:var(--dark);font-size:18px;text-decoration:none}.logo span,.mk{background:linear-gradient(transparent 60%,var(--pk) 60%)}
+h1{margin:18px 0 4px;font-size:clamp(26px,4vw,38px);line-height:1.4;color:var(--dark);font-weight:600}
+h2{font-size:20px;color:var(--dark);margin:0 0 8px;font-weight:600}
+.sub{color:var(--soft);font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;border:0;border-radius:12px;padding:8px 16px;min-height:40px;background:var(--ink);color:var(--on-ink);cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--bd)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tp:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 6px 24px rgba(34,48,107,.08);padding:18px 20px;margin-bottom:18px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:14px 0}
+.tp{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer}
+.tp b{display:block;color:var(--dark);font-size:15px}.tp span{font-size:12.5px;color:var(--soft)}
+.tp.on{border-color:var(--pink);background:var(--tint2)}
+.grid2{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-size:13px;color:var(--soft);margin:10px 0 2px}
+input[type=text],select,textarea{width:100%;border:1.5px solid var(--bd);border-radius:10px;padding:7px 10px;background:var(--card);min-height:40px}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0;cursor:pointer}.ck input{flex:none;width:17px;height:17px;margin-top:4px;accent-color:var(--pink)}
+#out{min-height:420px;font-size:13px;line-height:1.6;resize:vertical;background:var(--tint2)}
+.files{font-size:14px;color:var(--soft);margin:6px 0 10px;padding-left:1.2em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.ex{grid-template-columns:1fr}}
+.ex div{border-radius:12px;padding:12px 14px;font-size:14px}.bad{background:var(--pk)}.good{background:var(--gr)}.ex b{display:block;margin-bottom:4px;color:var(--dark)}
+#chkOut{white-space:pre-wrap;background:var(--tint2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:80px;font-size:14px;margin-top:10px}
+mark{background:var(--yl);border-radius:3px;padding:0 2px}mark.s{background:var(--pk)}
+.hit{font-size:14px;margin:6px 0;padding-left:10px;border-left:3px solid var(--pink)}.hit b{color:var(--dark)}
+ul.rules{margin:6px 0 0;padding-left:1.3em;font-size:14px}ul.rules li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dark);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.on{opacity:1}
+</style>
+</head><body><div class="wrap">
+<h1>Prompt สรุปสไลด์ <span class="mk">ที่อ่านแล้วเหมือนคนจด</span></h1>
+<div class="sub">เลือกแบบ ใส่ชื่อเลคเชอร์ แล้วคัดลอกไปวางใน Claude พร้อมไฟล์สไลด์ ไฟล์ของน้องไม่ถูกอัปโหลดมาที่เว็บนี้</div>
+
+<div class="tpls" id="tpls" role="radiogroup" aria-label="เลือกแบบสรุป"></div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>ตั้งค่า</h2>
+    <label class="f" for="course">วิชา</label><input type="text" id="course" placeholder="เช่น HNS">
+    <label class="f" for="lec">เลคเชอร์</label><input type="text" id="lec" placeholder="เช่น Lecture 3 Spinal cord">
+    <label class="f" for="lang">ภาษาที่ให้ Claude เขียน</label><select id="lang"><option value="th">ไทย ศัพท์แพทย์เป็นอังกฤษ</option><option value="en">อังกฤษ</option></select>
+    <div style="margin-top:10px">
+      <label class="ck"><input type="checkbox" id="cornell" checked><span>จัดแบบ Cornell (คำถามซ้าย โน้ตขวา)<br><small class="sub">ไม่ติ๊กก็ได้ จะเป็นโน้ตเรียบๆ</small></span></label>
+      <label class="ck"><input type="checkbox" id="sheet"><span>มีชีทประกอบการสอน</span></label>
+      <label class="ck"><input type="checkbox" id="video"><span>มีคำถอดเสียงคลิปบรรยาย</span></label>
+      <label class="ck"><input type="checkbox" id="codex"><span>มีข้อสอบเก่า (CodeX)</span></label>
+      <label class="ck"><input type="checkbox" id="outside"><span>ให้เติมความรู้นอกสไลด์ได้ (ต้องติดเครื่องหมาย †)</span></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2 id="tTitle"></h2><div class="sub" id="tDesc"></div>
+    <div class="sub" style="margin-top:8px">แนบไปกับ prompt:</div><ul class="files" id="files"></ul>
+    <textarea id="out" readonly aria-label="prompt ที่พร้อมคัดลอก"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="copy" type="button">คัดลอก prompt</button><a class="btn alt" id="goDeck" href="/flashcards/" hidden>เปิดหน้า Flashcards เพื่อวาง JSON</a></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>หลักเขียนให้เป็นภาษาคน</h2>
+  <div class="sub">ทุกแบบด้านบนฝังหลักนี้ไว้ใน prompt แล้ว</div>
+  <div class="ex" style="margin:12px 0"><div class="bad"><b>แบบที่ฟังเป็นบทความ</b>โดยสรุป ADH มีบทบาทสำคัญอย่างยิ่งในการควบคุมสมดุลน้ำของร่างกาย ซึ่งช่วยให้ไตสามารถดูดกลับน้ำได้อย่างมีประสิทธิภาพ</div>
+  <div class="good"><b>แบบที่เพื่อนจดให้</b>ADH ทำให้ collecting duct ดูดน้ำกลับเยอะขึ้น เพราะมันสั่งให้ aquaporin-2 ไปอยู่ที่ผิวเซลล์ ปัสสาวะเลยเข้มข้นขึ้น</div></div>
+  <ul class="rules">
+    <li>ทุกประโยคมีของเฉพาะ เช่น ชื่อโครงสร้าง ตัวเลข เหตุผล ถ้าใครก็เขียนประโยคนั้นได้ ให้ลบ</li>
+    <li>เล่าเหตุและผลด้วยคำที่พูดจริง เช่น เพราะ เลย ถ้า แล้วจะ</li>
+    <li>ลำดับขั้นเขียนเป็นแนวตั้ง หนึ่งขั้นหนึ่งบรรทัด ไม่ต่อลูกศรเป็นสายยาว ไม่ใช้จุดกลางเชื่อมหลายอย่างในบรรทัดเดียว</li>
+    <li>ข้อง่ายเขียนสั้น ข้อที่สับสนง่ายค่อยขยาย ไม่ต้องให้ยาวเท่ากันทุกข้อ</li>
+    <li>ถ้าสไลด์ไม่บอก ให้เขียนว่าสไลด์ไม่ได้บอก ห้ามเดา และห้ามแต่งประสบการณ์ส่วนตัวแทนเรา</li>
+    <li>ก่อนใช้ อ่านออกเสียงสักรอบ ประโยคไหนสะดุด ให้เขียนใหม่</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>ตัวตรวจภาษา</h2>
+  <div class="sub">วางโน้ตที่ Claude เขียนมา แล้วกดตรวจ ตัวนี้ชี้เฉพาะจุดที่ฟังเหมือนบทความ ไม่ได้บอกว่า AI เขียนหรือไม่ และไม่ได้ส่งข้อความไปที่ไหน</div>
+  <textarea id="chk" style="min-height:130px;margin-top:8px" placeholder="วางข้อความที่นี่"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" id="chkBtn" type="button">ตรวจ</button><span class="sub" id="chkSum"></span></div>
+  <div id="chkOut" aria-live="polite">ผลจะขึ้นตรงนี้</div>
+  <div id="chkList"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+
+/* ---------- หลักภาษา (ฝังในทุก prompt) ---------- */
+const HUMAN=`วิธีเขียน (ต้องอ่านแล้วเหมือนเพื่อนจดให้ ไม่ใช่เหมือน AI สรุป)
+1. ประโยคสั้น พูดตรงๆ ใช้คำที่นักศึกษาพูดกันจริง ศัพท์แพทย์คงเป็นภาษาอังกฤษ
+2. ทุกประโยคต้องมีของเฉพาะ เช่น ชื่อโครงสร้าง ตัวเลข เหตุผล หรือจุดสังเกตจากสไลด์ ถ้าประโยคไหนใครก็เขียนได้ ให้ลบทิ้ง
+3. เล่าเหตุและผลด้วยคำธรรมดา เช่น "เพราะ…" "เลย…" "ถ้า…จะ…" แทนการไล่เป็นหัวข้อ
+4. ห้ามใช้คำเปิดและคำปิดแบบบทความ เช่น "โดยสรุป" "นอกจากนี้" "สิ่งสำคัญคือ" "มีบทบาทสำคัญอย่างยิ่ง" "ช่วยให้เข้าใจได้ดียิ่งขึ้น" "อย่างมีประสิทธิภาพ"
+5. ห้ามใช้ป้ายทางการ เช่น Gist, Summary, Key takeaways, Overview
+6. ห้ามใช้จุดกลาง (·) ขีดยาว (—) หรือเครื่องหมาย = เชื่อมหลายอย่างในบรรทัดเดียว ให้ขึ้นบรรทัดใหม่แทน
+7. ลำดับขั้นและกลไก เขียนเป็นแนวตั้ง หนึ่งขั้นต่อหนึ่งบรรทัด คั่นด้วย ↓ ห้ามต่อลูกศรเป็นสาย
+8. ไม่ต้องเขียนยาวเท่ากันทุกข้อ ข้อที่ง่ายเขียนสั้น ข้อที่คนมักสับสนค่อยขยาย
+9. ถ้าสไลด์ไม่ได้บอก ห้ามเดา ให้เขียนว่า "สไลด์ไม่ได้บอก" แล้วบอกฉันตอนท้าย ห้ามแต่งประสบการณ์หรือความรู้สึกแทนฉัน
+10. ก่อนส่ง ลองอ่านในใจ ประโยคไหนฟังไม่เหมือนที่เพื่อนพูด ให้เขียนใหม่
+
+ตัวอย่างที่ไม่ดี: "โดยสรุป ADH มีบทบาทสำคัญอย่างยิ่งในการควบคุมสมดุลน้ำของร่างกาย ซึ่งช่วยให้ไตสามารถดูดกลับน้ำได้อย่างมีประสิทธิภาพ"
+ตัวอย่างที่ดี: "ADH ทำให้ collecting duct ดูดน้ำกลับเยอะขึ้น เพราะมันสั่งให้ aquaporin-2 ไปอยู่ที่ผิวเซลล์ ปัสสาวะเลยเข้มข้นขึ้น"`;
+const LOOK=`หน้าตาของไฟล์
+- ฟอนต์ลายมือ Mali (ถ้ายังไม่มีให้ติดตั้งด้วย npm install @fontsource/mali) บนกระดาษสีครีมมีจุด หมึกสีน้ำเงินเข้ม
+- หัวข้อสไลด์สีดำ มีแถบไฮไลต์สีชมพูใต้ตัวอักษร
+- ไฮไลต์สีเหลืองใต้คำสำคัญไม่เกิน 3 คำต่อสไลด์ ตัวเลขที่ต้องจำเป็นสีแดง นอกนั้นเป็นหมึกปกติ
+- ไม่ใช้กล่อง กรอบ แผงสี หรือตารางที่มีเส้นขอบ ถ้าต้องเทียบหลายอย่างให้ใช้ตารางไม่มีเส้นขอบ
+- ป้ายหัวบรรทัดอย่าง "จำ" "ทำไม" "สังเกต" ตัวหนาสีชมพู`;
+const CORNELL=`โครงของโน้ตแต่ละสไลด์: คอลัมน์ซ้ายแคบๆ เป็นคำถาม 3 ถึง 5 ข้อที่โน้ตฝั่งขวาตอบได้ (ปิดฝั่งขวาแล้วลองตอบ) ฝั่งขวาเป็นโน้ต ล่างสุดมีบรรทัดสรุป 1 บรรทัดเป็นภาษาพูด`;
+const PLAIN=`โครงของโน้ตแต่ละสไลด์: ไม่ต้องมีคอลัมน์คำถาม เขียนโน้ตเรียบๆ ใต้ชื่อสไลด์ จบด้วยบรรทัดสรุปสั้นๆ ที่ใช้ภาษาพูด`;
+const QC=`ก่อนส่งไฟล์ ให้เปิดดูทุกหน้า ตรวจว่าไม่มีข้อความล้นกล่อง ไม่ทับรูป ไม่มีตัวอักษรเล็กกว่าประมาณ 8 pt และไม่ตกสไลด์ไหน แล้วบอกฉันใน 1 ถึง 2 บรรทัดว่าทำกี่หน้า ข้ามสไลด์ไหนบ้าง`;
+const langLine=o=>o.lang==="th"?"เขียนเป็นภาษาไทยแบบภาษาพูดของนักศึกษา ส่วนศัพท์แพทย์ ชื่อโครงสร้าง เอนไซม์ ฮอร์โมน และโรค คงเป็นภาษาอังกฤษ ระดับนักศึกษาแพทย์ปี 2 ที่ทบทวนก่อนสอบ MCQ":"Write in plain, conversational English for a second-year medical student revising for the MCQ. No formal essay tone.";
+const topic=o=>{const l=o.lec.trim(),c=o.course.trim();return l?`${l}${c?` ของวิชา ${c}`:""}`:`เลคเชอร์ในสไลด์ที่แนบ${c?` ของวิชา ${c}`:""}`};
+const lookBlock=o=>`${LOOK}\n\n${o.cornell?CORNELL:PLAIN}`;
+function extras(o){const x=[];
+  if(o.sheet)x.push(`- เนื้อหาที่อยู่ในชีทแต่ไม่อยู่บนสไลด์ ให้ใส่ใต้สไลด์ที่เกี่ยวข้อง ขึ้นต้นด้วย "จากชีท:" ถ้าชีทกับสไลด์ขัดกัน ให้เขียนว่า "ขัดกัน" แล้วบอกว่าฝั่งไหนน่าจะถูกกว่า`);
+  if(o.video)x.push(`- สิ่งที่อาจารย์พูดในคลิปแต่ไม่อยู่บนสไลด์ ให้ใส่ใต้สไลด์นั้น ขึ้นต้นด้วย "อาจารย์พูดว่า:"`);
+  if(o.codex)x.push(`- เทียบกับข้อสอบเก่า (CodeX) สไลด์ไหนตรงกับข้อสอบ ให้เขียนบรรทัด "★ เคยออก" ตามด้วยโจทย์แบบย่อ คำตอบ และเหตุผล 1 บรรทัด ถ้าไม่มีเฉลยหรือต้องเดาเอง ให้เขียนว่า "ไม่แน่ใจ" แล้วรวมรายการเหล่านั้นไว้ตอนท้าย`);
+  x.push(o.outside?`- ถ้าเติมความรู้ที่ไม่มีในไฟล์ ให้ขึ้นต้นประโยคนั้นด้วย "†" ห้ามเขียนของที่แต่งเองเหมือนมาจากสไลด์`:`- ใช้เฉพาะสิ่งที่อยู่ในไฟล์ที่แนบ ห้ามเติมข้อเท็จจริงจากข้างนอก`);
+  return x.join("\n")}
+const baseFiles=(o,b)=>{const f=[...b];if(o.sheet)f.push("ชีทประกอบการสอน");if(o.video)f.push("คำถอดเสียงคลิปบรรยาย");if(o.codex)f.push("ไฟล์ข้อสอบเก่า (CodeX) ของวิชานี้");return f};
+
+const T=[
+{id:"two",title:"สองสไลด์ต่อหน้า พร้อมหน้ารวม",desc:"PDF แนวนอน รูปสไลด์ซ้าย โน้ตขวา ท้ายเล่มมีหน้ารวมรูปใหญ่และตารางเทียบ",files:o=>baseFiles(o,["สไลด์เลคเชอร์ (PDF)"]),
+build:o=>`ช่วยทำชีทสรุปของ ${topic(o)} จากไฟล์ที่แนบ ส่งกลับเป็น PDF แนวนอนขนาด A4
+
+ส่วนที่ 1: สองสไลด์ต่อหน้า เรียงตามลำดับสไลด์
+- ซ้าย: รูปสไลด์ต้นฉบับทั้งภาพ ไม่ตัด ไม่วาดใหม่ มีป้ายเลข "S#" ที่มุม
+- ขวา: โน้ตของสไลด์นั้น ตามโครงและหน้าตาด้านล่าง
+${extras(o)}
+- ข้ามสไลด์ปก สไลด์วัตถุประสงค์ที่ไม่มีเนื้อหา เอกสารอ้างอิง สไลด์ขอบคุณ และสไลด์ว่าง
+- สไลด์ทวนซ้ำ ให้สรุปแค่ 1 บรรทัด
+
+ส่วนที่ 2: หน้ารวมท้ายเล่ม
+- Atlas: ตัดรูปสำคัญจากสไลด์ (ภาพ histology, แผนภาพ, ภาพคนไข้) เอาชื่อสไลด์และข้อความรอบรูปออก วางหน้าละ 3 รูปเรียงซ้ายไปขวา ให้ใหญ่ที่สุด ใต้รูปมีชื่อรูป และ 2 ถึง 4 ข้อว่าต้องดูตรงไหน label หมายถึงอะไร แยกจากตัวที่หน้าตาคล้ายกันยังไง และมาจากสไลด์ไหน
+- ตาราง 1 ถึง 3 หน้า: เทียบสิ่งที่สับสนง่าย ค่าปกติและตัวเลขที่ต้องจำ ลำดับขั้นแนวตั้งถ้ามี${o.codex?" และสรุปข้อสอบเก่าทุกข้อของเลคเชอร์นี้":""} ปิดท้ายด้วยโจทย์สั้นแนวเคส 4 ถึง 6 ข้อ เฉลยอยู่ใต้โจทย์เป็นตัวสีเทาเพื่อให้ปิดได้
+
+${HUMAN}
+
+${lookBlock(o)}
+
+ภาษา: ${langLine(o)}
+${QC}`},
+{id:"physio",title:"แผนที่ Physiology แบบภาพ",desc:"ภาพรวมระบบ หน้าละกลไก พร้อมสมการ ข้อควรระวัง แบบทดสอบ และแผนทวน",files:o=>baseFiles(o,["สไลด์เลคเชอร์ (PDF)"]),
+build:o=>`คุณเป็นอาจารย์ physiology ที่เก่งเรื่องทำภาพอธิบาย ช่วยทำสรุปแบบแผนที่ภาพของ ${topic(o)} (ไฟล์แนบ) สำหรับนักศึกษาแพทย์ปี 2 ส่งกลับเป็น PDF แนวนอนขนาด A4
+
+หลักของงานนี้ (ทำตามให้ครบ)
+- การอ่านซ้ำอย่างเดียวได้ผลน้อย การทดสอบตัวเองและการทวนเป็นรอบได้ผลมากกว่า ทุกหน้าจึงต้องให้คนอ่านได้คิด ไม่ใช่แค่อ่าน
+- คำและภาพควรอยู่ด้วยกัน ใส่ชื่อบนภาพเลย ไม่ตกแต่งเกินจำเป็น
+- แต่ละกลไกให้ติดป้ายแนวคิดหลักที่มันใช้ (flow down gradient, mass balance, negative feedback, structure and function, membrane transport, cell communication) ใช้เท่าที่หัวข้อต้องการ
+
+หน้าที่ต้องมี
+1. ภาพรวม 1 หน้า: วาดภาพระบบทั้งหมดแบบง่าย มีลูกศรเลขกำกับกระบวนการหลักบนภาพ สมการหลักตรงกลาง ตัวเลขสำคัญ 6 ถึง 10 ตัวพร้อมหน่วย
+2. หนึ่งหน้าต่อหนึ่งกลไก ตามลำดับในเลคเชอร์
+   - ซ้ายประมาณ 45%: แผนภาพง่ายๆ พร้อมชื่อ
+   - ขวา: แผนที่แนวคิดไม่เกิน 12 โหนด ลูกศรมีคำกริยากำกับ เช่น "กระตุ้น" "ยับยั้ง" ระบบควบคุมใดๆ เขียนเป็นสายเหตุและผลแนวตั้งด้วย ↑ ↓ หนึ่งขั้นต่อหนึ่งบรรทัด
+   - ช่อง "สมการ": สูตร ความหมายของแต่ละตัวพร้อมหน่วย และตัวอย่างคำนวณ 1 ข้อด้วยค่าปกติจากเลคเชอร์
+   - ช่อง "ทำไม": 2 ถึง 3 คำถามทำไม ตอบบรรทัดเดียว
+   - ช่อง "ระวัง": 1 ถึง 3 ข้อที่มักเข้าใจผิดหรือคู่ที่หน้าตาคล้ายกัน
+   - ใส่เลขสไลด์ [S#] ที่โหนดหรือช่องทุกอัน
+3. เทียบและทำนาย 1 หน้า: ตารางเทียบสิ่งที่สับสนง่าย และตาราง "ถ้าเปลี่ยนตัวนี้ ค่าไหนขึ้นหรือลง" (↑ ↓ ↔)
+4. ทดสอบตัวเอง 1 หน้า: 15 ถึง 20 ข้อ ผสมการตอบจากความจำ ทำนายขึ้นลง คำนวณ อธิบายว่าทำไม และเคสสั้น 2 ถึง 3 ข้อ พร้อมแผนที่ภาพรวมเปล่าให้เติมจากความจำ
+5. เฉลย (หน้าสุดท้าย แยกไว้ให้ทดสอบก่อนแล้วค่อยดู) พร้อมแผนทวนวันที่ 1, 3, 7, 21 ให้ทำข้อสอบซ้ำ ไม่ใช่อ่านซ้ำ
+
+กติกา
+- ถูกต้องก่อน ใช้ตัวเลขและนิยามตามเลคเชอร์ตรงๆ
+${extras(o)}
+- พื้นขาว หนึ่งสีต่อหนึ่งแนวคิดหลัก ไม่เกินประมาณ 40 คำต่อกล่อง ตัวอักษรไม่เล็กกว่า 8 pt ลูกศรและสีต้องมีความหมายเดียวกันทุกหน้า
+
+${HUMAN}
+
+ภาษา: ${langLine(o)}
+${QC}`},
+{id:"topic",title:"หนึ่งหัวข้อต่อหน้า",desc:"จัดสไลด์เป็นหัวข้อ หน้าละหัวข้อ ซ้ายเป็นสไลด์ทั้งกลุ่ม ขวาเป็นสรุปรวม",files:o=>baseFiles(o,["สไลด์เลคเชอร์ (PDF)"]),
+build:o=>`ช่วยทำสรุปแบบ "หนึ่งหัวข้อต่อหน้า" ของ ${topic(o)} จากไฟล์ที่แนบ ส่งกลับเป็น PDF แนวนอนขนาด A4
+
+1. หน้าแรกเป็นสารบัญ: ตารางหัวข้อ (ลำดับ ชื่อหัวข้อ ช่วงสไลด์${o.codex?" และเคยออกข้อสอบหรือไม่":""})
+2. จัดสไลด์เป็นหัวข้อตามเนื้อหา กลุ่มละ 2 ถึง 9 สไลด์ที่ติดกัน หัวข้อที่ยาวกว่านั้นแบ่งเป็น (1) (2)
+3. แต่ละหน้า ซ้ายเป็นสไลด์ต้นฉบับของหัวข้อนั้นทั้งหมดเรียงเป็นตาราง พร้อมเลขสไลด์ ขวาเป็นโน้ตรวมของหัวข้อ ปิดด้วยบรรทัด "★ ต้องรู้" สำหรับสิ่งที่ห้ามพลาด
+${extras(o)}
+4. ข้อความฝั่งขวาต้องพอดีหน้า ปรับขนาดตัวอักษรได้ แต่ไม่เล็กกว่าประมาณ 6 pt
+
+${HUMAN}
+
+${lookBlock(o)}
+
+ภาษา: ${langLine(o)}
+${QC}`},
+{id:"disease",title:"สรุปโรคหน้าเดียว",desc:"ทุกโรคหรือความผิดปกติในเลคเชอร์ อยู่ในหน้าเดียว ช่องละโรค พร้อมรูปจากสไลด์",files:o=>baseFiles(o,["สไลด์เลคเชอร์ (PDF) รวมส่วน clinical correlation"]),
+build:o=>`ช่วยทำสรุปทางคลินิกหน้าเดียวของ ${topic(o)} จากไฟล์ที่แนบ ส่งกลับเป็น PDF A4 แนวนอน 1 หน้า
+
+- หาสไลด์สารบัญหรือรายการ clinical correlation แล้วให้แต่ละโรค (หรือกลุ่มโรค) มี 1 ช่อง จัดเป็นตารางให้เต็มหน้า เช่น 3 คูณ 3
+- โรคที่เป็นตัวหนังสือสีแดงบนสไลด์สารบัญ ให้ใส่ * หน้าชื่อ และกรอบสีแดง อธิบาย * ไว้ที่หัวหน้า
+- แต่ละช่อง: รูป 1 ถึง 2 รูปจากสไลด์ของโรคนั้น (เอาแต่รูป ไม่เอาข้อความบนสไลด์) แล้วเขียนเป็นบรรทัดสั้น: สาเหตุ กลไกที่ผิด ตัวเลขที่ต้องจำ ลักษณะที่ต้องสังเกต และความผิดปกติที่มาด้วยกัน
+- กลไกเขียนเป็นสายแนวตั้งสั้นๆ ตัวเลขเป็นสีแดง ไฮไลต์เหลืองใต้คำสำคัญไม่เกิน 3 คำ
+- ใส่ให้ได้มากที่สุดเท่าที่พื้นที่ให้ แต่ตัวอักษรไม่เล็กกว่าประมาณ 7 pt ไม่ใช้รูปที่ไม่เกี่ยวกับการแพทย์ เช่น มีม คนดัง
+${extras(o)}
+
+${HUMAN}
+
+ภาษา: ${langLine(o)}
+${QC}`},
+{id:"codex",title:"จับคู่ข้อสอบเก่ากับสไลด์",desc:"หาว่าข้อสอบเก่าข้อไหนมาจากเลคเชอร์นี้ ตอบพร้อมเหตุผลและเลขสไลด์",files:()=>["สไลด์เลคเชอร์ (PDF)","ไฟล์ข้อสอบเก่า (CodeX) ของวิชานี้"],
+build:o=>`จากไฟล์ข้อสอบเก่า (CodeX) และสไลด์ที่แนบ ช่วยหาทุกข้อที่ออกจาก ${topic(o)}
+
+ตอบเป็นตาราง: เลขข้อ | โจทย์แบบย่อ (ให้ความหมายครบ) | คำตอบ (ตัวเลือกและข้อความ) | เหตุผล 1 บรรทัด | สไลด์ที่ใช้ (S#) | ความมั่นใจ (แน่ใจ หรือ ไม่แน่ใจ)
+- ถ้าไฟล์มีเฉลยให้ใช้เฉลย ถ้าไม่มีให้ตอบจากสไลด์และบอกว่าเดาเอง
+- ข้อที่กำกวมหรือเนื้อหาไม่อยู่ในสไลด์ ให้ไว้ท้ายตารางพร้อมบอกว่าควรไปเช็กที่ไหน
+- ปิดท้ายด้วยรายการ "สไลด์ที่ออกบ่อย" เรียงจากมากไปน้อย
+
+${HUMAN}
+
+ภาษา: ${langLine(o)}`},
+{id:"quick",title:"สรุปด่วนในแชท",desc:"ได้คำตอบทันทีในแชท ไม่ต้องทำไฟล์ ใช้ก่อนเข้าเรียนหรือก่อนควิซ",files:o=>baseFiles(o,["สไลด์เลคเชอร์ (PDF)"]),
+build:o=>`ช่วยสรุป ${topic(o)} จากไฟล์ที่แนบ ตอบในแชทเลย ไม่ต้องทำไฟล์
+
+1. ภาพรวม 3 บรรทัด: เรื่องนี้คืออะไร และทำไมต้องรู้
+2. กลไกสำคัญ แต่ละอันเป็นรายการแนวตั้ง หนึ่งขั้นต่อหนึ่งบรรทัด
+3. ตารางเทียบเฉพาะสิ่งที่หน้าตาคล้ายกันและมักถูกถาม
+4. จุดที่มักพลาดในข้อสอบ 3 ถึง 5 ข้อ
+5. ตัวช่วยจำสั้นๆ 3 ถึง 5 อัน
+6. โจทย์ทดสอบตัวเอง 10 ข้อ (เฉลยไว้ท้ายสุด)
+ใส่เลขสไลด์ [S#] ทุกประเด็น
+${extras(o)}
+
+${HUMAN}
+
+ภาษา: ${langLine(o)}`},
+{id:"deck",title:"สร้างไฟล์ Flashcard (.deck.json)",desc:"ให้ Claude แปลงสไลด์เป็นการ์ดถามตอบและการ์ดลำดับขั้น แล้วเอาไปวางในหน้า Flashcards",files:o=>baseFiles(o,["สไลด์เลคเชอร์ (PDF)"]),
+build:o=>`อ่านสไลด์ที่แนบของ ${topic(o)} แล้วทำ flashcard เป็น JSON อย่างเดียว ไม่ต้องอธิบาย ไม่ต้องห่อด้วย code fence
+
+โครงสร้าง
+{
+  "deck": "ชื่อเด็ค เช่น ${o.course.trim()||"HNS"} Spinal cord",
+  "course": "${o.course.trim()}",
+  "folder": ["ชื่อหัวข้อใหญ่"],
+  "cards": [
+    {"type":"basic","q":"คำถาม","a":"คำตอบ","src":"S5"},
+    {"type":"flow","steps":["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3","ขั้นที่ 4"],"hide":[1,2],"src":"S8"}
+  ]
+}
+- "hide" ในการ์ด flow คือลำดับขั้นที่ซ่อนให้เติม นับจาก 0
+- ไม่ต้องสร้างการ์ดชนิดรูป (occlusion) ฉันจะวางกล่องบนรูปเองในเว็บ
+
+กติกาของการ์ด
+- หนึ่งการ์ดถามความรู้หนึ่งอย่าง
+- ถามว่า "ทำไม" หรือ "ถ้าเกิด…จะเป็นยังไง" มากกว่าถามว่า "คืออะไร" เพราะคำตอบจากความเข้าใจจำได้นานกว่า
+- คำตอบยาวไม่เกิน 1 ถึง 2 บรรทัด และต้องอ่านเข้าใจโดยไม่ต้องเปิดสไลด์
+- ทุกการ์ดมี "src" เป็นเลขสไลด์ที่มาของข้อมูล
+- การ์ด flow ใช้กับกลไกหรือลำดับเหตุการณ์ที่มี 4 ถึง 7 ขั้น
+- ทำประมาณ 15 ถึง 40 การ์ดตามความยาวของเลคเชอร์ ข้ามสไลด์ปก สารบัญ และสไลด์ที่ไม่มีเนื้อหา
+${extras(o)}
+
+${HUMAN}
+
+ภาษา: ${langLine(o)}`}
+];
+
+/* ---------- ฟอร์มและ prompt ---------- */
+let cur=T[0].id;
+const opts=()=>({course:$("#course").value,lec:$("#lec").value,lang:$("#lang").value,cornell:$("#cornell").checked,sheet:$("#sheet").checked,video:$("#video").checked,codex:$("#codex").checked,outside:$("#outside").checked});
+function renderT(){
+  $("#tpls").innerHTML=T.map(t=>`<button type="button" role="radio" aria-checked="${t.id===cur}" class="tp ${t.id===cur?"on":""}" data-id="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.desc)}</span></button>`).join("");
+  document.querySelectorAll(".tp").forEach(b=>b.onclick=()=>{cur=b.dataset.id;renderT();update()});
+}
+function update(){
+  const t=T.find(x=>x.id===cur),o=opts();
+  $("#tTitle").textContent=t.title;$("#tDesc").textContent=t.desc;
+  $("#files").innerHTML=t.files(o).map(f=>`<li>${esc(f)}</li>`).join("");
+  $("#out").value=t.build(o);
+  $("#goDeck").hidden=t.id!=="deck";
+  $("#cornell").closest(".ck").style.display=["codex","quick","deck"].includes(t.id)?"none":"flex";
+}
+["course","lec","lang","cornell","sheet","video","codex","outside"].forEach(id=>$("#"+id).addEventListener("input",update));
+$("#copy").onclick=async()=>{const v=$("#out").value;try{await navigator.clipboard.writeText(v);toast("คัดลอกแล้ว")}catch(e){$("#out").select();document.execCommand("copy");toast("คัดลอกแล้ว")}};
+renderT();update();
+
+/* ---------- ตัวตรวจภาษา ---------- */
+const RULES=[
+ [/โดยสรุป|สรุปได้ว่า|สรุปแล้ว|ดังนั้นจะเห็นได้ว่า/g,"คำปิดแบบบทความ ตัดทิ้งแล้วเขียนผลลัพธ์เลย"],
+ [/นอกจากนี้|ทั้งนี้|อีกทั้ง/g,"คำเชื่อมแบบทางการ ขึ้นบรรทัดใหม่แทนก็พอ"],
+ [/เป็นสิ่งสำคัญที่|สิ่งสำคัญคือ|มีบทบาทสำคัญอย่างยิ่ง|มีความสำคัญอย่างยิ่ง|มีบทบาทสำคัญ/g,"บอกแต่ว่าสำคัญ ไม่บอกว่าทำอะไร ลองเขียนว่ามันทำอะไรแทน"],
+ [/ช่วยให้เข้าใจ[^\n]{0,14}ได้ดียิ่งขึ้น|อย่างมีประสิทธิภาพ|อย่างครอบคลุม|เจาะลึก|ยกระดับ|ปลดล็อก|ในปัจจุบัน/g,"คำโฆษณา ไม่มีข้อมูลอะไรเพิ่ม"],
+ [/ไม่เพียงแต่[^\n]{0,40}แต่ยัง/g,"รูปประโยคชอบเขียนของ AI ลองแยกเป็นสองประโยคสั้น"],
+ [/\b(Gist|Summary|Key takeaways?|Overview|Summary of effects)\b|ผลรวม/g,"ป้ายทางการ ตัดทิ้งหรือใช้คำพูดธรรมดา เช่น จำ หรือ สังเกต"],
+ [/\b(delve|delves|moreover|furthermore|in conclusion|it is important to note|plays? an? (?:crucial|vital|key) role|comprehensive|leverag(?:e|es|ing)|game-?changer|tapestry)\b/gi,"สำนวนอังกฤษที่เจอบ่อยในข้อความจาก AI"],
+ [/\bnot just [^.\n]{0,40}, but\b|\bit'?s not [^.\n]{0,30}, it'?s\b/gi,"รูปประโยค not X but Y ที่ใช้ซ้ำบ่อยเกินไป"],
+ [/[^\n]*·[^\n]*·[^\n]*/g,"จุดกลางเชื่อมหลายอย่างในบรรทัดเดียว แยกเป็นบรรทัดละอย่าง"],
+ [/—/g,"ขีดยาว ใช้เว้นวรรคหรือแยกประโยคแทน"],
+ [/→[^\n→]*→[^\n→]*→[^\n]*/g,"ลูกศรต่อกันเป็นสาย เขียนแนวตั้งหนึ่งขั้นต่อบรรทัด"],
+ [/^[\u{1F300}-\u{1FAFF}☀-➿][^\n]*/gmu,"หัวข้อที่ขึ้นต้นด้วยอีโมจิ ลองตัดอีโมจิออก"]
+];
+$("#chkBtn").onclick=()=>{
+  const txt=$("#chk").value;if(!txt.trim()){toast("วางข้อความก่อน");return}
+  const spans=[],hits=[];
+  RULES.forEach(([re,why],ri)=>{re.lastIndex=0;let m,n=0;while((m=re.exec(txt))){if(!m[0].length){re.lastIndex++;continue}spans.push([m.index,m.index+m[0].length,ri]);n++;if(n>200)break}if(n)hits.push([ri,n,why])});
+  spans.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+  let out="",pos=0;
+  spans.forEach(([s,e,ri])=>{if(s<pos)return;out+=esc(txt.slice(pos,s))+`<mark class="${ri===8||ri===10?"s":""}">${esc(txt.slice(s,e))}</mark>`;pos=e});
+  out+=esc(txt.slice(pos));
+  $("#chkOut").innerHTML=out;
+  $("#chkSum").textContent=hits.length?`เจอ ${spans.length} จุดใน ${hits.length} แบบ`:"ไม่เจอจุดที่เข้าข่าย";
+  $("#chkList").innerHTML=hits.length?hits.map(([ri,n,why])=>`<div class="hit"><b>${n} จุด</b> ${esc(why)}</div>`).join("")+`<div class="sub" style="margin-top:8px">ไม่เจอสักจุดก็ไม่ได้แปลว่าอ่านแล้วเป็นภาษาคน ลองอ่านออกเสียง ประโยคไหนฟังไม่เหมือนที่เพื่อนพูด ให้เขียนใหม่</div>`:`<div class="sub">ลองอ่านออกเสียงอีกรอบ ประโยคไหนฟังไม่เหมือนที่เพื่อนพูด ให้เขียนใหม่</div>`;
+};
+</script>
+<script type="module" src="/auth.js"></script></body></html>

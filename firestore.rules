@@ -1,11 +1,75 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function memberDoc(gid) { return /databases/$(database)/documents/groups/$(gid)/members/$(me()); }
+    function isMember(gid) { return signedIn() && exists(memberDoc(gid)); }
+    function isAdmin(gid) { return isMember(gid) && get(memberDoc(gid)).data.role == 'admin'; }
+    function shortText(v, n) { return v is string && v.size() <= n; }
+
     // แต่ละคนอ่าน/เขียนได้เฉพาะข้อมูลของตัวเอง
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && me() == uid;
       match /data/{doc} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read, write: if signedIn() && me() == uid;
+      }
+    }
+
+    // รหัสกลุ่ม: ใครที่ login แล้วเปิดดูได้ทีละรหัส แต่ไล่ดูทั้งหมดไม่ได้
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && getAfter(/databases/$(database)/documents/groups/$(request.resource.data.gid)).data.owner == me();
+      allow delete: if isAdmin(resource.data.gid);
+    }
+
+    match /groups/{gid} {
+      // ชื่อกลุ่มเห็นได้ (ใช้ตอนขอเข้า) แต่ของข้างในต้องเป็นสมาชิก
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.owner == me()
+        && shortText(request.resource.data.name, 60);
+      allow update: if isAdmin(gid) && request.resource.data.owner == resource.data.owner
+        && shortText(request.resource.data.name, 60);
+      allow delete: if signedIn() && resource.data.owner == me();
+
+      match /members/{uid} {
+        allow read: if isMember(gid) || (signedIn() && me() == uid);
+        // คนสร้างกลุ่มใส่ตัวเองเป็นแอดมินตอนสร้าง หรือแอดมินรับคนที่ขอเข้ามาแล้ว
+        allow create: if (signedIn() && me() == uid && request.resource.data.role == 'admin'
+                          && getAfter(/databases/$(database)/documents/groups/$(gid)).data.owner == me())
+                      || (isAdmin(gid) && request.resource.data.role == 'member'
+                          && exists(/databases/$(database)/documents/groups/$(gid)/requests/$(uid)));
+        allow update: if isAdmin(gid) && request.resource.data.role in ['admin', 'member'];
+        allow delete: if isAdmin(gid) || (signedIn() && me() == uid);
+      }
+
+      match /requests/{uid} {
+        allow create: if signedIn() && me() == uid && !isMember(gid)
+          && shortText(request.resource.data.name, 80) && shortText(request.resource.data.note, 120);
+        allow read: if isAdmin(gid) || (signedIn() && me() == uid);
+        allow delete: if isAdmin(gid) || (signedIn() && me() == uid);
+      }
+
+      match /items/{iid} {
+        allow read: if isMember(gid);
+        allow create: if isMember(gid) && request.resource.data.by == me()
+          && request.resource.data.copies == 0
+          && shortText(request.resource.data.title, 120)
+          && getAfter(/databases/$(database)/documents/groups/$(gid)/blobs/$(iid)).data.by == me();
+        // นับจำนวนคนที่คัดลอก: แก้ได้แค่ช่อง copies และเพิ่มทีละ 1
+        allow update: if isMember(gid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['copies'])
+          && request.resource.data.copies == resource.data.copies + 1;
+        allow delete: if isMember(gid) && (resource.data.by == me() || isAdmin(gid));
+      }
+
+      // เนื้อการ์ดของแต่ละชิ้น (แยกจากรายการเพื่อให้หน้ากลุ่มโหลดเร็ว)
+      match /blobs/{iid} {
+        allow get: if isMember(gid);
+        allow create: if isMember(gid) && request.resource.data.by == me()
+          && shortText(request.resource.data.deck, 900000);
+        allow delete: if isMember(gid) && (resource.data.by == me() || isAdmin(gid));
       }
     }
   }

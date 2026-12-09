@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>วันนี้ ของ Study Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
+<link rel="stylesheet" href="/kit.css">
+</head><body><div class="wrap">
+<h1>วันนี้ต้อง<span class="mk">ทำอะไร</span></h1>
+<div class="sub" id="hello">รวมทุกอย่างที่ถึงรอบไว้ที่เดียว ไม่ต้องจำว่าอยู่หน้าไหน</div>
+<div class="grid" style="margin-top:16px">
+  <section class="card" aria-labelledby="h-fc"><span class="tag">ทบทวน</span><h2 id="h-fc" style="margin-top:8px">Flashcards ที่ถึงรอบ</h2><div id="fc" class="empty">กำลังโหลด…</div></section>
+  <section class="card" aria-labelledby="h-pl"><span class="tag bl">แผนเรียน</span><h2 id="h-pl" style="margin-top:8px">รอบทบทวนจาก Planner</h2><div id="pl" class="empty">กำลังโหลด…</div></section>
+  <section class="card" aria-labelledby="h-ex"><span class="tag yl">สอบ</span><h2 id="h-ex" style="margin-top:8px">สอบครั้งถัดไป</h2><div id="ex" class="empty">กำลังโหลด…</div></section>
+</div>
+<section class="card" aria-labelledby="h-gr"><h2 id="h-gr">กลุ่มของคุณ</h2><div id="gr" class="empty">เข้าสู่ระบบเพื่อดูกลุ่ม</div></section>
+</div>
+<script type="module">
+import "/auth.js";
+const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=iso(new Date());
+const add=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return iso(d)};
+const days=s=>Math.round((new Date(s+"T00:00:00")-new Date(today+"T00:00:00"))/864e5);
+const jl=(k,d)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}};
+function idbDecks(){return new Promise(res=>{try{const r=indexedDB.open("studykit",1);r.onupgradeneeded=()=>{["decks","imgs","pdfs"].forEach(n=>{if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)})};r.onsuccess=()=>{const q=r.result.transaction("decks").objectStore("decks").getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])};r.onerror=()=>res([])}catch(e){res([])}})}
+function units(c){if(c.type==="occlusion")return(c.boxes||[]).map((b,i)=>c.id+"#"+i);if(c.type==="flow"){const idx=c.hide&&c.hide.length?c.hide:(c.steps||[]).map((_,i)=>i);return idx.map(i=>c.id+"#"+i)}return[c.id]}
+let prog=jl("flash.prog.v1",{}),plan=jl("studyplanner.v1",null);
+
+async function renderFc(){
+  const ds=await idbDecks();
+  if(!ds.length){$("#fc").innerHTML=`ยังไม่มีชุดการ์ดในเครื่องนี้<div class="row" style="margin-top:10px"><a class="btn" href="/flashcards?tab=edit&new=1">ทำการ์ดจาก PDF</a></div>`;return}
+  const rows=ds.map(d=>{const us=d.cards.flatMap(units);return{d,n:us.length,due:us.filter(u=>!prog[u]||prog[u].d<=today).length}}).filter(r=>r.n);
+  const total=rows.reduce((a,r)=>a+r.due,0);
+  $("#fc").classList.remove("empty");
+  $("#fc").innerHTML=`<div class="big">${total?`<span class="rd">${total}</span> ข้อ`:"ไม่มีข้อค้าง"}</div><div class="sub">${total?"ถึงรอบแล้ว ทวนให้หมดก่อนนอน":"ทวนครบแล้ว เก่งมาก"}</div>`+
+    rows.sort((a,b)=>b.due-a.due).slice(0,5).map(r=>`<div class="li"><div class="t"><b>${esc(r.d.name)}</b><div class="sub">ถึงรอบ ${r.due} จาก ${r.n} ข้อ</div></div>${r.due?`<a class="btn" href="/flashcards?deck=${encodeURIComponent(r.d.id)}&tab=quiz">เริ่มทวน</a>`:""}</div>`).join("");
+}
+function renderPlan(){
+  if(!plan||plan.demo||!Array.isArray(plan.lec)||!plan.lec.length){$("#pl").innerHTML=`ยังไม่มีเลคเชอร์ใน Planner<div class="row" style="margin-top:10px"><a class="btn alt" href="/planner">เปิด Planner</a></div>`;$("#ex").textContent="ยังไม่ได้ใส่วันสอบ";return}
+  const due=[];plan.lec.forEach(l=>[1,3,7,21].forEach(g=>{const dt=add(l.d,g);if(dt<=today&&!(l.done||{})[g])due.push({l,g,dt})}));
+  due.sort((a,b)=>a.dt.localeCompare(b.dt));
+  $("#pl").classList.remove("empty");
+  $("#pl").innerHTML=(due.length?`<div class="big"><span class="rd">${due.length}</span> รอบ</div><div class="sub">ค้างอยู่หรือถึงกำหนดวันนี้</div>`+due.slice(0,5).map(x=>`<div class="li"><div class="t"><b>${esc(x.l.t)}</b><div class="sub">${esc(x.l.s)} รอบ D${x.g}${x.dt<today?` ค้างมา ${-days(x.dt)} วัน`:" วันนี้"}</div></div></div>`).join(""):`<div class="big">ไม่มีรอบค้าง</div>`)+`<div class="row" style="margin-top:10px"><a class="btn alt" href="/planner">ดูแผนทั้งสัปดาห์</a></div>`;
+  const ex=(plan.exam||[]).filter(e=>e.d>=today).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  $("#ex").classList.toggle("empty",!ex);
+  $("#ex").innerHTML=ex?`<div class="big"><span class="rd">${days(ex.d)}</span> วัน</div><div class="sub">${esc(ex.n)}</div><div class="row" style="margin-top:10px"><a class="btn alt" href="/make">ทำการ์ดหรือชีทเพิ่ม</a></div>`:"ยังไม่ได้ใส่วันสอบใน Planner";
+}
+async function renderGroups(u){
+  if(!u){$("#gr").innerHTML="เข้าสู่ระบบเพื่อดูกลุ่มที่คุณอยู่";return}
+  let mine=[];try{mine=(await SK.load("my-groups"))||[]}catch(e){}
+  const joined=mine.filter(g=>g.state!=="pending");
+  $("#gr").classList.remove("empty");
+  $("#gr").innerHTML=(mine.length?mine.map(g=>`<div class="li"><div class="t"><b>${esc(g.name)}</b><div class="sub">${g.state==="pending"?"รอแอดมินรับเข้า":g.role==="admin"?"คุณเป็นแอดมิน":"สมาชิก"}</div></div></div>`).join(""):`<div class="empty">ยังไม่ได้อยู่กลุ่มไหน</div>`)+`<div class="row" style="margin-top:10px"><a class="btn${joined.length?"":" alt"}" href="/groups">${joined.length?"เปิดกลุ่ม":"สร้างหรือเข้าร่วมกลุ่ม"}</a></div>`;
+}
+renderFc();renderPlan();
+SK.onUser(async u=>{
+  if(u){$("#hello").textContent="สวัสดี "+(u.displayName||"")+" นี่คือสิ่งที่ถึงรอบวันนี้";
+    try{const p=await SK.load("flash-prog");if(p)for(const k in p)if(!prog[k]||(p[k].t||0)>(prog[k].t||0))prog[k]=p[k]}catch(e){}
+    try{const c=await SK.load("planner");if(c&&Array.isArray(c.lec))plan=c}catch(e){}
+    renderFc();renderPlan();
+  }
+  renderGroups(u);
+});
+</script></body></html>
