@@ -68,6 +68,12 @@ dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
 .drop{display:flex;flex-direction:column;gap:4px;border:2px dashed var(--bd);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--tint2);transition:border-color .2s,background .2s,transform .2s}
 .drop:hover,.drop.on{border-color:var(--pink);background:var(--pk);transform:translateY(-1px)}
 .or{text-align:center;color:var(--soft);font-size:13px;margin:12px 0;display:flex;align-items:center;gap:10px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.pk{border:0;padding:0;margin:4px 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.pk legend{font-weight:600;color:var(--dark);font-size:14px;margin-bottom:6px;padding:0}
+.pk label{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--card)}
+.pk label:has(input:checked){border-color:var(--pink);background:var(--tint)}
+.pk input{margin-top:3px;accent-color:var(--pink)}.pk span{display:grid;line-height:1.35}.pk b{font-size:14px;color:var(--dark)}.pk i{font-style:normal;font-size:12px;color:var(--soft)}
+.pk2{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--dark);margin-bottom:8px}.pk2 select{margin-left:6px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--field,var(--card));color:var(--ink);font:inherit}
 .opt{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}.opt ol{margin:6px 0 10px;padding-left:20px}
 .pv{background:var(--tint2);border-radius:14px;padding:14px 16px}.pv h3{margin:0 0 6px;font-size:18px;color:var(--dark)}.pv .ok{color:var(--chip-gr);font-weight:600}.pv .warn{color:var(--red)}
 .banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--yl);color:var(--dark);border-radius:16px;padding:12px 16px;margin:0 0 14px}.banner b{color:var(--dark)}.banner .sub{color:inherit;opacity:.85}
@@ -102,7 +108,17 @@ dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
     <div class="or">หรือ</div>
     <div class="opt"><b>ให้ AI ช่วยทำการ์ดจากสไลด์</b>
       <ol class="sub"><li>กด "คัดลอกคำสั่ง" แล้วไปวางใน Claude พร้อมแนบไฟล์สไลด์ PDF</li><li>Claude จะตอบกลับมาเป็นข้อความยาวๆ ให้คัดลอกทั้งหมด</li><li>กลับมาวางในช่องข้างล่าง แล้วกด "ตรวจสอบ"</li></ol>
-      <div class="row"><button class="btn alt" id="cpPrompt" type="button">คัดลอกคำสั่งสำหรับ AI</button></div>
+      <fieldset class="pk"><legend>อยากได้การ์ดแบบไหน (เลือกได้หลายแบบ)</legend>
+        <label><input type="checkbox" name="ty" value="why" checked><span><b>ทำไม / กลไก</b><i>ทำไม X ถึงทำให้เกิด Y</i></span></label>
+        <label><input type="checkbox" name="ty" value="clin" checked><span><b>ถ้าเกิด… / เคสคลินิก</b><i>รอยโรคตรงนี้ คนไข้จะมีอาการอะไร</i></span></label>
+        <label><input type="checkbox" name="ty" value="cmp" checked><span><b>เปรียบเทียบ</b><i>A ต่างจาก B ยังไง</i></span></label>
+        <label><input type="checkbox" name="ty" value="flow" checked><span><b>ลำดับขั้น / ทางเดิน</b><i>เติมขั้นที่หายไปในเส้นทาง</i></span></label>
+        <label><input type="checkbox" name="ty" value="cloze"><span><b>เติมคำ</b><i>ประโยคสำคัญที่เว้นคำไว้</i></span></label>
+        <label><input type="checkbox" name="ty" value="term"><span><b>ศัพท์ / นิยาม</b><i>สั้นๆ ไว้ท่องคำ</i></span></label>
+      </fieldset>
+      <div class="pk2"><label>จำนวน <select id="pN"><option value="10-15">น้อย 10–15</option><option value="20-30" selected>ปานกลาง 20–30</option><option value="40-60">เยอะ 40–60</option></select></label>
+        <label>ภาษา <select id="pL"><option value="th" selected>ไทย + ศัพท์อังกฤษ</option><option value="en">อังกฤษล้วน</option></select></label></div>
+      <div class="row"><button class="btn alt" id="cpPrompt" type="button">คัดลอกคำสั่งสำหรับ AI</button><span class="sub" id="pkInfo"></span></div>
       <textarea id="paste" placeholder="วางข้อความที่ Claude ตอบกลับตรงนี้" aria-label="วางข้อความที่ได้จาก AI"></textarea>
       <div class="row" style="justify-content:flex-end"><button class="btn" id="pCheck" type="button">ตรวจสอบ</button></div>
     </div>
@@ -457,26 +473,47 @@ function normDeck(o){
   return{id:"d"+Date.now(),name:String(o.deck||o.name||"เด็คใหม่"),course:String(o.course||""),demo:false,pdf,cards:cs,skipped:o.cards.length-cs.length};
 }
 async function inlineToIdb(d){for(const c of d.cards)if(typeof c.img==="string"&&c.img.startsWith("data:"))c.img=await storeImg(await dataToBlob(c.img))}
-const AI_PROMPT=`อ่านสไลด์ที่แนบแล้วทำ flashcard ถามตอบเป็น JSON อย่างเดียว ไม่ต้องอธิบาย
+const PT={
+  why:{n:"ทำไม / กลไก",r:'การ์ด basic ถามเหตุผลหรือกลไก เช่น "ทำไม…" "…เกิดขึ้นได้อย่างไร"',ex:'{"type":"basic","q":"ทำไมรอยโรคที่ medial medulla ทำให้ลิ้นเบี้ยวไปข้างเดียวกับรอยโรค","a":"เพราะ hypoglossal nucleus/nerve ข้างนั้นเสีย กล้าม genioglossus ข้างเดียวกันอ่อนแรง อีกข้างดันลิ้นมาทางข้างที่เสีย","src":"S12","folder":["Medulla"]}'},
+  clin:{n:"ถ้าเกิด… / เคสคลินิก",r:'การ์ด basic แบบสถานการณ์ เช่น "ถ้า…เสีย/ถูกกด จะเกิดอะไร" หรือเคสสั้น 1 ประโยคแล้วถามตำแหน่งรอยโรคหรืออาการ',ex:'{"type":"basic","q":"ผู้ป่วยตามองขึ้นไม่ได้ร่วมกับรูม่านตาไม่ตอบสนองต่อแสง น่าจะมีรอยโรคที่ไหน","a":"บริเวณ pretectum/superior colliculus ด้านบนของ midbrain (Parinaud syndrome)","src":"S20","folder":["Midbrain"]}'},
+  cmp:{n:"เปรียบเทียบ",r:'การ์ด basic ถามความต่างของ 2 อย่างที่สับสนง่าย ตอบเป็นจุดต่างหลัก 1–2 ข้อ',ex:'{"type":"basic","q":"Medial lemniscus ต่างจาก spinothalamic tract ยังไงใน brainstem","a":"ML นำ fine touch/vibration อยู่กลางค่อนหน้า ส่วน STT นำ pain/temp อยู่ด้านข้าง","src":"S30","folder":["Tracts"]}'},
+  flow:{n:"ลำดับขั้น / ทางเดิน",r:'การ์ด flow สำหรับเส้นทาง กลไกหลายขั้น หรือ reflex arc ใช้ 3–6 ขั้น ซ่อน 1–2 ขั้นที่สำคัญที่สุดใน "hide" (นับจาก 0)',ex:'{"type":"flow","steps":["Retina","Optic nerve","Pretectal nucleus","Edinger-Westphal nucleus","Ciliary ganglion","Sphincter pupillae"],"hide":[2,3],"src":"S25","folder":["Reflex"]}'},
+  cloze:{n:"เติมคำ",r:'การ์ด basic ที่ q เป็นประโยคสำคัญจากสไลด์ เว้นคำหลักไว้เป็น "____" และ a คือคำที่หายไป',ex:'{"type":"basic","q":"เส้นประสาทสมองที่ออกจากด้านหลังของ brainstem มีเส้นเดียวคือ ____","a":"Trochlear nerve (CN IV)","src":"S9","folder":["Cranial nerves"]}'},
+  term:{n:"ศัพท์ / นิยาม",r:'การ์ด basic สั้นๆ ถามความหมายหรือหน้าที่ของศัพท์ ใช้เฉพาะคำที่สำคัญจริง',ex:'{"type":"basic","q":"Obex คืออะไร","a":"จุดปลายล่างของ 4th ventricle ที่ต่อกับ central canal","src":"S21","folder":["Medulla"]}'}
+};
+function buildPrompt(){
+  const ty=[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value);
+  const n=$("#pN").value,en=$("#pL").value==="en";
+  const list=ty.map(k=>"- "+PT[k].n+": "+PT[k].r).join("\n");
+  const ex=ty.map(k=>"    "+PT[k].ex).join(",\n");
+  const mix=ty.length>1?`- กระจายการ์ดให้ครบทุกแบบที่เลือก แต่ให้น้ำหนักตามเนื้อหาของสไลด์ (เช่น สไลด์ที่เป็นเส้นทางเหมาะกับ flow)`:"";
+  return `อ่านสไลด์ที่แนบ แล้วทำ flashcard สำหรับนักศึกษาแพทย์ ตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่นนอก JSON
 
-โครงสร้าง
+รูปแบบ
 {
-  "deck": "ชื่อเด็ค เช่น Brainstem",
+  "deck": "ชื่อเลคเชอร์",
   "course": "ชื่อวิชา",
-  "folder": ["ชื่อหัวข้อใหญ่"],
   "cards": [
-    {"type":"basic","q":"คำถาม","a":"คำตอบ","src":"S5"},
-    {"type":"flow","steps":["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3","ขั้นที่ 4"],"hide":[1,2],"src":"S8"}
+${ex}
   ]
 }
-- "hide" ในการ์ด flow คือลำดับขั้นที่ซ่อนให้เติม นับจาก 0
-- ไม่ต้องสร้างการ์ดชนิดรูป ฉันจะทำจากสไลด์ในเว็บเอง
+
+แบบการ์ดที่ต้องการ
+${list}
+${mix}
 
 กติกา
-- หนึ่งการ์ดถามความรู้หนึ่งอย่าง ถามว่า "ทำไม" หรือ "ถ้าเกิด…จะเป็นยังไง" มากกว่า "คืออะไร"
-- คำตอบยาวไม่เกิน 1 ถึง 2 บรรทัด อ่านรู้เรื่องโดยไม่ต้องเปิดสไลด์
-- ทุกการ์ดมี "src" เป็นเลขสไลด์ที่มา
-- ทำประมาณ 15 ถึง 40 การ์ด ข้ามสไลด์ปกและสารบัญ`;
+- หนึ่งการ์ดถามความรู้หนึ่งอย่าง ไม่ถามเรื่องที่ไม่มีในสไลด์
+- คำตอบสั้น 1–2 บรรทัด อ่านเข้าใจได้โดยไม่ต้องเปิดสไลด์
+- ทุกการ์ดต้องมี "src" เป็นเลขหน้าสไลด์ที่มา เช่น "S12" และ "folder" เป็นหัวข้อย่อย 1 ระดับ
+- ${en?"ใช้ภาษาอังกฤษทั้งหมด":"เขียนเป็นภาษาไทย ใช้ศัพท์แพทย์ภาษาอังกฤษตามสไลด์"}
+- ทำประมาณ ${n} การ์ด ข้ามสไลด์ปก สารบัญ และวัตถุประสงค์
+- ไม่ต้องทำการ์ดชนิดรูป ฉันจะทำจากสไลด์ในเว็บเอง
+- ถ้าตอบยาวจนถูกตัด ให้หยุดที่การ์ดที่ครบ แล้วปิด ] } ให้ถูกต้อง`;
+}
+function pkSync(){const k=document.querySelectorAll('input[name=ty]:checked').length;$("#cpPrompt").disabled=!k;$("#pkInfo").textContent=k?"":"เลือกอย่างน้อย 1 แบบ";try{localStorage.setItem("sk.pk",JSON.stringify({ty:[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value),n:$("#pN").value,l:$("#pL").value}))}catch(e){}}
+try{const v=JSON.parse(localStorage.getItem("sk.pk")||"null");if(v){document.querySelectorAll('input[name=ty]').forEach(x=>x.checked=v.ty.includes(x.value));if(v.n)$("#pN").value=v.n;if(v.l)$("#pL").value=v.l}}catch(e){}
+document.querySelectorAll('input[name=ty],#pN,#pL').forEach(x=>x.addEventListener("change",pkSync));pkSync();
 function parseLoose(txt){
   const t=String(txt||"").trim().replace(/^```(?:json)?/i,"").replace(/```\s*$/,"").trim();
   const a=t.indexOf("{"),b=t.lastIndexOf("}");
@@ -536,7 +573,7 @@ $("#bImp").onclick=()=>{$("#paste").value="";pend=null;showB(false);$("#dlg").sh
 $("#pCancel").onclick=()=>$("#dlg").close();$("#pBack").onclick=()=>showB(false);
 $("#pCheck").onclick=()=>{if(!$("#paste").value.trim()){toast("ยังไม่ได้วางข้อความ");return}preview($("#paste").value)};
 $("#pOk").onclick=async()=>{if(!pend)return;const d=cleanPend(pend);pend=null;$("#dlg").close();await commitDeck(d)};
-$("#cpPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(AI_PROMPT);toast("คัดลอกคำสั่งแล้ว ไปวางใน Claude พร้อมแนบสไลด์")}catch(e){toast("คัดลอกอัตโนมัติไม่ได้ ลองเลือกข้อความเองหรือใช้ไฟล์แทน")}};
+$("#cpPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(buildPrompt());toast("คัดลอกคำสั่งแล้ว ไปวางใน Claude พร้อมแนบสไลด์")}catch(e){toast("คัดลอกอัตโนมัติไม่ได้ ลองเลือกข้อความเองหรือใช้ไฟล์แทน")}};
 document.querySelectorAll("#more .menu button").forEach(b=>b.addEventListener("click",()=>{$("#more").open=false}));
 document.addEventListener("click",e=>{const m=$("#more");if(m&&m.open&&!m.contains(e.target))m.open=false});
 /* แถบเตือนให้ใส่ PDF ครั้งเดียวต่อเด็ค */
