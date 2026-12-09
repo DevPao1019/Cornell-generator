@@ -70,6 +70,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
 <details class="box"><summary style="cursor:pointer;font-weight:600">สรุปด้วย AI อัตโนมัติ (เฉพาะเจ้าของ ต้องตั้งค่า API ก่อน)</summary>
 <div id="form">
+<div class="small" id="aiOff" hidden style="background:var(--tint2);border-radius:10px;padding:8px 12px;margin:6px 0">ตอนนี้ปิดการสรุปด้วย AI ในเว็บไว้ ใช้ปุ่ม "นำเข้า JSON" กับผลที่ได้จาก Claude แทนได้เลย</div>
 <label for="pdf">1. ไฟล์ PDF สไลด์</label>
 <input type="file" id="pdf" accept="application/pdf">
 <label for="range">หน้าที่ต้องการสรุป (เช่น 3-36 เว้นว่างคือทุกหน้า)</label>
@@ -94,7 +95,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 const $=id=>document.getElementById(id);
 const S={slides:[],imgs:{},pdf:null,busy:false};
 const BATCH=4, PAR=3;
-const ERR={no_token:"ยังไม่ได้เข้าสู่ระบบ",bad_token:"เข้าสู่ระบบหมดอายุ ลองออกแล้วเข้าใหม่",not_allowed:"บัญชีนี้ไม่มีสิทธิ์ใช้ฟังก์ชันนี้",server_not_configured:"เซิร์ฟเวอร์ยังไม่ได้ตั้งค่าคีย์ (ดู README)",api_error:"ฝั่ง AI ตอบผิดพลาด",bad_json:"AI ตอบรูปแบบไม่ถูก ลองกดใหม่",api_unreachable:"เชื่อมต่อ AI ไม่ได้",auth_unreachable:"ตรวจสิทธิ์ไม่ได้"};
+fetch("/api/summarize").then(r=>r.ok?r.json():{on:false}).catch(()=>({on:false})).then(j=>{if(!j.on){$("go").hidden=true;$("aiOff").hidden=false}});
+const ERR={ai_off:"ตอนนี้ปิดการสรุปด้วย AI ไว้",no_token:"ยังไม่ได้เข้าสู่ระบบ",bad_token:"เข้าสู่ระบบหมดอายุ ลองออกแล้วเข้าใหม่",not_allowed:"บัญชีนี้ไม่มีสิทธิ์ใช้ฟังก์ชันนี้",server_not_configured:"เซิร์ฟเวอร์ยังไม่ได้ตั้งค่าคีย์ (ดู README)",api_error:"ฝั่ง AI ตอบผิดพลาด",bad_json:"AI ตอบรูปแบบไม่ถูก ลองกดใหม่",api_unreachable:"เชื่อมต่อ AI ไม่ได้",auth_unreachable:"ตรวจสิทธิ์ไม่ได้"};
 const msg=(t,e)=>{const m=$("msg");m.textContent=t||"";m.className="msg"+(e?" err":"")};
 const prog=p=>{const b=$("bar");b.style.display=p==null?"none":"block";if(p!=null)b.firstElementChild.style.width=(p*100)+"%"};
 

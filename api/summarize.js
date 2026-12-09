@@ -1,7 +1,7 @@
 // POST /api/summarize  (owner only)
 // Header: Authorization: Bearer <Firebase ID token>
 // Body: { lecture: {title, objectives, keywords}, slides: [{ n, img }] }  img = base64 JPEG (no prefix)
-// Env: ANTHROPIC_API_KEY, ALLOWED_EMAILS (comma separated), FIREBASE_API_KEY, SUMMARY_MODEL (optional)
+// Env: AI_ENABLED=1 (เปิดใช้), ANTHROPIC_API_KEY, ALLOWED_EMAILS (comma separated), FIREBASE_API_KEY, SUMMARY_MODEL (optional)
 
 const SYSTEM = `คุณช่วยนักศึกษาแพทย์ไทยทำสรุปแบบ Cornell ลายมือ จากภาพสไลด์ที่ได้รับ ตอบเป็น JSON array เท่านั้น ห้ามมีข้อความอื่น
 
@@ -24,7 +24,11 @@ const SYSTEM = `คุณช่วยนักศึกษาแพทย์ไ�
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
+  // ปิด/เปิดฟีเจอร์ AI ที่ Vercel: ตั้ง AI_ENABLED=1 เพื่อเปิด (ไม่ตั้ง = ปิด ไม่มีค่าใช้จ่าย)
+  const on = process.env.AI_ENABLED === "1";
+  if (req.method === "GET") return res.status(200).json({ on });
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
+  if (!on) return res.status(503).json({ error: "ai_off" });
 
   const { ANTHROPIC_API_KEY, ALLOWED_EMAILS, FIREBASE_API_KEY } = process.env;
   if (!ANTHROPIC_API_KEY || !ALLOWED_EMAILS || !FIREBASE_API_KEY)
