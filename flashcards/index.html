@@ -296,6 +296,42 @@ async function resolveRef(ref){
   if(!b&&ref.startsWith("pdf:"))b=await renderPdfPage(ref).catch(()=>null);
   const u=b?URL.createObjectURL(b):null;URLS.set(ref,u);return u;
 }
+
+/* ---------- รูปย่อสำหรับแชร์/ส่งออก: WebP ~800px (ราว 30-50 KB ต่อหน้า) เฉพาะหน้าที่การ์ดใช้ ---------- */
+const PIC_W=800,PIC_RE=/^pdf:[\w-]+#\d+$/;
+async function smallPic(blob){
+  const u=URL.createObjectURL(blob);
+  try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+    const sc=Math.min(1,PIC_W/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    let b=await new Promise(r=>cv.toBlob(r,"image/webp",.7));
+    if(!b||b.type!=="image/webp")b=await new Promise(r=>cv.toBlob(r,"image/jpeg",.6)); // Safari ไม่มี WebP
+    cv.width=cv.height=0;return b}
+  finally{URL.revokeObjectURL(u)}
+}
+async function packPics(d,onProg){
+  const refs=[...new Set(d.cards.filter(c=>c.type==="occlusion"&&PIC_RE.test(c.img||"")).map(c=>c.img))];
+  const pics={};let miss=0;
+  for(let i=0;i<refs.length;i++){
+    if(onProg)onProg(i+1,refs.length);
+    try{let b=await DB.get("imgs",refs[i]).catch(()=>null);
+      if(!b)b=await renderPdfPage(refs[i]).catch(()=>null);
+      if(!b){miss++;continue}
+      pics[refs[i]]=await smallPic(b)}catch(e){miss++}
+  }
+  return{pics,miss,total:refs.length};
+}
+const blobToUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function putPics(map){ // map = {ref: dataURL} จากไฟล์ที่นำเข้า เก็บเฉพาะที่ยังไม่มีในเครื่อง
+  let n=0;
+  for(const[k,v]of Object.entries(map||{})){
+    if(!PIC_RE.test(k)||typeof v!=="string"||!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(v)||v.length>400000)continue;
+    if(await DB.get("imgs",k).catch(()=>null))continue;
+    const bin=atob(v.split(",")[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+    await DB.put("imgs",k,new Blob([a],{type:v.slice(5,v.indexOf(";"))}));URLS.delete(k);n++;
+  }
+  return n;
+}
 async function storeImg(blob){const k="idb:"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await DB.put("imgs",k,blob);return k}
 const dataToBlob=async u=>(await fetch(u)).blob();
 function missing(ref){
@@ -470,7 +506,7 @@ function normDeck(o){
   });
   if(!cs.length)throw new Error("ไม่มีการ์ดที่ใช้ได้ในไฟล์");
   const pdf=o.pdf&&typeof o.pdf.fp==="string"?{fp:o.pdf.fp,name:String(o.pdf.name||"PDF"),pages:+o.pdf.pages||0}:undefined;
-  return{id:"d"+Date.now(),name:String(o.deck||o.name||"เด็คใหม่"),course:String(o.course||""),demo:false,pdf,cards:cs,skipped:o.cards.length-cs.length};
+  return{id:"d"+Date.now(),name:String(o.deck||o.name||"เด็คใหม่"),course:String(o.course||""),demo:false,pdf,cards:cs,skipped:o.cards.length-cs.length,_pics:o.pics&&typeof o.pics==="object"?o.pics:null};
 }
 async function inlineToIdb(d){for(const c of d.cards)if(typeof c.img==="string"&&c.img.startsWith("data:"))c.img=await storeImg(await dataToBlob(c.img))}
 const PT={
@@ -527,6 +563,7 @@ function preview(txt){
   pend=d;const n={occlusion:0,flow:0,basic:0};d.cards.forEach(c=>n[c.type]++);
   const fo=[...new Set(d.cards.map(fk))];
   $("#pv").innerHTML=`<h3>${esc(d.name)}</h3><div class="ok">พร้อมนำเข้า ${d.cards.length} การ์ด</div><div class="sub">การ์ดรูป ${n.occlusion} · ถามตอบ ${n.basic} · ลำดับขั้น ${n.flow}${d.skipped?` · ข้ามที่อ่านไม่ได้ ${d.skipped}`:""}</div><div class="sub" style="margin-top:6px">หมวด: ${esc(fo.slice(0,6).join(", "))}${fo.length>6?" …":""}</div>${d.pdf?`<div class="sub" style="margin-top:6px">รูปในเด็คนี้มาจากไฟล์ <b>${esc(d.pdf.name)}</b> หลังนำเข้า เลือกไฟล์นี้ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง</div>`:""}<div class="sub" style="margin-top:8px"><b>ตรวจก่อนนำเข้า:</b> ติ๊กออกการ์ดหรือกล่องที่ไม่อยากได้ แตะกล่องบนรูปเพื่อเปิด/ปิด และแก้คำตอบในช่องได้เลย</div><div class="pvpdf" id="pvpdf" hidden><span>อยากเห็นรูปตอนตรวจ? เลือกไฟล์ PDF ของเลคเชอร์นี้</span><label class="btn alt" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" accept="application/pdf" id="pvFile" hidden></label></div><div class="rv" id="rv"></div>`;
+  (d._pics?putPics(d._pics).catch(()=>0):Promise.resolve(0)).then(k=>{if(k)drawReview()});
   drawReview();showB(true);pvPdfRow();
   $("#pvFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!pend||!pend.pdf)return;
     try{const r=await addPdf(f);
@@ -562,7 +599,7 @@ function tog(ci,bi,off){const b=pend.cards[ci].boxes[bi];b._off=off;const rv=$("
 function count(){const n=pend.cards.filter(c=>!c._off&&(c.type!=="occlusion"||c.boxes.some(b=>!b._off))).length;$("#pOk").textContent=`นำเข้า ${n} การ์ด`;$("#pOk").disabled=!n}
 function cleanPend(d){d.cards=d.cards.filter(c=>!c._off).map(c=>{delete c._off;if(c.type==="occlusion"){c.boxes=c.boxes.filter(b=>!b._off&&String(b.ans).trim());c.boxes.forEach(b=>delete b._off)}return c}).filter(c=>c.type!=="occlusion"||c.boxes.length);return d}
 async function commitDeck(d){
-  try{const sk=d.skipped;delete d.skipped;await inlineToIdb(d);decks.push(d);ui.deck=d.id;ui.tab="study";saveDecks(d);saveUi();st.quiz=null;render();toast("นำเข้า "+d.cards.length+" การ์ดแล้ว"+(sk?` (ข้าม ${sk})`:""))}
+  try{const sk=d.skipped;delete d.skipped;const pc=d._pics;delete d._pics;if(pc)await putPics(pc).catch(()=>0);await inlineToIdb(d);decks.push(d);ui.deck=d.id;ui.tab="study";saveDecks(d);saveUi();st.quiz=null;render();toast("นำเข้า "+d.cards.length+" การ์ดแล้ว"+(sk?` (ข้าม ${sk})`:""))}
   catch(e){toast("นำเข้าไม่ได้: "+e.message)}
 }
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f)});
@@ -603,9 +640,11 @@ async function attachPdf(f){
     st.pdf[r.fp]=true;render();toast("ใส่ไฟล์แล้ว รูปกำลังขึ้น");
   }catch(e){toast("เปิด PDF ไม่ได้")}
 }
-$("#bExp").onclick=async()=>{const d=cur();const cs=JSON.parse(JSON.stringify(d.cards));for(const c of cs)if(typeof c.img==="string"&&c.img.startsWith("idb:")){const b=await DB.get("imgs",c.img).catch(()=>null);c.img=b?await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}):""}const o={deck:d.name,course:d.course,pdf:d.pdf,cards:cs};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download=(d.name.replace(/[^\wก-๙ .-]/g,"")||"deck")+".deck.json";a.click();URL.revokeObjectURL(a.href)};
+$("#bExp").onclick=async()=>{const d=cur();const cs=JSON.parse(JSON.stringify(d.cards));for(const c of cs)if(typeof c.img==="string"&&c.img.startsWith("idb:")){const b=await DB.get("imgs",c.img).catch(()=>null);c.img=b?await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}):""}const o={deck:d.name,course:d.course,pdf:d.pdf,cards:cs};try{toast("เตรียมรูปแนบ…");const r=await packPics(d);const pm={};for(const[k,b]of Object.entries(r.pics))pm[k]=await blobToUrl(b);if(Object.keys(pm).length)o.pics=pm}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download=(d.name.replace(/[^\wก-๙ .-]/g,"")||"deck")+".deck.json";a.click();URL.revokeObjectURL(a.href)};
 $("#bNew").onclick=()=>{const d={id:"d"+Date.now(),name:"เด็คใหม่ "+(decks.length),course:"",demo:false,cards:[]};decks.push(d);ui.deck=d.id;ui.tab="edit";saveDecks(d);saveUi();render()};
-$("#bShare").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างแชร์ไม่ได้");return}await flushDecks();location.href="/groups?share="+encodeURIComponent(d.id)};
+$("#bShare").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างแชร์ไม่ได้");return}await flushDecks();
+  try{const r=await packPics(d,(i,n)=>toast(`เตรียมรูปแนบ ${i}/${n}`));await DB.put("imgs","sharepack:"+d.id,{pics:r.pics,miss:r.miss,total:r.total})}catch(e){}
+  location.href="/groups?share="+encodeURIComponent(d.id)};
 $("#bDel").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างลบไม่ได้");return}if(!confirm("ลบเด็ค "+d.name+" ? ลบแล้วจะหายจากทุกเครื่องที่ login บัญชีนี้"))return;decks.splice(decks.indexOf(d),1);await DB.del("decks",d.id).catch(()=>{});ui.deck="demo";saveUi();pushDecks([d.id]);render()};
 $("#deckSel").onchange=e=>{ui.deck=e.target.value;st.quiz=null;st.ed.card=0;saveUi();render()};
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ui.tab=t.dataset.t;saveUi();render()});

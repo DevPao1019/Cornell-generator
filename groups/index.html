@@ -27,6 +27,10 @@ let F,D,U=null,mine=[],open=null; // open = {gid, g, role, items, members, reqs}
 
 /* ---------- เด็คในเครื่อง (IndexedDB เดียวกับหน้า Flashcards) ---------- */
 const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open("studykit",1);r.onupgradeneeded=()=>{["decks","imgs","pdfs"].forEach(n=>{if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)})};r.onsuccess=()=>{const t=r.result.transaction("decks",mode),q=fn(t.objectStore("decks"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)};r.onerror=()=>rej(r.error)});
+const idbS=(store,mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open("studykit",1);r.onupgradeneeded=()=>{["decks","imgs","pdfs"].forEach(n=>{if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)})};r.onsuccess=()=>{const t=r.result.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)};r.onerror=()=>rej(r.error)});
+const PIC_RE=/^pdf:[\w-]+#\d+$/,CHUNK=700000,MAX_PICS=6000000; // ก้อนละไม่เกิน ~700 KB (เพดานเอกสาร Firestore 1 MB) รวมไม่เกิน ~6 MB ต่อเด็ค
+const b2u=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const u2b=v=>{const bin=atob(v.split(",")[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:v.slice(5,v.indexOf(";"))})};
 const localDecks=()=>idb("readonly",o=>o.getAll()).catch(()=>[]);
 const okImg=s=>typeof s==="string"&&(/^pdf:[\w-]+#\d+$/.test(s)||/^https:\/\//.test(s)||/^\/[^\/]/.test(s));
 function cleanDeck(o){ // ของจากคนอื่น: เก็บเฉพาะช่องที่รู้จัก
@@ -114,23 +118,41 @@ async function shareDeck(gid,deckId){
   const payload=JSON.stringify({name:d.name,course:d.course||"",pdf:d.pdf,cards:keep});
   if(payload.length>900000)return toast("ชุดการ์ดใหญ่เกินจะแชร์");
   // รายการกับเนื้อการ์ดแยกกัน ตอนเปิดกลุ่มจะได้ไม่ต้องโหลดการ์ดทุกชุด
+  // รูปย่อที่ฝั่ง Flashcards เตรียมไว้ให้ (WebP ~800px) แบ่งเป็นก้อนเก็บในคอลเลกชัน blobs เดิม จึงไม่ต้องแก้ rules
+  let chunks=[],nPics=0,miss=0,dropped=0;
+  try{const pk=await idbS("imgs","readonly",o=>o.get("sharepack:"+deckId));
+    if(pk&&pk.pics){miss=pk.miss||0;let cur={},sz=0,tot=0;
+      for(const[k,bl]of Object.entries(pk.pics)){if(!PIC_RE.test(k))continue;const u=await b2u(bl);
+        if(tot+u.length>MAX_PICS){dropped++;continue}
+        if(sz+u.length>CHUNK&&sz){chunks.push(cur);cur={};sz=0}
+        cur[k]=u;sz+=u.length+k.length+8;tot+=u.length;nPics++}
+      if(sz)chunks.push(cur)}}catch(e){chunks=[];nPics=0}
   const ref=F.doc(F.collection(D,"groups",gid,"items")),b=F.writeBatch(D);
-  b.set(ref,{kind:"deck",title:d.name.slice(0,120),n:keep.length,pdfName:d.pdf?String(d.pdf.name).slice(0,120):"",by:U.uid,byName:(U.displayName||"").slice(0,80),at:F.serverTimestamp(),copies:0});
+  b.set(ref,{kind:"deck",title:d.name.slice(0,120),n:keep.length,pdfName:d.pdf?String(d.pdf.name).slice(0,120):"",by:U.uid,byName:(U.displayName||"").slice(0,80),at:F.serverTimestamp(),copies:0,imgChunks:chunks.length,imgCount:nPics});
   b.set(F.doc(D,"groups",gid,"blobs",ref.id),{by:U.uid,deck:payload});
+  chunks.forEach((c,k)=>b.set(F.doc(D,"groups",gid,"blobs",ref.id+"_i"+k),{by:U.uid,deck:JSON.stringify(c)}));
   await b.commit();
-  toast("แชร์ "+d.name+" แล้ว"+(skipped?" (ข้ามรูปที่อัปโหลดเอง "+skipped+" ใบ)":""));
+  try{await idbS("imgs","readwrite",o=>o.delete("sharepack:"+deckId))}catch(e){}
+  toast("แชร์ "+d.name+" แล้ว"+(nPics?" พร้อมรูป "+nPics+" หน้า":"")+(miss||dropped?" (รูปที่แนบไม่ได้ "+(miss+dropped)+" หน้า)":"")+(skipped?" (ข้ามรูปที่อัปโหลดเอง "+skipped+" ใบ)":""));
   shareId=null;history.replaceState(null,"",location.pathname);openGroup(gid);
 }
 async function copyItem(it){
   let o;try{const bl=await F.getDoc(F.doc(D,"groups",open.gid,"blobs",it.id));o=bl.exists()?cleanDeck(JSON.parse(bl.data().deck)):null}catch(e){o=null}
   if(!o||!o.cards.length)return toast("ชุดนี้เปิดไม่ได้");
   const d={id:"d"+Date.now(),name:o.name+" (จาก "+(it.byName||"เพื่อน")+")",course:o.course,pdf:o.pdf,demo:false,t:Date.now(),cards:o.cards};
+  let got=0;
+  for(let k=0;k<(+it.imgChunks||0)&&k<20;k++){ // ดึงรูปที่แนบมา เก็บเฉพาะหน้าที่ยังไม่มีในเครื่อง
+    try{const c=await F.getDoc(F.doc(D,"groups",open.gid,"blobs",it.id+"_i"+k));if(!c.exists())continue;const m=JSON.parse(c.data().deck);
+      for(const[ref,v]of Object.entries(m)){
+        if(!PIC_RE.test(ref)||typeof v!=="string"||!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(v)||v.length>400000)continue;
+        if(await idbS("imgs","readonly",s=>s.get(ref)).catch(()=>null))continue;
+        await idbS("imgs","readwrite",s=>s.put(u2b(v),ref));got++}}catch(e){}}
   await idb("readwrite",s=>s.put(d,d.id));
   F.updateDoc(F.doc(D,"groups",open.gid,"items",it.id),{copies:(it.copies||0)+1}).catch(()=>{});
-  toast("คัดลอกแล้ว "+(o.pdf?"ใส่ไฟล์ "+o.pdf.name+" ตอนเปิด รูปจะขึ้นเอง":""));
+  toast("คัดลอกแล้ว "+(got?"พร้อมรูป "+got+" หน้า เปิดดูได้เลย":(o.pdf?"ใส่ไฟล์ "+o.pdf.name+" ตอนเปิด รูปจะขึ้นเอง":"")));
   setTimeout(()=>location.href="/flashcards?deck="+encodeURIComponent(d.id)+"&tab=study",900);
 }
-async function delItem(it){if(!confirm("ลบ "+it.title+" ออกจากกลุ่ม?"))return;const b=F.writeBatch(D);b.delete(F.doc(D,"groups",open.gid,"items",it.id));b.delete(F.doc(D,"groups",open.gid,"blobs",it.id));await b.commit();openGroup(open.gid)}
+async function delItem(it){if(!confirm("ลบ "+it.title+" ออกจากกลุ่ม?"))return;const b=F.writeBatch(D);b.delete(F.doc(D,"groups",open.gid,"items",it.id));b.delete(F.doc(D,"groups",open.gid,"blobs",it.id));for(let k=0;k<(+it.imgChunks||0)&&k<20;k++)b.delete(F.doc(D,"groups",open.gid,"blobs",it.id+"_i"+k));await b.commit();openGroup(open.gid)}
 
 /* ---------- หน้าจอ ---------- */
 const act=(fn)=>async(...a)=>{try{await fn(...a)}catch(e){console.error(e);toast("ทำไม่สำเร็จ: "+(e.code||e.message))}};
@@ -142,12 +164,12 @@ async function render(){
   const joined=mine.filter(m=>m.state==="joined");
   let h="";
   if(shareId){const d=decks.find(x=>x.id===shareId);
-    h+=`<div class="card" id="share"><h2>แชร์ “${esc(d?d.name:"ชุดการ์ด")}” เข้ากลุ่มไหน</h2><div class="sub">เพื่อนจะได้สำเนาไปทวนเอง การ์ดจาก PDF ส่งไปแค่ตำแหน่งกล่องกับเลขหน้า ไม่ได้ส่งสไลด์</div><div class="row" style="margin-top:10px">${joined.length?joined.map(m=>`<button class="btn" type="button" data-sh="${esc(m.gid)}">${esc(m.name)}</button>`).join(""):`<span class="sub">ยังไม่มีกลุ่ม สร้างหรือเข้าร่วมกลุ่มก่อน</span>`}<button class="btn alt" type="button" id="shX">ยกเลิก</button></div></div>`}
+    h+=`<div class="card" id="share"><h2>แชร์ “${esc(d?d.name:"ชุดการ์ด")}” เข้ากลุ่มไหน</h2><div class="sub">เพื่อนจะได้สำเนาไปทวนเอง การ์ดจาก PDF จะแนบรูปหน้าสไลด์ที่ใช้ในการ์ดไปด้วย (ย่อขนาดแล้ว) เพื่อนไม่ต้องมีไฟล์ PDF ก็เปิดดูได้</div><div class="row" style="margin-top:10px">${joined.length?joined.map(m=>`<button class="btn" type="button" data-sh="${esc(m.gid)}">${esc(m.name)}</button>`).join(""):`<span class="sub">ยังไม่มีกลุ่ม สร้างหรือเข้าร่วมกลุ่มก่อน</span>`}<button class="btn alt" type="button" id="shX">ยกเลิก</button></div></div>`}
   if(open){
     const o=open,adm=o.role==="admin";
     h+=`<div class="row" style="margin-bottom:12px"><button class="btn alt" id="back" type="button">กลับ</button><h2 style="margin:0;flex:1">${esc(o.g.name)}</h2>${adm?`<span class="sub">รหัสกลุ่ม</span><span class="code">${esc(o.g.code)}</span><button class="btn alt sm" id="nc" type="button">เปลี่ยนรหัส</button>`:""}</div>
     <div class="two"><div>
-      <div class="card"><h2>ของที่แชร์ในกลุ่ม</h2>${o.items.length?o.items.map((it,i)=>`<div class="li"><div class="t"><b>${esc(it.title)}</b><div class="sub">${it.n||0} การ์ด โดย ${esc(it.byName||"สมาชิก")}${it.pdfName?` ใช้ไฟล์ ${esc(it.pdfName)}`:""} คัดลอกไป ${it.copies||0} คน</div></div><button class="btn sm" type="button" data-cp="${i}">คัดลอกไปของฉัน</button>${it.by===U.uid||adm?`<button class="btn alt sm" type="button" data-di="${i}" aria-label="ลบ ${esc(it.title)}">ลบ</button>`:""}</div>`).join(""):`<div class="empty">ยังไม่มีใครแชร์อะไร</div>`}
+      <div class="card"><h2>ของที่แชร์ในกลุ่ม</h2>${o.items.length?o.items.map((it,i)=>`<div class="li"><div class="t"><b>${esc(it.title)}</b><div class="sub">${it.n||0} การ์ด โดย ${esc(it.byName||"สมาชิก")}${it.imgCount?` มีรูปแนบ ${+it.imgCount} หน้า`:(it.pdfName?` ใช้ไฟล์ ${esc(it.pdfName)}`:"")} คัดลอกไป ${it.copies||0} คน</div></div><button class="btn sm" type="button" data-cp="${i}">คัดลอกไปของฉัน</button>${it.by===U.uid||adm?`<button class="btn alt sm" type="button" data-di="${i}" aria-label="ลบ ${esc(it.title)}">ลบ</button>`:""}</div>`).join(""):`<div class="empty">ยังไม่มีใครแชร์อะไร</div>`}
         <div class="row" style="margin-top:12px"><select id="dk" aria-label="เลือกชุดการ์ดที่จะแชร์" style="flex:1;min-width:180px">${decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} (${d.cards.length} การ์ด)</option>`).join("")||`<option value="">ยังไม่มีชุดการ์ดในเครื่องนี้</option>`}</select><button class="btn" id="sh" type="button" ${decks.length?"":"disabled"}>แชร์ชุดการ์ดของฉัน</button></div></div>
     </div><div>
       ${adm?`<div class="card"><h2>ขอเข้ากลุ่ม</h2>${o.reqs.length?o.reqs.map((r,i)=>`<div class="li"><div class="t"><b>${esc(r.name)}</b><div class="sub">${esc(r.note||"")}</div></div><button class="btn sm" type="button" data-ok="${i}">รับ</button><button class="btn alt sm" type="button" data-no="${i}">ไม่รับ</button></div>`).join(""):`<div class="empty">ไม่มีคำขอค้าง</div>`}</div>`:""}
