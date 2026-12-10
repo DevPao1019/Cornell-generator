@@ -82,24 +82,64 @@ dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
 .miss b{color:var(--dark)}.miss.compact{padding:22px 16px;text-align:center;min-height:120px;display:grid;place-items:center}
 .fig img[data-ref]{min-height:160px;background:#f1f5ff}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dark);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.on{opacity:1}
+/* ---------- คลังเด็ค (แบบ Drive) ---------- */
+input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 12px;background:var(--card);min-height:40px;min-width:0}
+.crumb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:600;color:var(--dark);margin-right:auto;min-width:0}
+.crumb button{border:0;background:none;color:var(--soft);font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px;min-height:36px}.crumb button:hover{background:var(--tint);color:var(--ink)}
+.crumb i{font-style:normal;color:var(--soft)}.crumb b{padding:6px 8px;overflow-wrap:anywhere}
+.lh{font-size:15px;color:var(--dark);margin:22px 0 8px;font-weight:600}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.tile{position:relative;background:var(--card);border-radius:16px;box-shadow:0 0 0 1.5px var(--line),0 6px 18px rgba(34,48,107,.06)}
+.tile:hover,.tile:focus-within{box-shadow:0 0 0 2px var(--pink),0 6px 18px rgba(34,48,107,.1)}
+.tile>.main{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;cursor:pointer;padding:14px 46px 14px 14px;border-radius:16px;color:var(--ink);min-height:72px}
+.tile .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--yl);display:grid;place-items:center;color:var(--chip-yl)}
+.tile .ic.dk{background:var(--bl);color:var(--chip-bl)}.tile .ic svg{width:24px;height:24px}
+.tile .tt{min-width:0;display:flex;flex-direction:column;gap:2px}.tile .tt b{color:var(--dark);overflow-wrap:anywhere;line-height:1.35}
+.tile .tt span{font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.tile .due{display:inline-block;align-self:flex-start;font-size:12px!important;font-weight:600;border-radius:999px;padding:1px 10px;background:var(--pk);color:var(--pink)!important;margin-top:2px}.tile .due.ok{background:var(--gr);color:#2e7d32!important}
+.tile .more{position:absolute;right:6px;top:6px}
+.tile .more>summary{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;font-size:20px;color:var(--soft);list-style:none;cursor:pointer}.tile .more>summary:hover{background:var(--tint)}
+.menu small{display:block;font-weight:400;color:var(--soft);font-size:12px;line-height:1.35}
+.lemp{text-align:center;padding:34px 18px}.lemp b{display:block;font-size:18px;color:var(--dark);margin-bottom:4px}.lemp .row{justify-content:center;margin-top:14px}
+.lib-top input[type=search]{flex:1 1 180px;max-width:320px}@media(max-width:600px){.lib-top .crumb{flex:1 1 100%}.lib-top input[type=search]{max-width:none}}
+.toast.act{pointer-events:auto;display:flex;gap:12px;align-items:center}.toast button{border:0;background:var(--pk);color:var(--pink);font-weight:600;border-radius:8px;padding:4px 12px;cursor:pointer;min-height:32px}
+#nd form{display:flex;flex-direction:column;gap:6px}#nd label{font-weight:600;font-size:14px;margin-top:6px}#nd input{width:100%}
 </style>
 </head><body><div class="wrap">
 <h1>Flashcards <span class="mk">จากสไลด์</span></h1>
 <div class="sub">ปิดชื่อบนรูปสไลด์จริงแล้วลองทายทีละอัน ข้อที่จำไม่ได้จะกลับมาถามเร็วขึ้น ข้อที่จำได้จะเว้นไป 1, 3, 7 และ 21 วัน</div>
+<div class="sub" id="syncSt" role="status"></div>
+<section id="libView" hidden>
+  <div class="top lib-top">
+    <nav class="crumb" id="libCrumb" aria-label="ตำแหน่ง"></nav>
+    <input type="search" id="libQ" placeholder="ค้นหาเด็คหรือวิชา" aria-label="ค้นหาเด็ค">
+    <details class="more" id="mk"><summary class="btn" role="button">+ สร้าง ▾</summary><div class="menu" style="min-width:250px">
+      <button type="button" data-mk="deck">เด็คใหม่<small>เด็คเปล่า ใส่ชื่อก่อนสร้าง</small></button>
+      <button type="button" data-mk="folder">โฟลเดอร์วิชาใหม่<small>ไว้จัดกลุ่มเด็คของวิชานั้น</small></button>
+      <button type="button" data-mk="import">นำเข้าการ์ด<small>จากไฟล์ หรือจากคำตอบของ AI</small></button></div></details>
+  </div>
+  <div id="libBody"></div>
+</section>
+<section id="deckView" hidden>
 <div class="top">
-  <select id="deckSel" aria-label="เลือกเด็ค"></select>
-  <button class="btn pk" id="bNew" type="button">+ เด็คใหม่</button>
+  <nav class="crumb" id="crumb" aria-label="ตำแหน่ง"></nav>
   <button class="btn" id="bImp" type="button">นำเข้าการ์ด</button>
   <details class="more" id="more"><summary class="btn alt" role="button">เพิ่มเติม ▾</summary><div class="menu">
+    <button type="button" id="bEdit">เปลี่ยนชื่อ / ย้ายวิชา</button>
+    <button type="button" id="bDup">ทำสำเนาเด็ค</button>
     <button type="button" id="bExp">บันทึกเด็คเป็นไฟล์</button>
     <button type="button" id="bShare">แชร์เข้ากลุ่ม</button>
     <button type="button" id="bDel" class="dng">ลบเด็คนี้</button></div></details>
-  <span class="sub" id="syncSt" role="status"></span>
 </div>
 <div id="banner"></div>
 <div class="tabs" role="tablist"><button class="tab" data-t="study" role="tab">Study</button><button class="tab" data-t="quiz" role="tab">Quiz</button><button class="tab" data-t="edit" role="tab">สร้าง / แก้ไข</button></div>
 <div class="layout"><aside class="card tree" id="tree"></aside><main id="main"></main></div>
+</section>
 </div>
+<dialog id="nd"><form id="ndF"><div class="dh"><b id="ndT"></b><button class="x" id="ndX" type="button" aria-label="ปิด">✕</button></div>
+  <label for="ndName" id="ndNL">ชื่อ</label><input type="text" id="ndName" maxlength="80" autocomplete="off" required>
+  <div id="ndCW"><label for="ndCourse" style="display:block;margin-top:6px">วิชา (โฟลเดอร์) <span class="sub">ไม่ใส่ก็ได้</span></label><input type="text" id="ndCourse" list="courseList" maxlength="60" autocomplete="off"><datalist id="courseList"></datalist></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn alt" id="ndCancel">ยกเลิก</button><button class="btn" id="ndOk" type="submit">ตกลง</button></div></form></dialog>
 <dialog id="dlg">
   <div class="dh"><b>นำเข้าการ์ด</b><button class="x" id="pCancel" type="button" aria-label="ปิด">✕</button></div>
   <div id="stepA">
@@ -135,7 +175,9 @@ import "/auth.js";
 const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const jl=(k,d)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}};
 const js=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("พื้นที่เก็บในเบราว์เซอร์เต็ม ลองส่งออกไฟล์เก็บไว้ก่อน");return false}};
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2600)}
+function toast(m,act,fn,ms){const t=$("#toast");t.textContent=m;t.classList.toggle("act",!!act);
+  if(act){const b=document.createElement("button");b.type="button";b.textContent=act;b.onclick=()=>{t.classList.remove("on");fn()};t.append(b)}
+  t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),ms||(act?7000:2600))}
 /* ---------- demo deck (ตัวอย่างจาก anatomy / physio พื้นฐาน ตรวจกับสไลด์จริงก่อนใช้) ---------- */
 const W=740,H=376,B=(x,y,w,h,ans,why)=>({x:x/W,y:y/H,w:w/W,h:h/H,ans,why});
 const DEMO={id:"demo",name:"ตัวอย่าง Spinal cord กับ Renal",course:"HNS",demo:true,cards:[
@@ -453,7 +495,7 @@ function renderEdit(){
 function parsePages(t,max){const out=[];String(t||"").split(/[,\s]+/).forEach(x=>{const m=x.match(/^(\d+)(?:-(\d+))?$/);if(!m)return;let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)if(i>=1&&i<=max&&!out.includes(i))out.push(i)});return out}
 function bindEdit(){
   const d=cur();
-  if(d.demo){$("#cp")&&($("#cp").onclick=()=>{const n=JSON.parse(JSON.stringify(d));n.id="d"+Date.now();n.demo=false;n.name=d.name+" (สำเนา)";decks.push(n);ui.deck=n.id;saveDecks(n);saveUi();render()});return}
+  if(d.demo){$("#cp")&&($("#cp").onclick=()=>{const n=JSON.parse(JSON.stringify(d));n.id="d"+Date.now();n.demo=false;n.name=d.name+" (สำเนา)";decks.push(n);ui.deck=n.id;ui.view="deck";saveDecks(n);saveUi();render()});return}
   const c=d.cards[Math.min(st.ed.card,d.cards.length-1)];
   document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{st.ed.card=+b.dataset.card;render()});
   $("#fold")&&($("#fold").oninput=e=>st.ed.fold=e.target.value);
@@ -614,7 +656,7 @@ function tog(ci,bi,off){const b=pend.cards[ci].boxes[bi];b._off=off;const rv=$("
 function count(){const n=pend.cards.filter(c=>!c._off&&(c.type!=="occlusion"||c.boxes.some(b=>!b._off))).length;$("#pOk").textContent=`นำเข้า ${n} การ์ด`;$("#pOk").disabled=!n}
 function cleanPend(d){d.cards=d.cards.filter(c=>!c._off).map(c=>{delete c._off;if(c.type==="occlusion"){c.boxes=c.boxes.filter(b=>!b._off&&String(b.ans).trim());c.boxes.forEach(b=>delete b._off)}return c}).filter(c=>c.type!=="occlusion"||c.boxes.length);return d}
 async function commitDeck(d){
-  try{const sk=d.skipped;delete d.skipped;const pc=d._pics;delete d._pics;if(pc)await putPics(pc).catch(()=>0);await inlineToIdb(d);decks.push(d);ui.deck=d.id;ui.tab="study";saveDecks(d);saveUi();st.quiz=null;render();toast("นำเข้า "+d.cards.length+" การ์ดแล้ว"+(sk?` (ข้าม ${sk})`:""))}
+  try{const sk=d.skipped;delete d.skipped;const pc=d._pics;delete d._pics;if(pc)await putPics(pc).catch(()=>0);await inlineToIdb(d);decks.push(d);ui.deck=d.id;ui.view="deck";ui.tab="study";saveDecks(d);saveUi();st.quiz=null;render();toast("นำเข้า "+d.cards.length+" การ์ดแล้ว"+(sk?` (ข้าม ${sk})`:""))}
   catch(e){toast("นำเข้าไม่ได้: "+e.message)}
 }
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f)});
@@ -656,16 +698,128 @@ async function attachPdf(f){
   }catch(e){toast("เปิด PDF ไม่ได้")}
 }
 $("#bExp").onclick=async()=>{const d=cur();const cs=JSON.parse(JSON.stringify(d.cards));for(const c of cs)if(typeof c.img==="string"&&c.img.startsWith("idb:")){const b=await DB.get("imgs",c.img).catch(()=>null);c.img=b?await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}):""}const o={deck:d.name,course:d.course,pdf:d.pdf,cards:cs};try{toast("เตรียมรูปแนบ…");const r=await packPics(d);const pm={};for(const[k,b]of Object.entries(r.pics))pm[k]=await blobToUrl(b);if(Object.keys(pm).length)o.pics=pm}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download=(d.name.replace(/[^\wก-๙ .-]/g,"")||"deck")+".deck.json";a.click();URL.revokeObjectURL(a.href)};
-$("#bNew").onclick=()=>{const d={id:"d"+Date.now(),name:"เด็คใหม่ "+(decks.length),course:"",demo:false,cards:[]};decks.push(d);ui.deck=d.id;ui.tab="edit";saveDecks(d);saveUi();render()};
+/* ---------- คลังเด็ค: โฟลเดอร์วิชา + สร้าง/ย้าย/ทำสำเนา/ลบ (ลบแล้วเลิกทำได้) ---------- */
+const FOLD_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const DECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="11" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/></svg>';
+const crs=d=>(d.course||"").trim();
+const mine=()=>decks.filter(d=>!d.demo);
+const courseList=()=>[...new Set([...mine().map(crs).filter(Boolean),...(ui.folders||[])])].sort((a,b)=>a.localeCompare(b,"th"));
+const dueOf=d=>d.cards.flatMap(units).filter(isDue).length;
+function askND({title,nameLabel,name="",course="",withCourse=true,ok="ตกลง"}){
+  return new Promise(res=>{
+    const dg=$("#nd");$("#ndT").textContent=title;$("#ndNL").textContent=nameLabel;$("#ndName").value=name;$("#ndCourse").value=course;
+    $("#ndCW").hidden=!withCourse;$("#ndOk").textContent=ok;
+    $("#courseList").innerHTML=courseList().map(c=>`<option value="${esc(c)}">`).join("");
+    let done=false;const fin=v=>{if(done)return;done=true;dg.close();res(v)};
+    $("#ndF").onsubmit=e=>{e.preventDefault();const n=$("#ndName").value.trim();if(!n){$("#ndName").focus();return}fin({name:n,course:$("#ndCourse").value.trim()})};
+    $("#ndCancel").onclick=$("#ndX").onclick=()=>fin(null);
+    dg.oncancel=e=>{e.preventDefault();fin(null)};
+    dg.showModal();$("#ndName").focus();$("#ndName").select();
+  });
+}
+function openDeck(id,tab){ui.deck=id;ui.view="deck";if(tab)ui.tab=tab;st.quiz=null;st.ed.card=0;saveUi();history.pushState({sk:"deck"},"");render();scrollTo(0,0)}
+const back=fold=>{ui.fold=fold||null;if(history.state&&history.state.sk==="deck")history.back();else{ui.view="lib";saveUi();render();scrollTo(0,0)}};
+addEventListener("popstate",()=>{if(ui.view==="deck"){ui.view="lib";saveUi();render();scrollTo(0,0)}});
+async function mkDeck(){
+  const r=await askND({title:"สร้างเด็คใหม่",nameLabel:"ชื่อเด็ค เช่น Lec 2 Brainstem",course:ui.fold||"",ok:"สร้างเด็ค"});
+  if(!r)return;
+  const d={id:"d"+Date.now(),name:r.name,course:r.course,demo:false,cards:[]};
+  decks.push(d);saveDecks(d);openDeck(d.id,"edit");
+}
+async function mkFolder(){
+  const r=await askND({title:"โฟลเดอร์วิชาใหม่",nameLabel:"ชื่อวิชา เช่น Neuroanatomy",withCourse:false,ok:"สร้างโฟลเดอร์"});
+  if(!r)return;
+  if(!courseList().includes(r.name))ui.folders=[...(ui.folders||[]),r.name];
+  ui.fold=r.name;saveUi();render();
+}
+async function editDeck(d){
+  if(d.demo){toast("เด็คตัวอย่างแก้ไม่ได้ กด ทำสำเนา เพื่อเอาไปเป็นของคุณ");return}
+  const r=await askND({title:"เปลี่ยนชื่อ / ย้ายวิชา",nameLabel:"ชื่อเด็ค",name:d.name,course:crs(d),ok:"บันทึก"});
+  if(!r)return;d.name=r.name;d.course=r.course;saveDecks(d);render();
+}
+async function renFolder(c){
+  const r=await askND({title:"เปลี่ยนชื่อวิชา",nameLabel:"ชื่อวิชา",name:c,withCourse:false,ok:"บันทึก"});
+  if(!r||r.name===c)return;
+  mine().forEach(d=>{if(crs(d)===c){d.course=r.name;saveDecks(d)}});
+  ui.folders=(ui.folders||[]).map(x=>x===c?r.name:x);if(ui.fold===c)ui.fold=r.name;saveUi();render();
+}
+function delFolder(c){
+  const ds=mine().filter(d=>crs(d)===c),wasF=(ui.folders||[]).includes(c),wasOpen=ui.fold===c;
+  ds.forEach(d=>{d.course="";saveDecks(d)});ui.folders=(ui.folders||[]).filter(x=>x!==c);if(wasOpen)ui.fold=null;saveUi();render();
+  toast(`ลบโฟลเดอร์ ${c} แล้ว`+(ds.length?" เด็คข้างในยังอยู่ที่ ยังไม่จัดวิชา":""),"เลิกทำ",()=>{
+    ds.forEach(d=>{d.course=c;saveDecks(d)});if(wasF)ui.folders=[...(ui.folders||[]),c];if(wasOpen)ui.fold=c;saveUi();render()});
+}
+function dupDeck(d){
+  const n=JSON.parse(JSON.stringify(d)),t=Date.now();n.id="d"+t;n.demo=false;n.name=d.name+" (สำเนา)";n.cards.forEach((c,i)=>c.id="c"+t+"_"+i);
+  decks.push(n);saveDecks(n);render();toast("ทำสำเนาแล้ว อยู่ในเด็คของฉัน");
+}
+function delDeck(d){
+  if(d.demo){toast("เด็คตัวอย่างลบไม่ได้");return}
+  decks.splice(decks.indexOf(d),1);DB.del("decks",d.id).catch(()=>{});pushDecks([d.id]);
+  if(ui.deck===d.id)ui.deck="demo";ui.view="lib";saveUi();render();
+  toast(`ลบเด็ค ${d.name} แล้ว`,"เลิกทำ",()=>{decks.push(d);saveDecks(d);render()});
+}
+function renderCrumb(){
+  const d=cur(),c=crs(d);
+  $("#crumb").innerHTML=`<button type="button" data-g="root">‹ เด็คของฉัน</button>${c?`<i>›</i><button type="button" data-g="fold">${esc(c)}</button>`:""}<i>›</i><b>${esc(d.name)}</b>`;
+  $("#crumb").onclick=e=>{const b=e.target.closest("button");if(b)back(b.dataset.g==="fold"?c:null)};
+}
+function tileDeck(d,showCourse){
+  const n=d.cards.length,due=dueOf(d),c=crs(d);
+  const menu=d.demo?`<button type="button" data-a="dup">ทำสำเนาไปเป็นของฉัน</button>`
+    :`<button type="button" data-a="edit">เปลี่ยนชื่อ / ย้ายวิชา</button><button type="button" data-a="dup">ทำสำเนา</button><button type="button" data-a="share">แชร์เข้ากลุ่ม</button><button type="button" data-a="exp">บันทึกเป็นไฟล์</button><button type="button" class="dng" data-a="del">ลบเด็คนี้<small>กดเลิกทำได้ภายใน 7 วินาที</small></button>`;
+  return `<article class="tile"><button class="main" type="button" data-open="${esc(d.id)}"><span class="ic dk">${DECK_SVG}</span><span class="tt"><b>${esc(d.name)}</b><span>${n} การ์ด${showCourse&&c?" · "+esc(c):""}${d.pdf?" · ผูก PDF":""}</span>${n?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ยังไม่มีการ์ด</span>`}</span></button>
+  <details class="more"><summary aria-label="เมนูเด็ค ${esc(d.name)}">⋮</summary><div class="menu" data-m="${esc(d.id)}">${menu}</div></details></article>`;
+}
+function tileFold(c){
+  const ds=mine().filter(d=>crs(d)===c),due=ds.reduce((a,d)=>a+dueOf(d),0);
+  return `<article class="tile"><button class="main" type="button" data-fold="${esc(c)}"><span class="ic">${FOLD_SVG}</span><span class="tt"><b>${esc(c)}</b><span>${ds.length} เด็ค</span>${ds.length?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:""}</span></button>
+  <details class="more"><summary aria-label="เมนูโฟลเดอร์ ${esc(c)}">⋮</summary><div class="menu" data-mf="${esc(c)}"><button type="button" data-a="renf">เปลี่ยนชื่อวิชา</button><button type="button" class="dng" data-a="delf">ลบโฟลเดอร์<small>เด็คข้างในไม่ถูกลบ</small></button></div></details></article>`;
+}
+function renderLib(){
+  const q=$("#libQ").value.trim().toLowerCase(),ms=mine(),cl=courseList(),demo=decks.find(d=>d.demo);
+  $("#libCrumb").innerHTML=ui.fold&&!q?`<button type="button">เด็คของฉัน</button><i>›</i><b>${esc(ui.fold)}</b>`:`<b>${q?"ผลการค้นหา":"เด็คของฉัน"}</b>`;
+  $("#libCrumb").onclick=e=>{if(e.target.closest("button")){ui.fold=null;saveUi();render()}};
+  let h="";
+  if(q){const hit=decks.filter(d=>(d.name+" "+crs(d)).toLowerCase().includes(q));
+    h=hit.length?`<div class="lg">${hit.map(d=>tileDeck(d,true)).join("")}</div>`:`<div class="card lemp"><b>ไม่พบ "${esc(q)}"</b>ลองคำอื่น หรือสร้างเด็คใหม่</div>`}
+  else if(ui.fold){const ds=ms.filter(d=>crs(d)===ui.fold);
+    h=ds.length?`<div class="lg">${ds.map(d=>tileDeck(d,false)).join("")}</div>`
+      :`<div class="card lemp"><b>โฟลเดอร์นี้ยังว่าง</b>สร้างเด็คแรกของวิชา ${esc(ui.fold)}<div class="row"><button class="btn" data-mk="deck" type="button">+ เด็คใหม่ในวิชานี้</button><button class="btn alt" data-mk="import" type="button">นำเข้าการ์ด</button></div></div>`}
+  else{
+    const loose=ms.filter(d=>!crs(d));
+    if(!ms.length&&!cl.length)h=`<div class="card lemp"><b>ยังไม่มีเด็คของคุณ</b>เริ่มจากสร้างเด็คเปล่า หรือนำเข้าการ์ดที่ทำจากสไลด์<div class="row"><button class="btn" data-mk="deck" type="button">+ เด็คใหม่</button><button class="btn alt" data-mk="import" type="button">นำเข้าการ์ด</button></div></div>`;
+    else{
+      if(cl.length)h+=`<div class="lh">วิชา</div><div class="lg">${cl.map(tileFold).join("")}</div>`;
+      if(loose.length)h+=`<div class="lh">${cl.length?"ยังไม่จัดวิชา":"เด็คของฉัน"}</div><div class="lg">${loose.map(d=>tileDeck(d,false)).join("")}</div>`;
+    }
+    if(demo)h+=`<div class="lh">ตัวอย่าง</div><div class="lg">${tileDeck(demo,false)}</div>`;
+  }
+  $("#libBody").innerHTML=h;
+}
+$("#libQ").oninput=renderLib;
+$("#libView").onclick=e=>{
+  const o=e.target.closest("[data-open]");if(o){openDeck(o.dataset.open);return}
+  const f=e.target.closest("[data-fold]");if(f){ui.fold=f.dataset.fold;$("#libQ").value="";saveUi();render();return}
+  const mk=e.target.closest("[data-mk]");if(mk){$("#mk").open=false;({deck:mkDeck,folder:mkFolder,import:()=>$("#bImp").click()})[mk.dataset.mk]();return}
+  const a=e.target.closest("[data-a]");if(!a)return;
+  a.closest("details").open=false;const m=a.closest("[data-m],[data-mf]");
+  if(m.dataset.mf!==undefined){a.dataset.a==="renf"?renFolder(m.dataset.mf):delFolder(m.dataset.mf);return}
+  const d=decks.find(x=>x.id===m.dataset.m);if(!d)return;
+  ({edit:()=>editDeck(d),dup:()=>dupDeck(d),share:()=>{ui.deck=d.id;$("#bShare").click()},exp:()=>{ui.deck=d.id;$("#bExp").click()},del:()=>delDeck(d)})[a.dataset.a]();
+};
+$("#bEdit").onclick=()=>editDeck(cur());$("#bDup").onclick=()=>dupDeck(cur());$("#bDel").onclick=()=>delDeck(cur());
+document.addEventListener("click",e=>document.querySelectorAll("details.more[open]").forEach(x=>{if(!x.contains(e.target))x.open=false}));
 $("#bShare").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างแชร์ไม่ได้");return}await flushDecks();
   try{const r=await packPics(d,(i,n)=>toast(`เตรียมรูปแนบ ${i}/${n}`));await DB.put("imgs","sharepack:"+d.id,{pics:r.pics,miss:r.miss,total:r.total})}catch(e){}
   location.href="/groups?share="+encodeURIComponent(d.id)};
-$("#bDel").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างลบไม่ได้");return}if(!confirm("ลบเด็ค "+d.name+" ? ลบแล้วจะหายจากทุกเครื่องที่ login บัญชีนี้"))return;decks.splice(decks.indexOf(d),1);await DB.del("decks",d.id).catch(()=>{});ui.deck="demo";saveUi();pushDecks([d.id]);render()};
-$("#deckSel").onchange=e=>{ui.deck=e.target.value;st.quiz=null;st.ed.card=0;saveUi();render()};
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ui.tab=t.dataset.t;saveUi();render()});
 /* ---------- render ---------- */
 function render(){
-  $("#deckSel").innerHTML=decks.map(d=>`<option value="${esc(d.id)}" ${d.id===ui.deck?"selected":""}>${esc(d.name)}</option>`).join("");
+  const inDeck=ui.view==="deck"&&decks.some(d=>d.id===ui.deck);
+  $("#libView").hidden=inDeck;$("#deckView").hidden=!inDeck;
+  if(!inDeck){renderLib();return}
+  renderCrumb();
   document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.t===ui.tab;t.classList.toggle("on",on);t.setAttribute("aria-selected",on)});
   renderTree();
   const m=$("#main");
@@ -685,9 +839,10 @@ async function boot(){
     decks=[DEMO,...ds.sort((a,b)=>String(a.id).localeCompare(String(b.id)))];
   }catch(e){toast("เปิดที่เก็บในเครื่องไม่ได้ ลองปิดโหมดไม่ระบุตัวตน")}
   const qp=new URLSearchParams(location.search);
-  if(decks.some(d=>d.id===qp.get("deck"))){ui.deck=qp.get("deck");st.quiz=null}
+  ui.view="lib";if(ui.fold&&!courseList().includes(ui.fold))ui.fold=null;
+  if(decks.some(d=>d.id===qp.get("deck"))){ui.deck=qp.get("deck");ui.view="deck";st.quiz=null}
   if(["study","quiz","edit"].includes(qp.get("tab")))ui.tab=qp.get("tab");
-  if(qp.get("new")){const d={id:"d"+Date.now(),name:"เด็คใหม่ "+decks.length,course:"",demo:false,cards:[]};decks.push(d);ui.deck=d.id;ui.tab="edit";saveDecks(d)}
+  if(qp.get("new")){ui.view="lib";setTimeout(()=>mkDeck(),50)}
   if(location.search)history.replaceState(null,"",location.pathname);saveUi();
   render();
 }
