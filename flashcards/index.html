@@ -1225,6 +1225,7 @@ async function boot(){
   if(decks.some(d=>d.id===qp.get("deck"))){ui.deck=qp.get("deck");ui.view="deck";st.quiz=null}
   if(["study","quiz","edit"].includes(qp.get("tab")))ui.tab=qp.get("tab");
   if(qp.get("new")){ui.view="lib";setTimeout(()=>mkDeck(),50)}
+  if(qp.get("share")==="1"&&ui.view==="deck")setTimeout(()=>{const b=$("#bShare");if(b)b.click()},300);
   if(location.search)history.replaceState(null,"",location.pathname);saveUi();
   render();
 }
