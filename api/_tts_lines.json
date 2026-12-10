@@ -1,0 +1,418 @@
+{
+"a44ff582db48": {
+"lang": "th",
+"text": "ลองนึกภาพเป็นเกมนะ แต่ละด่านแก้ปัญหาคนละเรื่องตอนอ่านหนังสือ"
+},
+"c63dfe35cc93": {
+"lang": "th",
+"text": "ด่าน 1–2 เปลี่ยน PDF สไลด์ ให้เป็นสรุปที่อ่านรู้เรื่อง กับชีทที่มีที่จด"
+},
+"333c120fab4c": {
+"lang": "th",
+"text": "ด่าน 3–4 ทำให้จำได้นาน และไม่หลุดรอบทวน"
+},
+"8d67b9c86b6a": {
+"lang": "th",
+"text": "ด่าน 5 แชร์ให้เพื่อน แล้วทุกวันเปิดหน้า วันนี้ หน้าเดียวพอ"
+},
+"451c71507feb": {
+"lang": "en",
+"text": "Think of it like a game. Each level fixes a different problem you hit while studying."
+},
+"761ef36ab0d4": {
+"lang": "en",
+"text": "Levels 1 and 2 turn a PDF of slides into a summary you can read and a sheet you can write on."
+},
+"e570f09dbcc0": {
+"lang": "en",
+"text": "Levels 3 and 4 help you remember for longer and never miss a review."
+},
+"dad7cea81cd1": {
+"lang": "en",
+"text": "Level 5 is for sharing with friends. Then every day, just open the Today page."
+},
+"940fb313ef25": {
+"lang": "th",
+"text": "เลคเชอร์ Brainstem มี 77 สไลด์ คืนก่อนสอบอ่านไม่ทันแน่"
+},
+"31d7c120c324": {
+"lang": "th",
+"text": "เลยโยนให้ AI แล้วพิมพ์ว่า “สรุปให้หน่อย”"
+},
+"d8498d867487": {
+"lang": "th",
+"text": "ได้มาเป็นภาษาบทความ ยาว สวย แต่ไม่บอกอะไรเลย"
+},
+"ddd0b0cea182": {
+"lang": "th",
+"text": "ด่านนี้แก้ด้วยการส่ง prompt ที่บอกชัดๆ ว่าอยากได้หน้าตาและภาษาแบบไหน"
+},
+"5c3fdb7b6652": {
+"lang": "en",
+"text": "The Brainstem lecture has 77 slides. You won't finish reading the night before the exam."
+},
+"f4db324a6527": {
+"lang": "en",
+"text": "So you hand it to an AI and type “summarise this”."
+},
+"0994f084aba3": {
+"lang": "en",
+"text": "You get essay language: long and polished, but it tells you nothing."
+},
+"ea4bfe73b59d": {
+"lang": "en",
+"text": "This level fixes that with a clear prompt that says exactly what the notes should look and sound like."
+},
+"fe19bc8a66f5": {
+"lang": "th",
+"text": "เมนู สร้าง , Prompt มีให้เลือก 7 แบบ ใต้แต่ละแบบมีตัวอย่างหน้าตาให้ดูก่อน"
+},
+"fc29751f5c3a": {
+"lang": "th",
+"text": "ชอบแบบไหนกดเลือก เช่น สองสไลด์ต่อหน้า"
+},
+"d6e1cc548e2a": {
+"lang": "th",
+"text": "เลือกลายกระดาษได้ 7 แบบ รวมครีมตาราง ตัวอย่างเปลี่ยนตามทันที"
+},
+"21c9a5420643": {
+"lang": "th",
+"text": "เสร็จแล้วกด คัดลอก prompt ไปใช้ในด่านถัดไป"
+},
+"59ad2c01d764": {
+"lang": "en",
+"text": "Go to Make , Prompts. There are 7 styles, each with a preview of what you'll get."
+},
+"575aec76d442": {
+"lang": "en",
+"text": "Tap the one you like, for example Two slides per page."
+},
+"9eba63d718f7": {
+"lang": "en",
+"text": "Pick a paper style. There are 7, and the preview changes straight away."
+},
+"80c18c386f80": {
+"lang": "en",
+"text": "Then tap Copy prompt for the next step."
+},
+"e27324853fc9": {
+"lang": "th",
+"text": "เปิดแชทใหม่ใน Claude แล้ววาง prompt ที่คัดลอกมา"
+},
+"4e0f0453fe94": {
+"lang": "th",
+"text": "กด แนบ PDF สไลด์ ไฟล์เดียวกับที่เรียน แล้วส่ง"
+},
+"89d95b4c0d36": {
+"lang": "th",
+"text": "Claude จะอ่านทีละสไลด์ แล้ววางรูปสไลด์คู่กับโน้ตที่เขียนแบบเพื่อนจด"
+},
+"509336e4466c": {
+"lang": "th",
+"text": "ได้ไฟล์ PDF กลับมา หน้าตาตามแบบและลายกระดาษที่เลือกไว้"
+},
+"e5e7bf08c8d8": {
+"lang": "en",
+"text": "Open a new chat in Claude and paste the prompt you copied."
+},
+"85c6bde44f8c": {
+"lang": "en",
+"text": "Tap to attach the slide PDF from your lecture, then send."
+},
+"433eff5405a0": {
+"lang": "en",
+"text": "Claude reads every slide and puts each one next to notes written the way a friend would."
+},
+"df45882a074b": {
+"lang": "en",
+"text": "You get a PDF back, in the style and paper you picked."
+},
+"25e5e4c89817": {
+"lang": "th",
+"text": "เปิดสไลด์ใน Goodnotes แล้วจดทับเลย สะดวกดี"
+},
+"15de74d47208": {
+"lang": "th",
+"text": "แต่จดไปสักพัก ขอบเต็ม ต้องเขียนแทรกตามช่องว่างบนรูป"
+},
+"de3ce8cd9bbf": {
+"lang": "th",
+"text": "สอบใกล้ๆ กลับมาอ่าน หาไม่เจอ ว่าโน้ตไหนเป็นของรูปไหน"
+},
+"2cd82a7b5ecf": {
+"lang": "th",
+"text": "ด่านนี้ให้ทุกสไลด์มีที่จดของตัวเอง"
+},
+"4f23cc992a31": {
+"lang": "en",
+"text": "You open the slides in Goodnotes and write right on top. Easy."
+},
+"450cc80f7919": {
+"lang": "en",
+"text": "But the margins fill up fast and you end up squeezing notes between pictures."
+},
+"016a74409915": {
+"lang": "en",
+"text": "Near the exam you can't tell which note belongs to which picture."
+},
+"cfa1eb9e853b": {
+"lang": "en",
+"text": "This level gives every slide its own space to write."
+},
+"2298d740e0b3": {
+"lang": "th",
+"text": "เมนู สร้าง , ชีท Cornell แล้วลาก PDF มาวาง"
+},
+"a60d0bc53b8d": {
+"lang": "th",
+"text": "แต่ละสไลด์ได้ช่อง คำถาม ซ้าย ช่อง จด ขวา และ สรุป ท้าย"
+},
+"ff320939742f": {
+"lang": "th",
+"text": "เปลี่ยนลายพื้นได้ 7 แบบ ภาพตัวอย่างเปลี่ยนตาม"
+},
+"f386c2aa6f10": {
+"lang": "th",
+"text": "Brainstem 77 สไลด์ ได้ 39 หน้า ทั้งหมดทำในเบราว์เซอร์ ไม่ส่งไฟล์ออก"
+},
+"b080564e6796": {
+"lang": "en",
+"text": "Go to Make , Cornell sheet and drop your PDF in."
+},
+"452e94d8509f": {
+"lang": "en",
+"text": "Each slide gets a question column on the left, a notes area on the right, and a summary line at the bottom."
+},
+"03105f912520": {
+"lang": "en",
+"text": "There are 7 paper styles, and the preview changes as you pick."
+},
+"0c7cf588fc32": {
+"lang": "en",
+"text": "77 Brainstem slides become 39 pages, all made in your browser. No file leaves your device."
+},
+"9294388f7c38": {
+"lang": "th",
+"text": "ส่งไฟล์เข้า Goodnotes บน iPad แล้วจดในช่องขวาระหว่างฟังเลคเชอร์"
+},
+"6b2f55f5f67d": {
+"lang": "th",
+"text": "หลังเรียน เขียนคำถามลงช่องซ้าย ที่โน้ตฝั่งขวาตอบได้"
+},
+"27774c39d883": {
+"lang": "th",
+"text": "ท้ายช่อง เขียนสรุปบรรทัดเดียวเป็นภาษาตัวเอง"
+},
+"8af4d71adee6": {
+"lang": "th",
+"text": "เวลาทวน ปิดฝั่งขวา แล้วลองตอบคำถามซ้ายจากความจำ"
+},
+"6070543c9485": {
+"lang": "en",
+"text": "Send the file to Goodnotes and write in the right column during the lecture."
+},
+"2a05189095c2": {
+"lang": "en",
+"text": "After class, write questions on the left that your notes can answer."
+},
+"93d75bb1e12f": {
+"lang": "en",
+"text": "At the bottom, write a one-line summary in your own words."
+},
+"e651069f9399": {
+"lang": "en",
+"text": "To review, cover the right side and answer the questions from memory."
+},
+"dd485d22a0ba": {
+"lang": "th",
+"text": "อ่านจบ รู้สึกจำได้หมด แต่ความจำค่อยๆ หายไปทุกวัน"
+},
+"196b287ca397": {
+"lang": "th",
+"text": "ถ้าทวนด้วยการตอบคำถาม ความจำจะเด้งกลับ และลดช้าลงทุกรอบ"
+},
+"04036a10ab2d": {
+"lang": "th",
+"text": "เว็บนี้นัดรอบทวนให้ที่ 1, 3, 7 และ 21 วัน ข้อที่ยังไม่รู้จะกลับมาเร็วกว่า"
+},
+"c494fb678c7f": {
+"lang": "th",
+"text": "ด่านนี้คือเปลี่ยนสไลด์เป็นการ์ดถามไว้ทวนตามรอบ"
+},
+"87e6edff706b": {
+"lang": "en",
+"text": "You finish reading and feel you know it all. Then memory slips a little every day."
+},
+"1ccea6910a67": {
+"lang": "en",
+"text": "If you review by answering questions, memory jumps back up and fades more slowly each time."
+},
+"35097a5c3067": {
+"lang": "en",
+"text": "Study Kit schedules reviews at 1, 3, 7 and 21 days. Cards you miss come back sooner."
+},
+"73b6e5ee18a7": {
+"lang": "en",
+"text": "This level turns your slides into question cards to review on that schedule."
+},
+"d657d6fbae8e": {
+"lang": "th",
+"text": "หน้า ทบทวน กด นำเข้าการ์ด แล้วเลือกแบบการ์ดที่อยากได้ เช่น การ์ดรูป"
+},
+"ace345dffc1e": {
+"lang": "th",
+"text": "กด คัดลอกคำสั่ง ไปวางใน Claude พร้อมแนบ PDF สไลด์"
+},
+"a6599b232522": {
+"lang": "th",
+"text": "Claude ตอบกลับเป็นข้อความยาวๆ คัดลอกทั้งหมด กลับมาวาง"
+},
+"aac95d5f5e52": {
+"lang": "th",
+"text": "กด ตรวจสอบ แล้วการ์ดจะเข้าเด็ค พร้อมทวน"
+},
+"9b46ce4aaec9": {
+"lang": "en",
+"text": "On the Review page tap Import cards and choose a card type, such as image cards."
+},
+"552c1a460d80": {
+"lang": "en",
+"text": "Tap Copy instructions and paste them into Claude with your slide PDF."
+},
+"5d668d1c72e1": {
+"lang": "en",
+"text": "Claude replies with a long block of text. Copy all of it and paste it back."
+},
+"0cdbdb998219": {
+"lang": "en",
+"text": "Tap Check, and the cards go into a deck, ready to review."
+},
+"992ac7bb2e83": {
+"lang": "th",
+"text": "การ์ดรูปใช้สไลด์จริง แล้วเอากล่องสีปิดชื่อไว้"
+},
+"c8e8bbdeb6f6": {
+"lang": "th",
+"text": "กล่องที่กระพริบคือข้อที่ต้องตอบ ลองนึกชื่อในใจก่อน"
+},
+"523d65ddc43d": {
+"lang": "th",
+"text": "กด เฉลย ชื่อจะโผล่มา ถ้าตอบถูกกด รู้แล้ว การ์ดถูกนัดไปไกลขึ้น"
+},
+"8b699bc1048c": {
+"lang": "th",
+"text": "ถ้ายังไม่รู้ การ์ดจะกลับมาถามเร็วๆ นี้ จนกว่าจะจำได้"
+},
+"3d517f5b8380": {
+"lang": "en",
+"text": "Image cards use the real slide with coloured boxes covering the labels."
+},
+"63d1e911de2c": {
+"lang": "en",
+"text": "The blinking box is the one to answer. Say the name in your head first."
+},
+"b6221db444ac": {
+"lang": "en",
+"text": "Tap Reveal to see it. If you were right, tap Got it and the card is scheduled further out."
+},
+"bcac76b5ba77": {
+"lang": "en",
+"text": "If not yet, the card comes back soon until you remember it."
+},
+"d1efff78ecfb": {
+"lang": "th",
+"text": "เมนู แผนเรียน เพิ่มเลคเชอร์ ใส่ชื่อกับวันที่เรียน (D0)"
+},
+"0c4b482c2acd": {
+"lang": "th",
+"text": "Planner นัดรอบทวนให้เองที่ D1 D3 D7 D21"
+},
+"ec72df785c30": {
+"lang": "th",
+"text": "ใส่วันสอบไว้ด้วย จะเห็นนับถอยหลังในภาพรวม"
+},
+"6d5e13aaa19e": {
+"lang": "th",
+"text": "กด ดาวน์โหลด .ics เปิดด้วย Google หรือ Apple Calendar มีเตือนทุกรอบ"
+},
+"1fc756c1c801": {
+"lang": "en",
+"text": "Go to Planner, add a lecture, and set its name and class date (D0)."
+},
+"2a08aa25c447": {
+"lang": "en",
+"text": "The Planner schedules reviews for you at D1, D3, D7 and D21."
+},
+"bc959233b5d5": {
+"lang": "en",
+"text": "Add your exam date too, and you'll see a countdown on the overview."
+},
+"e399cd86a7e3": {
+"lang": "en",
+"text": "Tap Download .ics and open it in Google or Apple Calendar to get a reminder for each review."
+},
+"5a844692c16a": {
+"lang": "th",
+"text": "สร้างกลุ่มในเมนู กลุ่ม แล้วได้รหัส 6 ตัวไว้ส่งให้เพื่อน"
+},
+"0122ff5a2a1b": {
+"lang": "th",
+"text": "เพื่อนใส่รหัสแล้วกดขอเข้า แอดมินต้องกดรับก่อนถึงเห็นของในกลุ่ม"
+},
+"008b370f9353": {
+"lang": "th",
+"text": "แชร์เด็คเข้ากลุ่ม เพื่อนกดเอาไปได้ทุกคน"
+},
+"3f0ba8de8cbf": {
+"lang": "th",
+"text": "ทุกคนได้สำเนาของตัวเอง ใครแก้ของตัวเองก็ไม่กระทบต้นฉบับ"
+},
+"c864fb298290": {
+"lang": "en",
+"text": "Create a group under Groups and you get a 6-character code to send to friends."
+},
+"da33a049c20e": {
+"lang": "en",
+"text": "Friends enter the code and ask to join. The admin approves before they can see anything."
+},
+"de0d21112343": {
+"lang": "en",
+"text": "Share a deck to the group, and everyone can take it."
+},
+"2266b71d5acf": {
+"lang": "en",
+"text": "Everyone gets their own copy. Edits to a copy never change the original."
+},
+"89d99b8c749f": {
+"lang": "th",
+"text": "ด่านต่างๆ ส่งงานของวันนี้มารวมที่หน้า วันนี้"
+},
+"b7782775e8ec": {
+"lang": "th",
+"text": "เห็นว่าต้องทวนการ์ดกี่ใบ เลคเชอร์ไหนถึงรอบ และอีกกี่วันสอบ"
+},
+"899446a9ddf1": {
+"lang": "th",
+"text": "เปิดหน้านี้ทุกเช้า ทำตามรายการ แค่นั้นพอ"
+},
+"042706dc7bb8": {
+"lang": "th",
+"text": "ด่านไหนยังไม่เข้าใจ กดที่ชื่อด่านด้านบนเพื่อดูซ้ำได้"
+},
+"349f73c8e772": {
+"lang": "en",
+"text": "Each level sends today's tasks to the Today page."
+},
+"b96089d74848": {
+"lang": "en",
+"text": "See how many cards are due, which lectures need review, and how many days until the exam."
+},
+"8982ca9b55c9": {
+"lang": "en",
+"text": "Open this page every morning and work down the list."
+},
+"9c1141cf9dfb": {
+"lang": "en",
+"text": "Not sure about a level? Tap its name at the top to watch it again."
+}
+}

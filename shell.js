@@ -4,6 +4,8 @@
 (function () {
   if (window.SKShell) return;
   var KEY = "sk.theme", root = document.documentElement;
+  var EMB = /[?&]embed=1\b/.test(location.search);
+  if (EMB) root.classList.add("sk-embed");
   var read = function () { try { var v = localStorage.getItem(KEY); return v === "dark" || v === "auto" ? v : "light"; } catch (e) { return "light"; } };
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
   var eff = function (p) { return p === "auto" ? (mq && mq.matches ? "dark" : "light") : p; };
@@ -35,6 +37,30 @@
     ["แผนเรียน", "/planner", ["/planner"]],
     ["กลุ่ม", "/groups", ["/groups"]]
   ];
+  var path0 = location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "") || "/";
+  /* ปุ่ม ? ในแถบเมนู: เปิดวิดีโอวิธีใช้ที่ขั้นของหน้านี้ (เลขขั้นเริ่มที่ 0 ตาม /tutorial) */
+  var HELPMAP = { "/": 0, "/make": 1, "/prompts": 2, "/summary": 2, "/generator": 5, "/flashcards": 8, "/planner": 10, "/groups": 11, "/today": 12 };
+  var HELP = HELPMAP.hasOwnProperty(path0) ? HELPMAP[path0] : null;
+  /* วิดีโอวิธีใช้สั้นๆ ที่ฝังบนหน้า: ช่วงขั้นจาก /tutorial (เริ่มที่ 0) */
+  var TUT = { "/make": [0, 0], "/prompts": [1, 3], "/generator": [4, 6], "/flashcards": [7, 9], "/planner": [10, 10], "/groups": [11, 11], "/today": [12, 12] };
+  function tutCard() {
+    var r = TUT[path0]; if (EMB || !r || document.querySelector(".sk-tut")) return;
+    var h1 = document.querySelector("h1"); if (!h1) return;
+    var at = h1, nx = h1.nextElementSibling;
+    if (nx && /^(P|DIV)$/.test(nx.tagName) && nx.textContent.length < 300 && !nx.querySelector("input,button,select,textarea,canvas")) at = nx;
+    /* หัวหน้าที่จัดเป็นแถว (เช่น Planner มีแท็บทางขวา): วางการ์ดใต้หัวทั้งแถว ไม่ให้แท็บถูกดันไปลอยด้านขวา */
+    var hd = h1.closest("header"); if (hd && hd.id !== "sk-nav" && /flex|grid/.test(getComputedStyle(hd).display)) at = hd;
+    var ck = "sk.tut.closed:" + path0, closed = false; try { closed = localStorage.getItem(ck) === "1"; } catch (e) {}
+    var d = document.createElement("details"); d.className = "sk-tut"; if (!closed) d.open = true;
+    d.innerHTML = '<summary><span class="sk-tut-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19.5 12z" fill="currentColor"/></svg></span><b>ดูวิธีใช้หน้านี้</b><small>ภาพเคลื่อนไหว มีเสียงบรรยาย ไทย / English</small><span class="sk-tut-x">ซ่อน</span></summary><div class="sk-tut-box"></div>';
+    var box = d.querySelector(".sk-tut-box");
+    var load = function () { if (box.firstChild) return; var f = document.createElement("iframe"); f.title = "วิธีใช้หน้านี้"; f.loading = "lazy"; f.allow = "autoplay; fullscreen"; f.setAttribute("allowfullscreen", "");
+      f.src = "/tutorial/?embed=1&from=" + r[0] + "&to=" + r[1]; box.appendChild(f); };
+    d.addEventListener("toggle", function () { try { localStorage.setItem(ck, d.open ? "0" : "1"); } catch (e) {} if (d.open) load(); });
+    window.addEventListener("message", function (e) { if (e.origin !== location.origin || !e.data || !e.data.skTutH) return; var f = box.querySelector("iframe"); if (f && e.source === f.contentWindow) f.style.height = Math.ceil(e.data.skTutH) + "px"; });
+    at.parentNode.insertBefore(d, at.nextSibling); if (d.open) load();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tutCard); else setTimeout(tutCard, 0);
   var path = location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "") || "/";
   var on = function (t) { return t[2].some(function (p) { return path === p || path.indexOf(p + "/") === 0; }); };
 
@@ -55,6 +81,7 @@
   }
 
   function mount() {
+    if (EMB) return true;
     if (document.getElementById("sk-nav") || !document.body) return false;
     var nav = document.createElement("div"); nav.setAttribute("role", "banner");
     nav.id = "sk-nav";
@@ -63,6 +90,7 @@
       '<div class="sk-tabs" role="navigation" aria-label="เมนูหลัก">' +
       TABS.map(function (t) { var a = on(t); return '<a class="sk-t' + (a ? " on" : "") + '" href="' + t[1] + '"' + (a ? ' aria-current="page"' : "") + ">" + t[0] + "</a>"; }).join("") +
       '</div><div class="sk-gap"></div><div class="sk-tools"><div id="auth"></div>' +
+      (HELP != null ? '<a class="sk-gear sk-help" href="/tutorial/#s=' + HELP + '" aria-label="วิธีใช้หน้านี้" title="วิธีใช้หน้านี้"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.3-2.6 3.9"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></a>' : "") +
       '<button type="button" class="sk-gear" id="sk-gear" aria-label="ตั้งค่า" aria-expanded="false" aria-controls="sk-set">' +
       '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.62.8 1.03 1.56 1.03H21a2 2 0 1 1 0 4h-.09c-.76 0-1.36.41-1.51 1z"/></svg></button></div></div>';
     document.body.insertBefore(nav, document.body.firstChild);

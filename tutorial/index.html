@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>วิธีใช้ Study Kit</title>
+<link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 布局：标题 → 分组ขั้นตอน条 → 主舞台（ขั้นตอน名 + 要点 + 画面 + เล่น条 + 旁白）→ 关键数字表。全部颜色走 token。 */
+:root{
+  --bg:#fffdf6; --panel:#FFFFFF; --ink:#22306b; --muted:#5b6488; --grid:#e8e2d4; --off:#c9c1ad; --soft:#f3eee3; --paper:#fffdf6;
+  --opt:#2a4d9b; --det:#c2185b; --ele:#d39b00; --new:#2f8a7a; --bad:#c0392b; --good:#2f7d3a; --beam:#2f8a7a;
+  --optbg:#e3e9f7; --detbg:#ffe3ec; --elebg:#fff2c2; --newbg:#e1f1ec;
+  --sans:Mali,"Noto Sans Thai",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-theme=dark]{
+  --bg:#14161c; --panel:#1e2129; --ink:#e3e6f4; --muted:#a3a9c4; --grid:#343848; --off:#5a6075; --soft:#2a2e3a; --paper:#242833;
+  --opt:#9db6f2; --det:#f48bb6; --ele:#f0c44a; --new:#6fd1bd; --bad:#ff8a80; --good:#8fdc98; --beam:#6fd1bd;
+  --optbg:#27355f; --detbg:#4a2536; --elebg:#4d3f12; --newbg:#1f3b35; color-scheme:dark}
+html:not(.edok) #edit{display:none!important}
+.wrap{max-width:1100px}
+header .back{display:inline-block;margin-top:8px;font-size:14px;color:var(--muted)}
+@media(max-width:560px){.wrap .stage svg#svg{min-width:0}}.mhint{display:none}@media(max-width:560px){.mhint{display:block;margin-top:6px;font-size:14px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:28px 56px;display:grid;gap:20px}
+header h1{font-size:25px;margin:0 0 6px;text-wrap:balance;letter-spacing:.01em}
+header p{margin:0;color:var(--muted);max-width:74ch}
+.stepper{display:flex;gap:16px;overflow-x:auto;padding-bottom:4px}
+.grp{display:grid;gap:6px;flex:0 0 auto}
+.grp .gl{font-size:12px;color:var(--muted);letter-spacing:.06em;white-space:nowrap}
+.grp .row{display:flex;gap:4px}
+.st{font:inherit;cursor:pointer;border:0;background:none;padding:0;display:grid;justify-items:center;gap:4px;width:86px;color:var(--muted)}
+.st .bar{height:4px;width:100%;border-radius:2px;background:var(--grid);overflow:hidden;position:relative}
+.st .bar i{position:absolute;inset:0;width:0;background:var(--new)}
+.st .nm{font-size:12px;line-height:1.3;text-align:center}
+.st.done .bar i{width:100%;background:var(--off)}
+.st.on{color:var(--ink);font-weight:700}
+.st:hover .nm{color:var(--ink)}
+.stage{background:var(--panel);border:1px solid var(--grid);border-radius:14px;overflow:hidden}
+.shead{padding:16px 22px 4px;display:grid;gap:2px}
+.shead .idx{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.shead h2{font-size:21px;margin:0;text-wrap:balance}
+.shead .key{margin:2px 0 0;color:var(--muted);font-size:15px}
+.scroll{overflow-x:auto}
+svg#svg{display:block;width:100%;min-width:680px;height:auto}
+.player{display:flex;align-items:center;gap:10px;padding:10px 22px;border-top:1px solid var(--grid);background:var(--soft)}
+.player button{font:inherit;font-size:14px;cursor:pointer;border-radius:8px;border:1px solid var(--grid);background:var(--panel);color:var(--ink);padding:6px 12px;white-space:nowrap}
+.player button:disabled{opacity:.35;cursor:default}
+.player #play{background:var(--ink);color:var(--panel);border-color:var(--ink);min-width:88px}
+.player input[type=range]{flex:1;min-width:120px;accent-color:var(--new)}
+.tnum{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);min-width:9ch;text-align:right}
+.narr{margin:0;padding:16px 22px 6px;font-size:17px;line-height:1.85;min-height:5.8em;max-width:78ch}
+.narr b{color:var(--new)}
+.narr em{font-style:normal;color:var(--bad);font-weight:700}
+.sfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:4px 22px 16px;font-size:13px;color:var(--muted)}
+.sfoot label{display:inline-flex;align-items:center;gap:6px}
+.sfoot select{font:inherit}
+details.more{padding:0 22px 14px}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+details.more p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:78ch}
+.kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--grid);border-radius:4px;padding:0 5px;background:var(--panel)}
+.ref{background:var(--panel);border:1px solid var(--grid);border-radius:14px;padding:6px 22px}
+.ref summary{font-size:15px;color:var(--ink);font-weight:700;padding:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:12px}
+th,td{border-bottom:1px solid var(--grid);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ref .note{font-size:13px;color:var(--muted);margin:0 0 12px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+@media (max-width:560px){.narr{font-size:16px}header h1{font-size:21px}.player{flex-wrap:wrap;padding-inline:16px}.player input[type=range]{order:5;flex-basis:100%}.lbl,.hint{display:none}.tnum{flex:1}.shead,.narr,.sfoot,details.more{padding-inline:16px}}
+svg text{font-family:var(--sans);fill:var(--ink)}
+svg .mono{font-family:var(--mono)}
+
+/* เต็มจอ：只放舞台，画面按比例撑满 */
+.stage:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;overflow-y:auto;background:var(--panel)}
+.stage:fullscreen .scroll{flex:1 1 auto;min-height:0;overflow:hidden}
+.stage:fullscreen svg#svg{width:100%;height:100%;min-width:0}
+.stage:fullscreen details.more{display:none}
+.stage:-webkit-full-screen{display:flex;flex-direction:column;width:100%;height:100%;background:var(--panel)}
+.stage:-webkit-full-screen .scroll{flex:1 1 auto;min-height:0;overflow:hidden}
+.stage:-webkit-full-screen svg#svg{width:100%;height:100%;min-width:0}
+
+/* 网页แก้ไข器 */
+#edpanel{position:fixed;top:12px;right:12px;bottom:12px;width:330px;overflow:auto;z-index:20;background:var(--panel);border:1px solid var(--grid);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;box-shadow:0 8px 28px rgba(0,0,0,.14);display:grid;gap:10px;align-content:start}
+#edpanel[hidden]{display:none}
+body.editing .wrap{margin-right:356px}
+#edpanel section{border-top:1px solid var(--grid);padding-top:8px}
+#edpanel h3{font-size:13px;margin:0 0 4px;color:var(--muted);letter-spacing:.04em}
+.edtop{display:flex;gap:4px;align-items:center}.edtop .sp{flex:1}
+.edbar{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#edpanel button{font:inherit;font-size:12.5px;cursor:pointer;border:1px solid var(--grid);background:var(--soft);color:var(--ink);border-radius:6px;padding:3px 8px}
+#edpanel button.pri{background:var(--new);border-color:var(--new);color:var(--panel)}
+#edpanel button.warn{color:var(--bad)}
+#edpanel label.f{display:grid;grid-template-columns:4.8em 1fr;align-items:center;gap:6px;margin:4px 0}
+#edpanel input[type=text],#edpanel input[type=number],#edpanel textarea{font:inherit;font-size:13px;width:100%;padding:3px 6px;border:1px solid var(--grid);border-radius:5px;background:var(--bg);color:var(--ink)}
+#edpanel textarea{resize:vertical;min-height:2.4em}
+.sw{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+#edpanel .sw button{width:20px;height:20px;padding:0;border-radius:50%}
+#edpanel .sw button.on{outline:2px solid var(--ink);outline-offset:1px}
+#edpanel .sw button.none{background:linear-gradient(135deg,transparent 45%,var(--bad) 45%,var(--bad) 55%,transparent 55%),var(--panel)}
+.sw input[type=color]{width:24px;height:22px;padding:0;border:0;background:none}
+.caprow{display:grid;grid-template-columns:4em 1fr auto;gap:4px;align-items:start;margin:4px 0}
+.edhint{color:var(--muted);margin:0;font-size:12px}
+.st.hid .nm{text-decoration:line-through;opacity:.6}
+.player #edit.on{background:var(--new);color:var(--panel);border-color:var(--new)}
+body.editing svg#svg{user-select:none;-webkit-user-select:none}
+body.editing #fg *{cursor:move}
+.ed-sel{fill:none;stroke:var(--new);stroke-width:1.2;stroke-dasharray:4 3;pointer-events:none}
+.ed-h{fill:var(--panel);stroke:var(--new);stroke-width:1.5;cursor:nwse-resize}
+#edtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:6px 14px;border-radius:8px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+#edbanner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--newbg);border:1px solid var(--new);border-radius:10px;padding:8px 14px;font-size:14px}
+#edbanner button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--grid);background:var(--panel);color:var(--ink);border-radius:6px;padding:2px 10px}
+@media (max-width:1000px){body.editing .wrap{margin-right:auto;padding-bottom:50vh}#edpanel{top:auto;left:8px;right:8px;width:auto;max-height:46vh}}
+
+/* ===== UI 精修与เต็มจอ模式（2026-10-11） ===== */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input[type=range]{accent-color:var(--new)}
+.stepper{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);padding-right:48px;scroll-behavior:smooth}
+.st .bar{height:5px;border-radius:3px}
+.stage{box-shadow:0 1px 2px rgba(16,24,32,.04),0 8px 24px rgba(16,24,32,.06)}
+.shead{padding:20px 26px 6px}
+.shead h2{font-size:22px;line-height:1.35}
+.player{gap:8px;padding:10px 18px}
+.player button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;transition:background .15s,border-color .15s,color .15s}
+.player button:hover:not(:disabled){border-color:var(--off)}
+.player button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.player #play{width:40px;height:40px;min-width:0;padding:0;border-radius:50%}
+.player #play svg{width:16px;height:16px}
+.player #play svg .f{fill:currentColor;stroke:none}
+.player .spd{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.player .spd input{width:96px!important}
+.narr{font-size:18px;padding:18px 26px 8px}
+.sfoot{padding:4px 26px 16px}
+details.more{padding:0 26px 14px}
+.fsprog,.fscount,.fshint{display:none}
+@keyframes ui2in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stage.swap .shead,.stage.swap .narr{animation:ui2in .32s ease-out backwards}
+.stage.swap svg#svg{animation:ui2in .32s ease-out backwards}
+@media (prefers-reduced-motion: reduce){.stage.swap .shead,.stage.swap .narr,.stage.swap svg#svg{animation:none}}
+@media (max-width:560px){.player .spd{order:4}.player .spd input{width:72px!important}.shead,.narr,.sfoot,details.more{padding-inline:16px}}
+
+/* เต็มจอ模式：像幻灯片เต็มจอ一样只留画面、标题与字幕；控件在鼠标移动时浮出，静止 2 秒后隐去 */
+.stage.is-fs{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:100vw;height:100vh;border:0;border-radius:0;box-shadow:none;background:var(--panel);position:relative;overflow:hidden}
+.stage.is-fs .shead{padding:clamp(30px,5vh,64px) clamp(32px,6vw,120px) 0;gap:8px;max-width:none}
+.stage.is-fs .shead .idx{font-size:clamp(12px,.8vw,15px);letter-spacing:.08em}
+.stage.is-fs .shead h2{font-size:clamp(26px,2.5vw,48px);line-height:1.25;max-width:44ch}
+.stage.is-fs .shead .key{font-size:clamp(16px,1.3vw,24px);max-width:70ch}
+.stage.is-fs .scroll{min-height:0;overflow:hidden;padding:clamp(8px,2vh,28px) clamp(24px,5vw,96px)}
+.stage.is-fs svg#svg{width:100%;height:100%;min-width:0;cursor:pointer}
+.stage.is-fs .narr{margin:0 auto;max-width:min(62ch,86vw);min-height:0;text-align:center;font-size:clamp(19px,1.6vw,32px);line-height:1.6;padding:0 32px clamp(30px,5.5vh,64px);transition:transform .28s ease}
+.stage.is-fs.ui-on .narr,.stage.is-fs:has(.player :focus-visible) .narr{transform:translateY(-76px)}
+.stage.is-fs .narr{width:100%;box-sizing:border-box}   /* เต็มจอ时字幕框宽度固定，不随文字长短收缩 */
+.stage.is-fs details.more,.stage.is-fs .sfoot{display:none}
+.stage.is-fs .player{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(1040px,calc(100% - 48px));border:1px solid var(--grid);border-radius:18px;padding:10px 14px;
+  background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 16px 48px rgba(0,0,0,.22);transition:opacity .25s ease,transform .25s ease;z-index:6}
+.stage.is-fs:not(.ui-on) .player:not(:has(:focus-visible)){opacity:0;transform:translate(-50%,14px);pointer-events:none}
+.stage.is-fs .player .lbl{display:none}
+.stage.is-fs .player button{background:transparent;border-color:transparent}
+.stage.is-fs .player button:hover:not(:disabled){background:var(--soft)}
+.stage.is-fs .player #play{background:var(--ink);color:var(--panel)}
+.stage.is-fs.idle,.stage.is-fs.idle svg#svg{cursor:none}
+.stage.is-fs .fsprog{display:flex;gap:3px;position:absolute;top:0;left:0;right:0;height:4px;z-index:5}
+.fsprog i{flex:1;background:var(--grid);position:relative;overflow:hidden}
+.fsprog i b{position:absolute;inset:0 auto 0 0;width:0;background:var(--new)}
+.fsprog i.done b{width:100%;background:var(--off)}
+.stage.is-fs .fscount{display:block;position:absolute;top:clamp(30px,5vh,64px);right:clamp(32px,6vw,120px);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(13px,.9vw,16px);color:var(--muted);z-index:5}
+.stage.is-fs .fshint{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:12px;background:color-mix(in srgb,var(--ink) 86%,transparent);color:var(--panel);font-size:15px;white-space:nowrap;z-index:7;opacity:0;pointer-events:none;transition:opacity .4s}
+.stage.is-fs .fshint.on{opacity:1}
+.fshint .kbd{color:var(--ink);margin:0 4px}
+.stage.is-fs #edit{display:none}
+/* ===== Study Kit: แถบด่าน ปุ่มเสียง และโหมดฝัง ===== */
+.lvnav{display:grid;gap:10px}
+.lvs{display:flex;flex-wrap:wrap;gap:8px}
+.lvb{font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1.5px solid var(--grid);background:var(--panel);color:var(--muted);position:relative;overflow:hidden;transition:background .2s,border-color .2s,transform .15s}
+.lvb:hover{transform:translateY(-1px);border-color:var(--off)}
+.lvb .lvn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:13px;transition:background .2s}
+.lvb .lvt{font-size:14px;white-space:nowrap}
+.lvb .lvp{position:absolute;left:0;right:0;bottom:0;height:3px}
+.lvb .lvp i{display:block;height:100%;width:0;background:var(--det)}
+.lvb.on{border-color:var(--det);background:var(--detbg);color:var(--ink);font-weight:700}
+.lvb.on .lvn{background:var(--det);color:var(--panel)}
+.lvb.done .lvn{background:var(--good);color:var(--panel)}
+.lvb.done .lvp i{background:var(--good)}
+.subs{display:flex;flex-wrap:wrap;gap:6px;padding-left:4px}
+.subs .st{width:auto;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 10px;border-radius:999px;background:transparent;border:1px dashed var(--grid);font-size:13px;color:var(--muted)}
+.subs .st .bar{width:26px;height:5px}
+.subs .st .nm{font-size:13px;white-space:nowrap}
+.subs .st.off{display:none}
+.subs .st.on{background:var(--panel);border:1.5px solid var(--det);color:var(--ink)}
+.subs .st.done{color:var(--ink)}
+.stage{border-radius:22px;box-shadow:0 10px 30px rgba(34,48,107,.08)}
+.player #vo,.player #lng{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--grid);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.player #vo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.player #vo.on{background:var(--det);border-color:var(--det);color:var(--panel)}
+.player #lng{font-weight:700;min-width:52px;justify-content:center}
+.vonote{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--panel);font-size:13px;padding:6px 14px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8;white-space:nowrap}
+.vonote.on{opacity:.92}
+html.sk-embed .wrap{padding:6px 2px 10px;gap:10px;max-width:none}
+html.sk-embed header,html.sk-embed .lvnav{display:none}
+html.sk-embed .stage{box-shadow:none;max-width:880px;margin:0 auto;width:100%}
+html.sk-embed .lvnav{max-width:880px;margin:0 auto;width:100%}
+html.sk-embed .sfoot .hint,html.sk-embed details.more{display:none}
+html.sk-embed .shead h2{font-size:19px}
+@media (max-width:560px){.lvb .lvt{font-size:13px}.lvb{padding-right:10px}.player #vo .lbl{display:none}}
+/* ปุ่มขั้นก่อน / ถัดไป อยู่ข้างหัวคลิป ไม่อยู่ในแถบล่าง */
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:34px}
+.snav{display:inline-flex;align-items:center;gap:8px}
+.snav button{width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid var(--grid);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.snav button:hover:not(:disabled){border-color:var(--det);background:var(--detbg)}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.snav .scount{font-size:13px;color:var(--muted);white-space:nowrap}
+.snav.one{display:none}
+.stage.is-fs .snav{display:none}
+.player .tnum{white-space:nowrap}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>วิธีใช้ Study Kit ทีละด่าน</h1>
+    <p>กดเล่นแล้วดูทีละขั้น เปิดเสียงบรรยายได้ทั้งไทยและอังกฤษ กดชื่อด่านเพื่อข้ามไปดู กด F เพื่อดูเต็มจอ</p>
+    <p class="mhint">ดูบนมือถือ หมุนจอเป็นแนวนอนจะเห็นภาพชัดขึ้น</p>
+  </header>
+  <nav class="stepper" id="flow" aria-label="ขั้นตอน"></nav>
+  <section class="stage">
+    <div class="shead"><span class="idx" id="idx"></span><h2 id="title"></h2><p class="key" id="key"></p></div>
+    <div class="scroll"><svg id="svg" viewBox="0 0 960 500" role="img" aria-label="ภาพเคลื่อนไหว"><defs id="defs"></defs><g id="fg"></g></svg></div>
+    <div class="player">
+      <button id="prev" aria-label="ขั้นก่อน">←<span class="lbl"> ขั้นก่อน</span></button>
+      <button id="play">หยุด</button>
+      <input id="slider" type="range" min="0" max="10" step="0.05" value="0" aria-label="เวลา">
+      <span class="tnum" id="tlabel"></span>
+      <button id="next" aria-label="ขั้นถัดไป"><span class="lbl">ขั้นถัดไป </span>→</button>
+      <button id="fs" aria-label="ดูเต็มจอ" title="เต็มจอ (F)">เต็มจอ</button>
+    </div>
+    <p class="narr" id="caption" aria-live="polite"></p>
+    <details class="more"><summary>รายละเอียดของขั้นนี้</summary><p id="note"></p></details>
+    <div class="sfoot">
+      <span class="hint"><span class="kbd">เว้นวรรค</span> เล่น / หยุด　<span class="kbd">←</span> ขั้นก่อน　<span class="kbd">→</span> ข้ามไปท้ายขั้นนี้ กดอีกครั้งไปขั้นถัดไป　<span class="kbd">F</span> ดูเต็มจอ (แตะภาพเพื่อไปขั้นถัดไป)</span>
+      <span><label for="speed">ความเร็ว <input id="speed" type="range" min="0.5" max="4" step="0.1" value="1" style="width:110px" oninput="document.getElementById('speedv').textContent=parseFloat(this.value).toFixed(1)+'×'"><span id="speedv" class="tnum" style="min-width:2.6em">1.0×</span></label>
+      <label for="auto"><input type="checkbox" id="auto">จบแล้วไปขั้นถัดไปเอง</label>
+      <button id="replay" style="font:inherit;font-size:13px;border:0;background:none;color:var(--muted);cursor:pointer;text-decoration:underline">ดูขั้นนี้ใหม่</button></span>
+    </div>
+  </section>
+</div>
+<script id="edits" type="application/json">{}</script>
+<script>
+var EDOK=/[?&]edit\b/.test(location.search); if(EDOK) document.documentElement.classList.add("edok");
+const PRISTINE = "<!doctype html>\n" + document.documentElement.outerHTML, ED_L0 = +(((new Error().stack||"").match(/:(\d+):\d+\)?\s*$/m)||[0,0])[1]);   // แก้ไข器：保存底稿、主脚本起始行
+const D = /*__DATA__*/{};   // 构建脚本把真实数据 JSON 替换进来
+const NS = "http://www.w3.org/2000/svg";
+const fg = document.getElementById("fg"), defs = document.getElementById("defs");
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(tag, a, p){ const e=document.createElementNS(NS,tag); for(const k in a){ if(a[k]!==undefined && a[k]!==null) e.setAttribute(k,a[k]); } if(KEYING && p!==defs) e.setAttribute("data-k",edKey()); (p||fg).appendChild(e); return e; }
+function tx(x,y,s,a,p){ const e=el("text",Object.assign({x,y,"font-size":14},a||{}),p); e.textContent=s; return e; }
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+const E=(t,a,b)=>ease(seg(t,a,b));
+const lerp=(a,b,u)=>a+(b-a)*u;
+function iou(a,b){ const ix=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])), iy=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])); const I=ix*iy; const U=(a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-I; return U>0?I/U:0; }
+const inside=(p,bs)=>{const cx=(p[0]+p[2])/2, cy=(p[1]+p[3])/2; return bs.some(b=>b[0]<=cx&&cx<=b[2]&&b[1]<=cy&&cy<=b[3]);};
+const fmt=(v,n=2)=>Number(v).toFixed(n);
+
+/* ---------- 公共图元 ---------- */
+function band(x,y,w,h,kind,label){
+  const c={opt:["--optbg","--opt"],det:["--detbg","--det"],ele:["--elebg","--ele"],new:["--newbg","--new"]}[kind];
+  el("rect",{x,y,width:w,height:h,rx:12,fill:`var(${c[0]})`,stroke:kind==="det"?`var(${c[1]})`:"none","stroke-dasharray":kind==="det"?"5 4":null});
+  if(label){ const t=tx(x+12,y+20,label,{"font-size":13,"font-weight":700,fill:`var(${c[1]})`}); }
+}
+function photo(x,y,w,op){ const h=w*D.img_h/D.img_w; el("image",{href:D.img,x,y,width:w,height:h,opacity:op??1,preserveAspectRatio:"none"}); el("rect",{x,y,width:w,height:h,fill:"none",stroke:"var(--off)","stroke-width":1,opacity:op??1}); return h; }
+function boxOn(b,x,y,w,col,sw,op,dash){ const s=w/D.img_w; el("rect",{x:x+b[0]*s,y:y+b[1]*s,width:(b[2]-b[0])*s,height:(b[3]-b[1])*s,fill:"none",stroke:col,"stroke-width":sw||2,opacity:op??1,"stroke-dasharray":dash}); }
+function plate(x,y,h,img,op){ // 斜放的薄板（可贴图）
+  const d=26, s=14, g=el("g",{opacity:op??1});
+  const id="clip"+Math.round(x)+"_"+Math.round(y);
+  if(!document.getElementById(id)){ const cp=el("clipPath",{id},defs); el("polygon",{points:`${x},${y+s} ${x+d},${y} ${x+d},${y+h-s} ${x},${y+h}`},cp); }
+  if(img) el("image",{href:img,x:x-40,y,width:d+80,height:h,preserveAspectRatio:"none","clip-path":`url(#${id})`},g);
+  else el("polygon",{points:`${x},${y+s} ${x+d},${y} ${x+d},${y+h-s} ${x},${y+h}`,fill:"var(--optbg)"},g);
+  el("polygon",{points:`${x},${y+s} ${x+d},${y} ${x+d},${y+h-s} ${x},${y+h}`,fill:"none",stroke:"var(--ink)","stroke-width":1},g);
+  return g;
+}
+function beam(x1,y1a,y1b,x2,y2a,y2b,u,op){ // 由左向右推进的扇形色带，u 为进度 if(u<=0) return; const xe=lerp(x1,x2,u), ya=lerp(y1a,y2a,u), yb=lerp(y1b,y2b,u);
+  el("polygon",{points:`${x1},${y1a} ${xe},${ya} ${xe},${yb} ${x1},${y1b}`,fill:"var(--beam)",opacity:(op??.22)}); }
+function chip(x,y,w,h,label,col){ for(let i=0;i<4;i++){ const px=x+w*(i+.7)/4.4; el("rect",{x:px-3,y:y-5,width:6,height:5,fill:"var(--off)"}); el("rect",{x:px-3,y:y+h,width:6,height:5,fill:"var(--off)"}); }
+  el("rect",{x,y,width:w,height:h,rx:6,fill:col}); label.split("\n").forEach((l,i,a)=>tx(x+w/2,y+h/2+(i-(a.length-1)/2)*17+5,l,{"text-anchor":"middle",fill:"#fff","font-weight":700,"font-size":13})); }
+function arrow(x1,y1,x2,y2,col,op){ el("line",{x1,y1,x2,y2,stroke:col||"var(--muted)","stroke-width":1.6,opacity:op??1,"marker-end":"url(#ah)"}); }
+function chipNote(x,y,s,col,a){ return tx(x,y,s,Object.assign({"font-size":12,fill:col||"var(--muted)","text-anchor":"middle"},a||{})); }
+function label(x,y,s,a){ return tx(x,y,s,Object.assign({"font-size":14,"font-weight":700,"text-anchor":"middle"},a||{})); }
+
+/* ---------- Study Kit tutorial: ภาพลายเส้น เส้นค่อยๆ ถูกวาด ตัวเลขนับขึ้น ---------- */
+const INK="var(--ink)", MU="var(--muted)", PK="var(--det)", BL="var(--opt)", YL="var(--ele)", GN="var(--good)", RD="var(--bad)", TL="var(--new)";
+function ln(x1,y1,x2,y2,a){ return el("line",Object.assign({x1,y1,x2,y2,stroke:INK,"stroke-width":1.6,"stroke-linecap":"round"},a||{})); }
+function rr(x,y,w,h,a){ return el("rect",Object.assign({x,y,width:w,height:h,rx:8,fill:"var(--panel)",stroke:INK,"stroke-width":1.6,filter:"url(#sh)"},a||{})); }
+function dpath(d,u,a){ if(u<=0) return null; return el("path",Object.assign({d,fill:"none",stroke:INK,"stroke-width":1.8,"stroke-linecap":"round","stroke-linejoin":"round",pathLength:1,"stroke-dasharray":"1 1","stroke-dashoffset":1-clamp(u)},a||{})); }
+function rpath(x,y,w,h,r){ r=r??8; return `M${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x+r}Q${x},${y+h} ${x},${y+h-r}V${y+r}Q${x},${y} ${x+r},${y}Z`; }
+function drect(x,y,w,h,u,a){ return dpath(rpath(x,y,w,h,(a&&a.r)??8),u,a); }
+function T(x,y,s,a){ return tx(x,y,s,a); }
+function C(x,y,s,a){ return tx(x,y,s,Object.assign({"text-anchor":"middle"},a||{})); }
+function pat(){ if(document.getElementById("pdot")) return;
+  const fl=el("filter",{id:"sh",x:"-10%",y:"-10%",width:"130%",height:"140%"},defs); el("feDropShadow",{dx:0,dy:3,stdDeviation:4,"flood-color":"#22306b","flood-opacity":.13},fl);
+  const p1=el("pattern",{id:"pdot",width:10,height:10,patternUnits:"userSpaceOnUse"},defs); el("circle",{cx:5,cy:5,r:.9,fill:"var(--off)"},p1);
+  const p2=el("pattern",{id:"pline",width:10,height:11,patternUnits:"userSpaceOnUse"},defs); el("line",{x1:0,y1:10.5,x2:10,y2:10.5,stroke:"var(--optbg)","stroke-width":1},p2);
+  const p3=el("pattern",{id:"pgrid",width:11,height:11,patternUnits:"userSpaceOnUse"},defs); el("path",{d:"M11 0H0V11",fill:"none",stroke:"var(--grid)","stroke-width":.8},p3); }
+const PAPERS=[["creamdot","ครีมจุด","var(--paper)","pdot"],["cream","ครีมเรียบ","var(--paper)",null],["creamgrid","ครีมตาราง","var(--paper)","pgrid"],["whitedot","ขาวจุด","var(--panel)","pdot"],["lines","เส้นบรรทัด","var(--panel)","pline"],["grid","ขาวตาราง","var(--panel)","pgrid"],["plain","ขาวเรียบ","var(--panel)",null]];
+function paper(x,y,w,h,k,a){ pat(); const P=PAPERS.find(p=>p[0]===(k||"creamdot"));
+  const g=el("g",a||{}); el("rect",{x,y,width:w,height:h,rx:4,fill:P[2],stroke:"var(--off)","stroke-width":1,filter:"url(#sh)"},g);
+  if(P[3]) el("rect",{x:x+1,y:y+1,width:w-2,height:h-2,rx:3,fill:`url(#${P[3]})`},g); return g; }
+/* สไลด์ลายเส้น: ก้านสมองหน้าตรง (pons, medulla, olive) */
+function into(g,n0){ while(fg.childNodes.length>n0) g.appendChild(fg.childNodes[n0]); }
+function slide(x,y,w,u,a){ u=u??1; const h=w*9/16, g=el("g",a||{}), n0=fg.childNodes.length;
+  el("rect",{x,y,width:w,height:h,rx:4,fill:"var(--optbg)",stroke:BL,"stroke-width":1.2,filter:"url(#sh)"},g);
+  const s=w/200, X=v=>x+v*s, Y=v=>y+v*s, f=E(u,.35,1);
+  if(u>0){
+    const mid=`M${X(76)},${Y(8)} Q${X(100)},${Y(2)} ${X(124)},${Y(8)} L${X(122)},${Y(30)} Q${X(100)},${Y(35)} ${X(78)},${Y(30)}Z`;
+    const pons=`M${X(68)},${Y(30)} Q${X(100)},${Y(22)} ${X(132)},${Y(30)} Q${X(144)},${Y(48)} ${X(132)},${Y(66)} Q${X(100)},${Y(73)} ${X(68)},${Y(66)} Q${X(56)},${Y(48)} ${X(68)},${Y(30)}Z`;
+    const med=`M${X(80)},${Y(68)} Q${X(100)},${Y(73)} ${X(120)},${Y(68)} L${X(115)},${Y(110)} L${X(85)},${Y(110)}Z`;
+    el("path",{d:mid,fill:"#f3cfb0",opacity:f}); el("path",{d:pons,fill:"#eaa58b",opacity:f}); el("path",{d:med,fill:"#f4cbb6",opacity:f});
+    for(let i=0;i<4;i++) el("path",{d:`M${X(64+i*2)},${Y(38+i*8)} Q${X(100)},${Y(33+i*8)} ${X(136-i*2)},${Y(38+i*8)}`,fill:"none",stroke:"#d98a70","stroke-width":.8,opacity:f});
+    el("ellipse",{cx:X(88),cy:Y(86),rx:4*s,ry:9*s,fill:"#e2a28b",opacity:f}); el("ellipse",{cx:X(112),cy:Y(86),rx:4*s,ry:9*s,fill:"#e2a28b",opacity:f});
+    el("path",{d:`M${X(132)},${Y(60)} q${10*s},${4*s} ${18*s},${10*s} M${X(68)},${Y(60)} q${-10*s},${4*s} ${-18*s},${10*s}`,fill:"none",stroke:"#e0b100","stroke-width":2*s+.4,"stroke-linecap":"round",opacity:f});
+    dpath(mid,u,{stroke:"#c98a6c","stroke-width":1.1}); dpath(pons,u,{stroke:"#c97a62","stroke-width":1.2}); dpath(med,u,{stroke:"#c98a6c","stroke-width":1.1});
+    dpath(`M${X(100)},${Y(34)} V${Y(110)}`,u,{stroke:"#c97a62","stroke-width":.9}); }
+  into(g,n0); return {g,h,X,Y}; }
+function decor(t,col){ const a=E(t,0,1.2)*.5; el("circle",{cx:930,cy:40,r:90,fill:`var(--${col}bg)`,opacity:a}); el("circle",{cx:20,cy:480,r:70,fill:`var(--${col}bg)`,opacity:a}); }
+function cursor(x,y,press,op){ const g=el("g",{transform:`translate(${x},${y})`,opacity:op??1});
+  if(press>0) el("circle",{cx:0,cy:0,r:6+14*press,fill:"none",stroke:PK,"stroke-width":2,opacity:1-press},g);
+  el("path",{d:"M0,0 L0,18 L4.5,13.5 L8,21 L11,19.6 L7.6,12.4 L14,12.4 Z",fill:"var(--panel)",stroke:INK,"stroke-width":1.4,"stroke-linejoin":"round"},g); return g; }
+const mv=(t,pts)=>{ let p=pts[0]; for(let i=1;i<pts.length;i++){ const [t0,x0,y0]=pts[i-1],[t1,x1,y1]=pts[i]; if(t>=t0) p=[0,lerp(x0,x1,E(t,t0,t1)),lerp(y0,y1,E(t,t0,t1))]; } return [p[1],p[2]]; };
+const pulse=(t,a)=>seg(t,a,a+.5)>0&&seg(t,a,a+.5)<1?seg(t,a,a+.5):0;
+function btn(x,y,w,s,on,a){ const g=el("g",a||{}); el("rect",{x,y,width:w,height:30,rx:15,fill:on?"var(--det)":"var(--panel)",stroke:on?PK:INK,"stroke-width":1.4},g);
+  tx(x+w/2,y+20,s,{"text-anchor":"middle","font-size":13,fill:on?"var(--panel)":INK,"font-weight":700},g); return g; }
+function count(x,y,v,a){ return tx(x,y,String(Math.round(v)),Object.assign({class:"mono","font-size":30,"font-weight":700,"text-anchor":"middle",fill:PK},a||{})); }
+function pdfIcon(x,y,s,lbl,a){ const g=el("g",Object.assign({transform:`translate(${x},${y}) scale(${s||1})`},a||{}));
+  el("path",{d:"M0,0 H30 L42,12 V54 H0 Z",fill:"var(--panel)",stroke:INK,"stroke-width":1.6,"stroke-linejoin":"round"},g); el("path",{d:"M30,0 V12 H42",fill:"none",stroke:INK,"stroke-width":1.4},g);
+  el("rect",{x:-6,y:26,width:34,height:15,rx:3,fill:"var(--bad)"},g); tx(11,37.5,"PDF",{"text-anchor":"middle","font-size":10,"font-weight":700,fill:"var(--panel)"},g);
+  if(lbl) tx(21,70,lbl,{"text-anchor":"middle","font-size":12,fill:MU},g); return g; }
+function scrib(x,y,w,u,a){ if(u<=0) return; let d=`M${x},${y}`; const n=Math.max(3,Math.round(w/9)); for(let i=1;i<=n;i++){ d+=` q${w/n/2},${i%2?-4:4} ${w/n},0`; } return dpath(d,u,Object.assign({"stroke-width":1.4},a||{})); }
+function head(x,y,r,col,a){ const g=el("g",a||{}); el("circle",{cx:x,cy:y,r,fill:"var(--panel)",stroke:col||INK,"stroke-width":1.8},g); el("path",{d:`M${x-r*1.5},${y+r*2.9} Q${x},${y+r*1.05} ${x+r*1.5},${y+r*2.9}`,fill:"none",stroke:col||INK,"stroke-width":1.8,"stroke-linecap":"round"},g); return g; }
+function chat(x,y,w,s,who,a){ const g=el("g",a||{}), lines=s.split("\n"), h=lines.length*19+14, me=who==="me";
+  el("rect",{x,y,width:w,height:h,rx:12,fill:me?"var(--optbg)":"var(--panel)",stroke:me?BL:INK,"stroke-width":1.3,filter:"url(#sh)"},g);
+  lines.forEach((l,i)=>tx(x+12,y+23+i*19,l,{"font-size":13},g)); return g; }
+function star(x,y,r,on,a){ const p=[]; for(let i=0;i<10;i++){ const rr2=i%2?r*.45:r, an=-Math.PI/2+i*Math.PI/5; p.push(`${x+rr2*Math.cos(an)},${y+rr2*Math.sin(an)}`); }
+  return el("polygon",Object.assign({points:p.join(" "),fill:on?"var(--ele)":"none",stroke:on?"var(--ele)":"var(--off)","stroke-width":1.4,"stroke-linejoin":"round"},a||{})); }
+/* ไอคอนด่าน */
+const LV=[["สรุปสไลด์",130,340],["ชีทจด",300,190],["ทบทวน",480,330],["วางแผน",660,180],["กลุ่ม",820,320]];
+function lvIcon(i,x,y,s){ s=s||1; const g=el("g",{transform:`translate(${x},${y}) scale(${s})`});
+  if(i===0){ el("path",{d:"M-14,-10 h28 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-14 l-8,7 v-7 h-6 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4z",fill:"none",stroke:INK,"stroke-width":1.8},g); el("line",{x1:-10,y1:-2,x2:10,y2:-2,stroke:INK,"stroke-width":1.6},g); el("line",{x1:-10,y1:5,x2:4,y2:5,stroke:INK,"stroke-width":1.6},g); }
+  if(i===1){ el("rect",{x:-14,y:-17,width:28,height:34,rx:3,fill:"none",stroke:INK,"stroke-width":1.8},g); el("rect",{x:-10,y:-13,width:20,height:9,fill:"var(--optbg)",stroke:BL},g); el("line",{x1:-4,y1:-1,x2:-4,y2:12,stroke:PK,"stroke-width":1.4},g); el("line",{x1:-10,y1:12,x2:10,y2:12,stroke:PK,"stroke-width":1.4},g); }
+  if(i===2){ el("rect",{x:-16,y:-12,width:26,height:20,rx:3,fill:"var(--panel)",stroke:INK,"stroke-width":1.6,transform:"rotate(-10)"},g); el("rect",{x:-9,y:-6,width:26,height:20,rx:3,fill:"var(--detbg)",stroke:INK,"stroke-width":1.6},g); tx(4,9,"?",{"text-anchor":"middle","font-size":13,"font-weight":700,fill:PK},g); }
+  if(i===3){ el("rect",{x:-15,y:-13,width:30,height:28,rx:3,fill:"none",stroke:INK,"stroke-width":1.8},g); el("line",{x1:-15,y1:-5,x2:15,y2:-5,stroke:INK,"stroke-width":1.6},g); [[-8,3],[0,3],[8,3],[-8,10]].forEach(([a,b],k)=>el("circle",{cx:a,cy:b,r:2.2,fill:k===1?"var(--det)":"var(--off)"},g)); }
+  if(i===4){ const h1=el("g",{},g); el("circle",{cx:-7,cy:-7,r:5,fill:"none",stroke:INK,"stroke-width":1.8},h1); el("path",{d:"M-15,9 Q-7,-1 1,9",fill:"none",stroke:INK,"stroke-width":1.8},h1); el("circle",{cx:8,cy:-5,r:5,fill:"none",stroke:PK,"stroke-width":1.8},g); el("path",{d:"M0,11 Q8,1 16,11",fill:"none",stroke:PK,"stroke-width":1.8},g); }
+  return g; }
+const MAPD="M60,420 C110,410 100,350 130,340 S250,230 300,190 S430,300 480,330 S600,190 660,180 S790,300 820,320 S900,420 920,440";
+function mapBase(u,done,active){ dpath(MAPD,u,{stroke:"var(--off)","stroke-width":3,"stroke-dasharray":"1 1"});
+  LV.forEach(([n,x,y],i)=>{ const a=done==null?1:(i<done?1:i===done?1:.35); const k=seg(u,i/5+.02,i/5+.18);
+    if(k<=0) return; const g=el("g",{opacity:a*k,transform:`translate(${x},${y}) scale(${.6+.4*E(k,0,1)}) translate(${-x},${-y})`});
+    el("circle",{cx:x,cy:y,r:34,fill:i===active?"var(--detbg)":"var(--panel)",stroke:i===active?PK:INK,"stroke-width":i===active?2.4:1.6},g);
+    g.appendChild(lvIcon(i,x,y,1)); tx(x,y+56,`ด่าน ${i+1}`,{"text-anchor":"middle","font-size":12,fill:MU},g); tx(x,y+74,n,{"text-anchor":"middle","font-size":15,"font-weight":700},g); }); }
+
+const STEPS = [
+/* ===== 1 ===== */
+{g:"เริ่ม", nm:"แผนที่", title:"เว็บนี้มี 5 ด่าน ใช้ตามลำดับก็ได้ เลือกเล่นบางด่านก็ได้", key:"สร้างจากสไลด์ → ทบทวน → วางแผน → ติวกับเพื่อน แล้วเปิดหน้า “วันนี้” ทุกวัน", dur:13,
+ cap:[[0,"ลองนึกภาพเป็นเกมนะ แต่ละด่านแก้ปัญหาคนละเรื่องตอนอ่านหนังสือ"],[3.5,"ด่าน 1–2 เปลี่ยน <b>PDF สไลด์</b> ให้เป็นสรุปที่อ่านรู้เรื่อง กับชีทที่มีที่จด"],[7,"ด่าน 3–4 ทำให้<b>จำได้นาน</b> และไม่หลุดรอบทวน"],[10,"ด่าน 5 แชร์ให้เพื่อน แล้วทุกวันเปิดหน้า <b>วันนี้</b> หน้าเดียวพอ"]],
+ note:"แต่ละด่านอยู่ในแถบเมนูด้านบน: สร้าง (Prompt, Cornell Generator), ทบทวน (Flashcards), แผนเรียน (Planner), กลุ่ม และวันนี้ ด่านไหนไม่อยากใช้ข้ามได้ ไม่มีด่านไหนบังคับ",
+ draw(t){ pat(); decor(t,"new"); mapBase(E(t,0,9),null,t<3.5?-1:t<7?(t<5.2?0:1):t<10?(t<8.5?2:3):4);
+   const n=Math.min(5,Math.floor(seg(t,0,9)*5+.2)); tx(60,60,"ด่านที่ปลดล็อก",{"font-size":14,fill:MU}); count(60,98,n,{"text-anchor":"start"}); tx(88,98,"/ 5",{"font-size":18,fill:MU,class:"mono"});
+   const f=E(t,10,11.5); if(f>0){ const g=el("g",{opacity:f}); el("line",{x1:900,y1:440,x2:900,y2:384,stroke:INK,"stroke-width":2},g); el("path",{d:"M900,384 L934,394 L900,404Z",fill:"var(--det)"},g); tx(905,470,"วันนี้",{"font-size":15,"font-weight":700,"text-anchor":"middle"},g); } }},
+
+/* ===== 2 ===== */
+{g:"ด่าน 1 สรุปสไลด์", nm:"ปัญหา", title:"สั่ง AI ว่า “สรุปให้หน่อย” เฉยๆ มักได้ภาษาหุ่นยนต์", key:"ไม่ใช่ AI ห่วย แต่มันไม่รู้ว่าเราอยากได้แบบไหน", dur:13,
+ cap:[[0,"เลคเชอร์ Brainstem มี <b>77 สไลด์</b> คืนก่อนสอบอ่านไม่ทันแน่"],[3.5,"เลยโยนให้ AI แล้วพิมพ์ว่า “สรุปให้หน่อย”"],[6.5,"ได้มาเป็นภาษาบทความ ยาว สวย แต่<em>ไม่บอกอะไรเลย</em>"],[10,"ด่านนี้แก้ด้วยการส่ง <b>prompt ที่บอกชัดๆ</b> ว่าอยากได้หน้าตาและภาษาแบบไหน"]],
+ note:"77 สไลด์คือจำนวนหน้าของไฟล์ Lec 2 Brainstem with cranial nerve ที่ใช้ทดสอบ ตัวอย่างประโยคที่ไม่ดีมาจากหัวข้อ “หลักเขียนให้เป็นภาษาคน” ในหน้า Prompt",
+ draw(t){ pat(); decor(t,"opt"); const n=Math.round(77*E(t,0,3)); for(let i=0;i<Math.min(8,Math.ceil(n/10));i++){ paper(70+i*5,120-i*5,150,106,"plain",{opacity:.95}); }
+   if(n>0){ const s=slide(84+Math.min(7,Math.ceil(n/10)-1)*5,104-(Math.min(7,Math.ceil(n/10)-1))*5+8,122); }
+   count(150,300,n); tx(150,326,"สไลด์",{"text-anchor":"middle","font-size":14,fill:MU});
+   if(t>3.5){ const a=E(t,3.5,4.3); chat(560,70,200,"สรุปให้หน่อย",'me',{opacity:a,transform:`translate(${(1-a)*30},0)`}); }
+   if(t>5.5){ const a=E(t,5.5,6.5); const g=chat(380,140,520,"โดยสรุป ADH มีบทบาทสำคัญอย่างยิ่งในการควบคุม\nสมดุลน้ำของร่างกาย ซึ่งช่วยให้ไตสามารถดูดกลับ\nน้ำได้อย่างมีประสิทธิภาพ...","ai",{opacity:a}); }
+   if(t>6.8){ [["มีบทบาทสำคัญอย่างยิ่ง",500,163,170],["อย่างมีประสิทธิภาพ",560,201,130]].forEach(([s,x,y,w],i)=>{ const u=E(t,6.8+i*.9,7.6+i*.9); el("rect",{x:x-4,y:y-14,width:w*u,height:20,rx:4,fill:"var(--bad)",opacity:.18}); dpath(`M${x-4},${y+8} H${x-4+w}`,u,{stroke:RD,"stroke-width":2}); }); }
+   const st=E(t,8.4,9.2); if(st>0){ const g=el("g",{opacity:st,transform:`rotate(-6 640 300) translate(640 300) scale(${1.5-.5*st}) translate(-640 -300)`}); el("rect",{x:540,y:272,width:200,height:50,rx:8,fill:"none",stroke:RD,"stroke-width":3},g); tx(640,305,"อ่านแล้วไม่เข้าหัว",{"text-anchor":"middle","font-size":20,"font-weight":700,fill:RD},g); }
+   const ok=E(t,10,11); if(ok>0){ const g=el("g",{opacity:ok}); el("path",{d:"M380,380 h520",stroke:"var(--grid)","stroke-width":1},g); tx(380,420,"แก้:",{"font-size":16,"font-weight":700,fill:GN},g); tx(420,420,"บอก AI ว่าเอาโครงแบบไหน ภาษาแบบเพื่อนจด ห้ามเดา",{"font-size":16},g); } }},
+
+/* ===== 3 ===== */
+{g:"ด่าน 1 สรุปสไลด์", nm:"เลือกแบบ", title:"หน้า Prompt: เลือกแบบสรุป เลือกลายกระดาษ แล้วกดคัดลอก", key:"ชื่อวิชาและเลคเชอร์ไม่ต้องใส่ก็ได้ Claude อ่านจากสไลด์เอง", dur:15,
+ cap:[[0,"เมนู <b>สร้าง</b> → <b>Prompt</b> มีให้เลือก 7 แบบ ใต้แต่ละแบบมีตัวอย่างหน้าตาให้ดูก่อน"],[4,"ชอบแบบไหนกดเลือก เช่น <b>สองสไลด์ต่อหน้า</b>"],[7,"เลือก<b>ลายกระดาษ</b>ได้ 7 แบบ รวมครีมตาราง ตัวอย่างเปลี่ยนตามทันที"],[11,"เสร็จแล้วกด <b>คัดลอก prompt</b> ไปใช้ในด่านถัดไป"]],
+ note:"ชื่อแบบทั้ง 7 และลายกระดาษ 7 แบบตรงกับหน้า /prompts ตอนนี้ แบบ “ข้อสอบเก่า” “สรุปด่วนในแชท” และ “Flashcard” ไม่มีตัวเลือกลายกระดาษ เพราะไม่ได้ออกมาเป็นหน้ากระดาษ",
+ draw(t){ pat(); decor(t,"opt"); drect(40,40,880,410,E(t,0,1.2),{r:14,"stroke-width":1.6}); if(t<.8) return;
+   const o=E(t,.8,1.6); const g=el("g",{opacity:o}); el("line",{x1:40,y1:76,x2:920,y2:76,stroke:INK,"stroke-width":1.2},g); [0,1,2].forEach(i=>el("circle",{cx:62+i*16,cy:58,r:4.5,fill:"none",stroke:MU},g)); tx(130,63,"studykit / prompts",{"font-size":13,fill:MU,class:"mono"},g);
+   const names=["สองสไลด์ต่อหน้า","แผนที่ Physiology","หนึ่งหัวข้อต่อหน้า","สรุปโรคหน้าเดียว","ข้อสอบเก่า","สรุปด่วนในแชท","Flashcard"];
+   const sel=t>5;
+   names.forEach((n,i)=>{ const k=E(t,1+i*.35,1.6+i*.35); if(k<=0) return; const x=64+(i%4)*136,y=98+Math.floor(i/4)*70;
+     el("rect",{x,y:y+(1-k)*10,width:124,height:56,rx:10,fill:sel&&i===0?"var(--detbg)":"var(--panel)",stroke:sel&&i===0?PK:INK,"stroke-width":sel&&i===0?2.2:1.3,opacity:k}); tx(x+10,y+24+(1-k)*10,n,{"font-size":12,"font-weight":700,opacity:k}); el("line",{x1:x+10,y1:y+38,x2:x+90,y2:y+38,stroke:"var(--grid)","stroke-width":3,"stroke-linecap":"round",opacity:k}); });
+   /* ตัวอย่างหน้า */
+   const pk=t<8.4?"creamdot":t<9.6?"lines":t<10.6?"grid":"creamgrid"; const pv=E(t,1.6,2.6);
+   if(pv>0){ const pg=paper(640,98,250,176,pk,{opacity:pv}); const sl=slide(652,112,104); fg.lastChild.setAttribute("opacity",pv); slide(652,186,104); fg.lastChild.setAttribute("opacity",pv);
+     [0,1].forEach(r=>{ el("line",{x1:790,y1:112+r*74,x2:790,y2:170+r*74,stroke:PK,"stroke-width":1,opacity:pv}); for(let j=0;j<4;j++) el("line",{x1:796,y1:120+r*74+j*12,x2:876-j*9,y2:120+r*74+j*12,stroke:INK,"stroke-width":1.2,opacity:pv*.7}); el("line",{x1:762,y1:118+r*74,x2:784,y2:118+r*74,stroke:PK,"stroke-width":1.2,opacity:pv}); });
+     tx(765,292,"ตัวอย่างหน้าตา",{"text-anchor":"middle","font-size":12,fill:MU,opacity:pv}); }
+   /* ลายกระดาษ */
+   const sw=E(t,6.5,7.3); if(sw>0){ tx(64,282,"ลายกระดาษของไฟล์",{"font-size":13,fill:MU,opacity:sw}); PAPERS.forEach((p,i)=>{ const x=64+i*88,on=p[0]===pk; paper(x,294,76,40,p[0],{opacity:sw}); if(on) el("rect",{x:x-3,y:291,width:82,height:46,rx:6,fill:"none",stroke:PK,"stroke-width":2.4,opacity:sw}); tx(x+38,352,p[1],{"text-anchor":"middle","font-size":11.5,opacity:sw,fill:on?PK:INK,"font-weight":on?700:400}); }); }
+   const cb=E(t,10.6,11.2); if(cb>0) btn(64,384,150,t>12.4?"คัดลอกแล้ว ✓":"คัดลอก prompt",t>12.2,{opacity:cb});
+   const [cx,cy]=mv(t,[[3,500,420],[4.6,140,128],[7.6,454,318],[8.4,454,318],[9.2,542,318],[9.6,542,318],[10.2,278,318],[10.6,278,318],[11.4,330,318],[12.1,140,398]]);
+   if(t>3) cursor(cx,cy,pulse(t,4.6)||pulse(t,8.4)||pulse(t,9.6)||pulse(t,10.6)||pulse(t,12.1)); }},
+
+/* ===== 4 ===== */
+{g:"ด่าน 1 สรุปสไลด์", nm:"วางใน Claude", title:"วาง prompt ใน Claude แนบ PDF สไลด์ แล้วรอรับไฟล์", key:"ผลที่ได้เป็นไฟล์ PDF จัดหน้าแล้ว เปิดอ่านได้เลย หรือโหลดไปจดต่อ", dur:14,
+ cap:[[0,"เปิดแชทใหม่ใน Claude แล้ววาง prompt ที่คัดลอกมา"],[3.5,"กด 📎 แนบ <b>PDF สไลด์</b> ไฟล์เดียวกับที่เรียน แล้วส่ง"],[6.5,"Claude จะอ่านทีละสไลด์ แล้ววางรูปสไลด์คู่กับโน้ตที่เขียนแบบเพื่อนจด"],[10.5,"ได้ไฟล์ PDF กลับมา หน้าตาตามแบบและลายกระดาษที่เลือกไว้"]],
+ note:"จำนวนหน้าที่ได้ขึ้นกับแบบที่เลือก แบบสองสไลด์ต่อหน้าจะได้ประมาณครึ่งหนึ่งของจำนวนสไลด์ บวกหน้าท้ายเล่ม 2–4 หน้า (ตามที่หน้า Prompt บอกไว้) ใช้เวลานานแค่ไหนขึ้นกับความยาวเลคเชอร์ วิดีโอนี้ไม่ได้วัด",
+ draw(t){ pat(); decor(t,"opt"); drect(60,40,520,410,E(t,0,1),{r:16}); if(t<.6) return; const o=E(t,.6,1.2);
+   tx(84,72,"Claude",{"font-size":16,"font-weight":700,opacity:o}); el("line",{x1:60,y1:88,x2:580,y2:88,stroke:"var(--grid)",opacity:o});
+   const typ=Math.floor(28*seg(t,1,3.2)); const msg="ช่วยทำสรุปเลคเชอร์จากไฟล์ที่แนบ...".slice(0,typ);
+   el("rect",{x:84,y:380,width:472,height:48,rx:24,fill:"var(--panel)",stroke:INK,"stroke-width":1.4,opacity:o}); tx(110,410,msg,{"font-size":13,opacity:o});
+   const at=E(t,3.6,4.4); if(at>0){ const g=el("g",{opacity:at}); el("rect",{x:96,y:330,width:170,height:36,rx:10,fill:"var(--detbg)",stroke:PK},g); tx(140,353,"Lec2_Brainstem.pdf",{"font-size":11,"font-weight":700},g); g.appendChild(pdfIcon(104,334,.5)); }
+   if(t>5.6){ const a=E(t,5.6,6.2); chat(250,104,300,"ช่วยทำสรุปเลคเชอร์จากไฟล์ที่แนบ...\n📎 Lec2_Brainstem.pdf","me",{opacity:a}); }
+   if(t>6.6){ const k=seg(t,6.6,10.2); const g=el("g",{}); for(let i=0;i<3;i++){ const d=E(t,6.6+i*.3,7+i*.3); el("circle",{cx:100+i*14,cy:190,r:4,fill:MU,opacity:.3+.7*Math.abs(Math.sin(t*3+i))*d},g); }
+     tx(150,195,"กำลังอ่านสไลด์",{"font-size":13,fill:MU},g); el("rect",{x:100,y:210,width:240,height:6,rx:3,fill:"var(--soft)"},g); el("rect",{x:100,y:210,width:240*k,height:6,rx:3,fill:"var(--det)"},g); tx(350,217,`${Math.round(77*k)} / 77`,{"font-size":12,class:"mono",fill:MU},g); }
+   const fc=E(t,10.4,11.2); if(fc>0){ const g=el("g",{opacity:fc}); el("rect",{x:96,y:236,width:250,height:60,rx:10,fill:"var(--panel)",stroke:INK,"stroke-width":1.4},g); g.appendChild(pdfIcon(108,242,.8)); tx(156,262,"Brainstem_สรุป.pdf",{"font-size":13,"font-weight":700},g); tx(156,282,"PDF แนวนอน A4",{"font-size":12,fill:MU},g); }
+   /* หน้าที่ได้ ซ้อนกันขึ้นมา */
+   const n=Math.floor(6*seg(t,7,11)); if(n>0) tx(765,470,`ได้ทีละหน้า`,{"text-anchor":"middle","font-size":13,fill:MU}); for(let i=0;i<n;i++){ const x=640+i*8,y=290-i*34; paper(x,y,250,150,"lines",{opacity:.98}); if(i<n-1) continue; slide(x+12,y+12,100); slide(x+12,y+78,100); for(let j=0;j<5;j++) el("line",{x1:x+124,y1:y+24+j*12,x2:x+236-((i+j)%3)*16,y2:y+24+j*12,stroke:INK,"stroke-width":1.2,opacity:.7}); el("rect",{x:x+128,y:y+15,width:58,height:9,fill:"var(--ele)",opacity:.35}); } }},
+
+/* ===== 5 ===== */
+{g:"ด่าน 2 ชีทจด", nm:"ปัญหา", title:"จดบนสไลด์ตรงๆ ที่ไม่พอ", key:"ตัวหนังสือเบียดขอบรูป กลับมาอ่านอีกทีไม่รู้ว่าอะไรอยู่ตรงไหน", dur:11,
+ cap:[[0,"เปิดสไลด์ใน Goodnotes แล้วจดทับเลย สะดวกดี"],[3,"แต่จดไปสักพัก ขอบเต็ม ต้องเขียนแทรกตามช่องว่างบนรูป"],[6.5,"สอบใกล้ๆ กลับมาอ่าน <em>หาไม่เจอ</em> ว่าโน้ตไหนเป็นของรูปไหน"],[9,"ด่านนี้ให้ทุกสไลด์มี<b>ที่จดของตัวเอง</b>"]],
+ note:"ภาพนี้เป็นภาพจำลองปัญหา ไม่ได้มาจากไฟล์ของผู้ใช้จริง",
+ draw(t){ pat(); decor(t,"det"); const o=E(t,0,1); paper(240,40,480,340,"plain",{opacity:o}); const s=slide(250,50,460,E(t,.5,2));
+   const lines=[[600,110,90],[260,300,120],[590,250,110],[300,90,100],[470,330,140],[255,200,80],[620,300,80],[420,70,120],[330,240,90],[520,180,90]];
+   lines.forEach(([x,y,w],i)=>scrib(x,y,w,E(t,2.4+i*.45,3+i*.45),{stroke:i%3===0?PK:INK}));
+   const c=E(t,6.6,7.6); if(c>0){ dpath("M470,215 m-210,0 a210,150 0 1 0 420,0 a210,150 0 1 0 -420,0",c,{stroke:RD,"stroke-width":3}); }
+   const q=E(t,7.2,8); if(q>0){ tx(480,418,"โน้ตนี้ของรูปไหนนะ?",{"text-anchor":"middle","font-size":20,"font-weight":700,fill:RD,opacity:q}); } }},
+
+/* ===== 6 ===== */
+{g:"ด่าน 2 ชีทจด", nm:"Generator", title:"Cornell Generator: ใส่ PDF แล้วได้ชีทที่มีช่องจดทุกสไลด์", key:"เลือกแบบหน้า ลายพื้น ขนาดกระดาษ แล้วดาวน์โหลด ไฟล์ไม่ถูกอัปโหลดไปไหน", dur:15,
+ cap:[[0,"เมนู <b>สร้าง</b> → <b>ชีท Cornell</b> แล้วลาก PDF มาวาง"],[3.5,"แต่ละสไลด์ได้ช่อง <b>คำถาม</b> ซ้าย ช่อง <b>จด</b> ขวา และ <b>สรุป</b> ท้าย"],[7.5,"เปลี่ยนลายพื้นได้ 7 แบบ ภาพตัวอย่างเปลี่ยนตาม"],[11,"Brainstem 77 สไลด์ ได้ <b>39 หน้า</b> ทั้งหมดทำในเบราว์เซอร์ ไม่ส่งไฟล์ออก"]],
+ note:"77 สไลด์ → 39 หน้า มาจากการทดสอบส่งออกจริงด้วยแบบ “2 สไลด์ + Cornell” หัวกระดาษ (วิชา / Lecture / วันที่) ปิดไว้เป็นค่าเริ่มต้น ติ๊กเปิดได้ถ้าอยากใส่",
+ draw(t){ pat(); decor(t,"det"); const dz=E(t,0,.8); el("rect",{x:50,y:70,width:220,height:150,rx:14,fill:"none",stroke:MU,"stroke-width":1.6,"stroke-dasharray":"6 6",opacity:dz}); tx(160,200,"ลากไฟล์มาวาง",{"text-anchor":"middle","font-size":13,fill:MU,opacity:dz});
+   const fy=lerp(-60,110,E(t,.8,2.2)); if(t>.8) pdfIcon(140,fy,1,t>2.2?"77 สไลด์":"");
+   if(t>2.2){ el("path",{d:"M290,150 C330,150 340,150 370,150",stroke:MU,"stroke-width":1.6,fill:"none","marker-end":"url(#ah)",opacity:E(t,2.2,2.8)}); }
+   const pk=t<8?"creamdot":t<9?"lines":t<10?"grid":"creamgrid"; const pg=E(t,2.6,3.4);
+   if(pg>0){ paper(390,50,520,368,pk,{opacity:pg});
+     [0,1].forEach(r=>{ const y=66+r*176; slide(406,y,250,E(t,3+r*.4,4.2+r*.4));
+       const u=E(t,4+r*.6,6+r*.6); dpath(`M672,${y} V${y+150}`,u,{stroke:PK,"stroke-width":1.4}); dpath(`M672,${y+14} H896`,u,{stroke:PK,"stroke-width":1.4}); dpath(`M672,${y+150} H896`,u,{stroke:PK,"stroke-width":1.4});
+       const lb=E(t,5+r*.6,6+r*.6); tx(678,y+10,"หัวข้อ",{"font-size":9,fill:PK,opacity:lb}); tx(678,y+28,"คำถาม",{"font-size":9,fill:MU,opacity:lb}); tx(740,y+28,"โน้ต",{"font-size":9,fill:MU,opacity:lb}); tx(678,y+164,"สรุป",{"font-size":9,fill:PK,"font-weight":700,opacity:lb}); dpath(`M732,${y+14} V${y+150}`,u,{stroke:PK,"stroke-width":1}); }); }
+   const sw=E(t,7.2,7.8); if(sw>0){ PAPERS.forEach((p,i)=>{ const x=50+(i%4)*56,y=240+Math.floor(i/4)*62; paper(x,y,48,36,p[0],{opacity:sw}); if(p[0]===pk) el("rect",{x:x-3,y:y-3,width:54,height:42,rx:6,fill:"none",stroke:PK,"stroke-width":2.2,opacity:sw}); tx(x+24,y+50,p[1],{"text-anchor":"middle","font-size":9.5,opacity:sw}); }); }
+   const k=E(t,11,13); if(k>0){ tx(650,452,"หน้า",{"text-anchor":"end","font-size":14,fill:MU}); count(686,456,1+38*k,{"font-size":26}); tx(720,452,"/ 39",{"font-size":14,fill:MU,class:"mono"});
+     btn(770,432,140,"ดาวน์โหลด PDF",t>13.2,{}); const lk=el("g",{opacity:E(t,12,12.8)}); el("rect",{x:56,y:420,width:14,height:12,rx:2,fill:"none",stroke:GN,"stroke-width":1.6},lk); el("path",{d:"M59,420 v-4 a4,4 0 0 1 8,0 v4",fill:"none",stroke:GN,"stroke-width":1.6},lk); tx(78,431,"ทำในเครื่อง ไม่อัปโหลด",{"font-size":13,fill:GN},lk); } }},
+
+/* ===== 7 ===== */
+{g:"ด่าน 2 ชีทจด", nm:"Goodnotes", title:"เปิดใน Goodnotes แล้วจดแบบ Cornell", key:"ขวาจดระหว่างเรียน ซ้ายเขียนคำถาม ล่างสรุปหนึ่งบรรทัด แล้วปิดขวาลองตอบ", dur:14,
+ cap:[[0,"ส่งไฟล์เข้า Goodnotes บน iPad แล้วจดในช่อง<b>ขวา</b>ระหว่างฟังเลคเชอร์"],[4,"หลังเรียน เขียน<b>คำถาม</b>ลงช่องซ้าย ที่โน้ตฝั่งขวาตอบได้"],[7.5,"ท้ายช่อง เขียน<b>สรุปบรรทัดเดียว</b>เป็นภาษาตัวเอง"],[10.5,"เวลาทวน <b>ปิดฝั่งขวา</b> แล้วลองตอบคำถามซ้ายจากความจำ"]],
+ note:"วิธีจดแบบ Cornell: ช่องจด ช่องคำถาม และช่องสรุป ตรงกับเลย์เอาต์ที่ Generator วาดให้",
+ draw(t){ pat(); decor(t,"det"); const o=E(t,0,1); el("rect",{x:160,y:22,width:640,height:456,rx:30,fill:"var(--panel)",stroke:INK,"stroke-width":2,opacity:o}); el("circle",{cx:480,cy:36,r:3,fill:MU,opacity:o});
+   paper(190,52,580,396,"creamdot",{opacity:o}); slide(206,68,290,E(t,.4,1.6));
+   el("line",{x1:512,y1:68,x2:512,y2:400,stroke:PK,"stroke-width":1.4,opacity:o}); el("line",{x1:600,y1:84,x2:600,y2:400,stroke:PK,"stroke-width":1,opacity:o}); el("line",{x1:512,y1:400,x2:754,y2:400,stroke:PK,"stroke-width":1.4,opacity:o});
+   const notes=[["CN VI, VII, VIII ออกที่",112],["pontomedullary sulcus",136],["เรียงจากในไปนอก",160],["Olive อยู่ข้าง pyramid",208],["ระหว่าง pre/postolivary",232]];
+   notes.forEach(([s,y],i)=>{ const u=E(t,.8+i*.6,1.6+i*.6); if(u<=0) return; const g=el("g",{}); tx(608,y,s.slice(0,Math.ceil(s.length*u)),{"font-size":12.5},g); if(i===1&&u>=1) el("rect",{x:606,y:y-12,width:132*E(t,4,4.6),height:16,fill:"var(--ele)",opacity:.35},g); });
+   const qs=[["CN ไหนออก",112],["ตรงร่องนี้?",130],["Olive อยู่",208],["ตรงไหน?",226]];
+   qs.forEach(([s,y],i)=>{ const u=E(t,4.2+i*.6,5+i*.6); if(u>0) tx(518,y,s.slice(0,Math.ceil(s.length*u)),{"font-size":12,fill:PK}); });
+   const sm=E(t,7.6,9.6); if(sm>0) tx(520,428,"ร่องเดียว ออก 3 เส้น ใน→นอก: 6, 7, 8".slice(0,Math.ceil(34*sm)),{"font-size":13,"font-weight":700});
+   const cv=E(t,10.8,11.8); if(cv>0){ el("rect",{x:600+170*(1-cv),y:80,width:156*cv+14,height:312,rx:6,fill:"var(--soft)",stroke:INK,"stroke-width":1.2}); tx(680,240,"ปิดไว้",{"text-anchor":"middle","font-size":16,fill:MU,opacity:cv}); }
+   const pn=t<4?[740-20*Math.sin(t*4),120+((t*30)%100)]:t<7.5?[560,120+((t*25)%110)]:[520+((t*60)%200),426]; if(t>.8&&t<10.4) el("path",{d:`M${pn[0]},${pn[1]} l18,-34 l8,4 l-18,34z`,fill:"var(--panel)",stroke:INK,"stroke-width":1.4}); }},
+
+/* ===== 8 ===== */
+{g:"ด่าน 3 ทบทวน", nm:"ปัญหา", title:"อ่านซ้ำหลายรอบ ผ่านไปไม่กี่วันก็ลืม", key:"อ่านซ้ำทำให้รู้สึกคุ้น แต่ไม่ได้ฝึกดึงความจำออกมาใช้", dur:14,
+ cap:[[0,"อ่านจบ รู้สึกจำได้หมด แต่ความจำค่อยๆ หายไปทุกวัน"],[4,"ถ้าทวนด้วยการ<b>ตอบคำถาม</b> ความจำจะเด้งกลับ และลดช้าลงทุกรอบ"],[8,"เว็บนี้นัดรอบทวนให้ที่ <b>1, 3, 7 และ 21 วัน</b> ข้อที่ยังไม่รู้จะกลับมาเร็วกว่า"],[11.5,"ด่านนี้คือเปลี่ยนสไลด์เป็น<b>การ์ดถาม</b>ไว้ทวนตามรอบ"]],
+ note:"เส้นกราฟเป็นภาพประกอบแนวคิดเท่านั้น ไม่ใช่ข้อมูลที่วัดจริง จึงไม่มีตัวเลขแกนตั้ง ส่วนรอบ 1, 3, 7, 21 วันคือรอบที่หน้า Flashcards และ Planner ใช้จริง",
+ draw(t){ pat(); decor(t,"ele"); const X=d=>110+d*36, Y=v=>390-v*290; const ax=E(t,0,1);
+   dpath(`M${X(0)},${Y(1.05)} V${Y(0)} H${X(22.5)}`,ax,{stroke:MU,"stroke-width":1.4});
+   tx(X(0)-10,Y(1)+4,"จำได้",{"text-anchor":"end","font-size":12,fill:MU,opacity:ax}); tx(X(22.5),Y(0)+34,"วัน",{"text-anchor":"end","font-size":12,fill:MU,opacity:ax});
+   [0,1,3,7,21].forEach(d=>{ tx(X(d),Y(0)+20,String(d),{"text-anchor":"middle","font-size":12,class:"mono",fill:MU,opacity:ax}); });
+   let d1=`M${X(0)},${Y(1)}`; for(let d=.25;d<=22;d+=.25) d1+=` L${X(d)},${Y(.12+.88*Math.exp(-d/1.6))}`; dpath(d1,E(t,1,4),{stroke:"var(--off)","stroke-width":2.4});
+   if(t>2.8) tx(X(6),Y(.2)-8,"อ่านซ้ำอย่างเดียว",{"font-size":13,fill:MU,opacity:E(t,2.8,3.4)});
+   const R=[1,3,7,21]; let pts=[], v=1, last=0, sp=1.6; for(let d=0;d<=22;d+=.1){ const r=R.find(x=>Math.abs(d-x)<.05); if(r){ v=1; last=d; sp*=2.6; } pts.push(`${X(d)},${Y(.12+.88*Math.exp(-(d-last)/sp))}`); }
+   dpath("M"+pts.join(" L"),E(t,4,10),{stroke:PK,"stroke-width":2.6});
+   R.forEach((d,i)=>{ const a=E(t,4+i*1.4+.4,4.8+i*1.4+.4); if(a>0){ el("circle",{cx:X(d),cy:Y(1),r:7*a,fill:"var(--det)"}); tx(X(d),Y(1)-14,`D${d}`,{"text-anchor":"middle","font-size":12,"font-weight":700,fill:PK,opacity:a}); } });
+   if(t>9.5) tx(X(9.6),Y(.5),"ทวนด้วยการตอบคำถาม",{"font-size":14,"font-weight":700,fill:PK,opacity:E(t,9.5,10.2)}); }},
+
+/* ===== 9 ===== */
+{g:"ด่าน 3 ทบทวน", nm:"ทำการ์ด", title:"ทำการ์ดจากสไลด์: คัดลอกคำสั่ง ไปให้ Claude แล้ววางคำตอบกลับ", key:"นำเข้าการ์ด → คัดลอกคำสั่ง → Claude + PDF → วางคำตอบ → ตรวจสอบ", dur:16,
+ cap:[[0,"หน้า <b>ทบทวน</b> กด <b>นำเข้าการ์ด</b> แล้วเลือกแบบการ์ดที่อยากได้ เช่น <b>การ์ดรูป</b>"],[3.5,"กด <b>คัดลอกคำสั่ง</b> ไปวางใน Claude พร้อมแนบ PDF สไลด์"],[7,"Claude ตอบกลับเป็นข้อความยาวๆ <b>คัดลอกทั้งหมด</b> กลับมาวาง"],[10.5,"กด <b>ตรวจสอบ</b> แล้วการ์ดจะเข้าเด็ค พร้อมทวน"]],
+ note:"14 การ์ดคือจำนวนการ์ดรูปที่ได้จากเลคเชอร์ Brainstem ในการทดสอบ (152 กล่องปิดชื่อ) เลคเชอร์อื่นจะได้จำนวนไม่เท่ากัน",
+ draw(t){ pat(); decor(t,"ele"); const P=[[40,"Study Kit"],[340,"Claude"],[640,"Study Kit"]]; P.forEach(([x,n],i)=>{ const u=E(t,i*.3,1+i*.3); drect(x,60,280,300,u,{r:14}); tx(x+16,86,n,{"font-size":13,"font-weight":700,fill:i===1?BL:PK,opacity:u}); });
+   if(t>.8){ const o=E(t,.8,1.4); ["การ์ดถาม–ตอบ","การ์ดรูป","การ์ดลำดับขั้น"].forEach((s,i)=>{ const on=i===1&&t>2; el("rect",{x:58,y:104+i*40,width:200,height:32,rx:8,fill:on?"var(--detbg)":"var(--panel)",stroke:on?PK:INK,"stroke-width":on?2:1.2,opacity:o}); tx(72,125+i*40,(on?"☑ ":"☐ ")+s,{"font-size":13,opacity:o}); });
+     btn(58,240,150,t>3.6?"คัดลอกแล้ว ✓":"คัดลอกคำสั่ง",t>3.4,{opacity:o}); }
+   /* คำสั่งเดินทาง */
+   if(t>3.6&&t<6.4){ const u=E(t,3.6,5.4); const x=lerp(130,420,u),y=lerp(250,120,u)-Math.sin(u*Math.PI)*60; const g=el("g",{transform:`translate(${x},${y})`}); el("rect",{x:-34,y:-12,width:68,height:24,rx:6,fill:"var(--panel)",stroke:PK,"stroke-width":1.6},g); tx(0,5,"คำสั่ง",{"text-anchor":"middle","font-size":12,fill:PK,"font-weight":700},g); }
+   if(t>5.4){ const a=E(t,5.4,6); chat(380,104,220,"คำสั่ง…\n📎 Lec2_Brainstem.pdf","me",{opacity:a}); }
+   if(t>6.6){ const a=E(t,6.6,7.4); const g=el("g",{opacity:a}); el("rect",{x:358,y:168,width:244,height:150,rx:10,fill:"var(--soft)",stroke:INK,"stroke-width":1},g);
+     ['{ "deck": "Brainstem",','  "cards": [','   {"type":"image",','    "img":"pdf:lec#21",','    "boxes":[...] },','   ... ]}'].forEach((s,i)=>tx(370,190+i*20,s,{"font-size":11.5,class:"mono"},g)); }
+   if(t>8&&t<10){ const u=E(t,8,9.6); const x=lerp(480,770,u),y=lerp(240,170,u)-Math.sin(u*Math.PI)*70; const g=el("g",{transform:`translate(${x},${y})`}); el("rect",{x:-40,y:-12,width:80,height:24,rx:6,fill:"var(--panel)",stroke:BL,"stroke-width":1.6},g); tx(0,5,"{ JSON }",{"text-anchor":"middle","font-size":12,fill:BL,"font-weight":700,class:"mono"},g); }
+   if(t>9.4){ const a=E(t,9.4,10); const g=el("g",{opacity:a}); el("rect",{x:658,y:104,width:244,height:110,rx:8,fill:"var(--panel)",stroke:INK,"stroke-width":1.2},g); ['{ "deck": "Brainstem",','  "cards": [ ...'].forEach((s,i)=>tx(670,128+i*20,s,{"font-size":11.5,class:"mono"},g)); }
+   if(t>10.2) btn(658,226,120,t>11.2?"ตรวจแล้ว ✓":"ตรวจสอบ",t>11,{opacity:E(t,10.2,10.7)});
+   const k=E(t,11.4,14.2); if(k>0){ const n=Math.round(14*k); for(let i=0;i<Math.min(n,7);i++){ const g=el("g",{transform:`rotate(${(i-3)*7} 780 420)`}); el("rect",{x:742,y:280,width:76,height:56,rx:6,fill:"var(--panel)",stroke:INK,"stroke-width":1.3},g); el("rect",{x:750,y:288,width:60,height:22,fill:"var(--optbg)"},g); el("rect",{x:770,y:294,width:20,height:8,fill:"var(--det)"},g); }
+     tx(560,420,"การ์ดในเด็ค",{"font-size":14,fill:MU,"text-anchor":"end"}); count(600,424,n,{"font-size":34}); }
+   const [cx,cy]=mv(t,[[1.2,200,330],[2,210,170],[3.1,130,262],[9.8,130,262],[10.6,718,248]]); if(t>1.2&&t<12) cursor(cx,cy,pulse(t,2)||pulse(t,3.2)||pulse(t,10.8)); }},
+
+/* ===== 10 ===== */
+{g:"ด่าน 3 ทบทวน", nm:"ทวนการ์ดรูป", title:"การ์ดรูป: ปิดชื่อบนสไลด์จริง แล้วทายทีละอัน", key:"ตอบในใจ กด “เฉลย” แล้วเลือก “รู้แล้ว” หรือ “ยังไม่รู้”", dur:16,
+ cap:[[0,"การ์ดรูปใช้<b>สไลด์จริง</b> แล้วเอากล่องสีปิดชื่อไว้"],[3,"กล่องที่กระพริบคือข้อที่ต้องตอบ ลองนึกชื่อในใจก่อน"],[6,"กด <b>เฉลย</b> ชื่อจะโผล่มา ถ้าตอบถูกกด <b>รู้แล้ว</b> การ์ดถูกนัดไปไกลขึ้น"],[11,"ถ้า<b>ยังไม่รู้</b> การ์ดจะกลับมาถามเร็วๆ นี้ จนกว่าจะจำได้"]],
+ note:"ปุ่ม “เฉลย” “รู้แล้ว” “ยังไม่รู้” คือชื่อปุ่มในหน้า Flashcards ชื่อบนกล่องเป็นตัวอย่างจากเลคเชอร์ Brainstem",
+ draw(t){ pat(); decor(t,"ele"); const s=slide(60,60,520,E(t,0,1.4)); const B=[[312,94,140,"Pons"],[328,186,190,"Pontomedullary sulcus"],[392,232,96,"Olive"],[210,232,100,"Pyramid"]];
+   B.forEach(([x,y,w,n],i)=>{ const a=E(t,1+i*.3,1.5+i*.3); if(a<=0) return; const act=i===1, rev=act&&t>6.6;
+     el("line",{x1:x,y1:y+11,x2:i===3?x+90:x-28,y2:i===3?y-20:y+30,stroke:BL,"stroke-width":1,opacity:a});
+     el("rect",{x,y,width:w,height:24,rx:4,fill:rev?"var(--panel)":act?"var(--det)":"var(--bad)",stroke:act?PK:"none","stroke-width":act&&!rev?(2+2*Math.abs(Math.sin(t*4))):1.6,opacity:a*(act?1:.8)});
+     if(rev) tx(x+w/2,y+17,n.slice(0,Math.ceil(n.length*E(t,6.6,7.4))),{"text-anchor":"middle","font-size":13,"font-weight":700,fill:PK}); });
+   if(t>3&&t<6.6){ tx(330,380,"นี่คืออะไร?",{"text-anchor":"middle","font-size":20,"font-weight":700,opacity:E(t,3,3.5)}); }
+   if(t>4.6&&t<7.6) btn(260,400,140,"เฉลย",t>6.2,{opacity:E(t,4.6,5)*(1-seg(t,7.2,7.6))});
+   if(t>7.6){ btn(170,400,140,"ยังไม่รู้",t>11.6&&t<12.4,{opacity:E(t,7.6,8)}); btn(350,400,140,"รู้แล้ว",t>8.6&&t<9.4,{opacity:E(t,7.6,8)}); }
+   /* เส้นเวลานัดทวน */
+   const tl=E(t,8.8,9.6); if(tl>0){ const X=d=>640+d*13; tx(640,120,"นัดทวนครั้งถัดไป",{"font-size":14,fill:MU,opacity:tl}); dpath(`M${X(0)},160 H${X(22)}`,tl,{stroke:MU,"stroke-width":1.4});
+     [1,3,7,21].forEach(d=>{ el("circle",{cx:X(d),cy:160,r:4,fill:"var(--off)",opacity:tl}); tx(X(d),182,String(d),{"text-anchor":"middle","font-size":11,class:"mono",fill:MU,opacity:tl}); });
+     const u=E(t,9.2,10.6); const cx=lerp(X(1),X(3),u); el("rect",{x:cx-14,y:136,width:28,height:18,rx:3,fill:"var(--panel)",stroke:GN,"stroke-width":1.8}); tx(cx,150,"✓",{"text-anchor":"middle","font-size":12,fill:GN,"font-weight":700}); tx(X(3),210,"รู้แล้ว: เว้นไปไกลขึ้น",{"text-anchor":"middle","font-size":12,fill:GN,opacity:u}); }
+   const tl2=E(t,12.2,13); if(tl2>0){ const X=d=>640+d*13; dpath(`M${X(0)},290 H${X(22)}`,tl2,{stroke:MU,"stroke-width":1.4}); el("circle",{cx:X(0),cy:290,r:5,fill:"var(--det)",opacity:tl2});
+     const u=E(t,12.6,14); const p=Math.sin(u*Math.PI); el("rect",{x:X(0)-14+p*20,y:266-p*20,width:28,height:18,rx:3,fill:"var(--panel)",stroke:RD,"stroke-width":1.8}); tx(X(0)+p*20,280-p*20,"↺",{"text-anchor":"middle","font-size":12,fill:RD,"font-weight":700}); tx(X(5),320,"ยังไม่รู้: กลับมาถามใหม่เร็วๆ",{"text-anchor":"middle","font-size":12,fill:RD,opacity:u}); } }},
+
+/* ===== 11 ===== */
+{g:"ด่าน 4 วางแผน", nm:"Planner", title:"Planner: ใส่วันที่เรียน แล้วได้รอบทวน D1 D3 D7 D21 เอง", key:"ส่งรอบทวนเข้าปฏิทินด้วยไฟล์ .ics มีแจ้งเตือนทุกรอบ", dur:15,
+ cap:[[0,"เมนู <b>แผนเรียน</b> เพิ่มเลคเชอร์ ใส่ชื่อกับ<b>วันที่เรียน</b> (D0)"],[3.5,"Planner นัดรอบทวนให้เองที่ <b>D1 D3 D7 D21</b>"],[8,"ใส่<b>วันสอบ</b>ไว้ด้วย จะเห็นนับถอยหลังในภาพรวม"],[11,"กด <b>ดาวน์โหลด .ics</b> เปิดด้วย Google หรือ Apple Calendar มีเตือนทุกรอบ"]],
+ note:"รอบ D1 D3 D7 D21 และไฟล์ .ics มาจากหน้า Planner นำเข้าตารางเรียนทั้งวิชาด้วย prompt ได้ด้วย (ไม่ได้อยู่ในวิดีโอนี้) วันที่ในปฏิทินเป็นตัวอย่าง",
+ draw(t){ pat(); decor(t,"new"); const x0=60,y0=86,cw=72,ch=58; const g0=E(t,0,1); tx(x0,70,"ปฏิทิน (ตัวอย่าง)",{"font-size":14,fill:MU,opacity:g0});
+   ["จ","อ","พ","พฤ","ศ","ส","อา"].forEach((d,i)=>tx(x0+i*cw+cw/2,y0-2,d,{"text-anchor":"middle","font-size":12,fill:MU,opacity:g0}));
+   for(let r=0;r<5;r++) for(let c=0;c<7;c++){ const k=E(t,(r*7+c)*.02,.6+(r*7+c)*.02); el("rect",{x:x0+c*cw,y:y0+6+r*ch,width:cw-4,height:ch-4,rx:6,fill:"var(--panel)",stroke:"var(--grid)","stroke-width":1.2,opacity:k}); if(r*7+c+1<=31) tx(x0+c*cw+8,y0+24+r*ch,String(r*7+c+1),{"font-size":11,class:"mono",fill:MU,opacity:k}); }
+   const cell=n=>[x0+((n-1)%7)*cw,y0+6+Math.floor((n-1)/7)*ch];
+   const d0=E(t,1.2,2.2); if(d0>0){ const [x,y]=cell(2); el("rect",{x,y,width:cw-4,height:ch-4,rx:6,fill:"var(--optbg)",stroke:BL,"stroke-width":2,opacity:d0}); tx(x+cw/2-2,y+36,"D0",{"text-anchor":"middle","font-size":13,"font-weight":700,fill:BL,opacity:d0}); tx(x+cw/2-2,y+50,"Brainstem",{"text-anchor":"middle","font-size":9,fill:BL,opacity:d0}); }
+   [1,3,7,21].forEach((d,i)=>{ const a=E(t,3.6+i*1,4.4+i*1); if(a<=0) return; const [x,y]=cell(2+d); const [sx,sy]=cell(2);
+     if(a<1){ el("path",{d:`M${sx+cw/2},${sy+ch/2} Q${(sx+x)/2+cw/2},${Math.min(sy,y)-30} ${x+cw/2},${y+ch/2}`,fill:"none",stroke:PK,"stroke-width":1.4,"stroke-dasharray":"4 4",opacity:1-a}); }
+     el("circle",{cx:x+cw/2-2,cy:y+34,r:15*E(a,0,1),fill:"var(--detbg)",stroke:PK,"stroke-width":1.6}); tx(x+cw/2-2,y+39,`D${d}`,{"text-anchor":"middle","font-size":12,"font-weight":700,fill:PK,opacity:a}); });
+   const ex=E(t,8,9); if(ex>0){ const [x,y]=cell(30); el("rect",{x,y,width:cw-4,height:ch-4,rx:6,fill:"var(--elebg)",stroke:YL,"stroke-width":2,opacity:ex}); tx(x+cw/2-2,y+40,"สอบ",{"text-anchor":"middle","font-size":13,"font-weight":700,opacity:ex}); }
+   const ic=E(t,11,12); if(ic>0){ const u=E(t,12,13.6); const g=el("g",{transform:`translate(${lerp(620,800,u)},${lerp(200,250,u)})`,opacity:ic}); el("path",{d:"M0,0 H30 L42,12 V54 H0 Z",fill:"var(--panel)",stroke:INK,"stroke-width":1.6},g); tx(21,38,".ics",{"text-anchor":"middle","font-size":12,"font-weight":700,class:"mono",fill:PK},g); }
+   const ph=E(t,11.6,12.4); if(ph>0){ el("rect",{x:776,y:150,width:130,height:240,rx:20,fill:"var(--panel)",stroke:INK,"stroke-width":1.8,opacity:ph});
+     const b=E(t,13.6,14.2); if(b>0){ const g=el("g",{opacity:b,transform:`rotate(${Math.sin(t*20)*8*(1-seg(t,14,15))} 841 290)`}); el("path",{d:"M827,300 q0,-26 14,-26 q14,0 14,26 l4,6 h-36z",fill:"var(--ele)",stroke:INK,"stroke-width":1.4},g); el("circle",{cx:841,cy:310,r:3,fill:INK},g); tx(841,340,"ถึงรอบ D1",{"text-anchor":"middle","font-size":12,"font-weight":700},g); } } }},
+
+/* ===== 12 ===== */
+{g:"ด่าน 5 กลุ่ม", nm:"ติวกับเพื่อน", title:"กลุ่ม: ส่งรหัส 6 ตัวให้เพื่อน แอดมินกดรับ แล้วแชร์เด็คกัน", key:"ของที่แชร์เป็นสำเนา เพื่อนแก้ของตัวเองได้ ไม่กระทบของคุณ", dur:15,
+ cap:[[0,"สร้างกลุ่มในเมนู <b>กลุ่ม</b> แล้วได้<b>รหัส 6 ตัว</b>ไว้ส่งให้เพื่อน"],[4,"เพื่อนใส่รหัสแล้วกดขอเข้า <b>แอดมินต้องกดรับ</b>ก่อนถึงเห็นของในกลุ่ม"],[8,"แชร์เด็คเข้ากลุ่ม เพื่อนกดเอาไปได้ทุกคน"],[11.5,"ทุกคนได้<b>สำเนา</b>ของตัวเอง ใครแก้ของตัวเองก็ไม่กระทบต้นฉบับ"]],
+ note:"รหัสกลุ่มมี 6 ตัวตามหน้ากลุ่ม ตัวอักษรในภาพเป็นตัวอย่าง คนนอกที่ยังไม่ถูกรับเข้ากลุ่มเห็นแค่ชื่อกลุ่ม",
+ draw(t){ pat(); decor(t,"opt"); const ad=E(t,0,.8); head(150,200,22,PK,{opacity:ad}); tx(150,290,"คุณ (แอดมิน)",{"text-anchor":"middle","font-size":13,"font-weight":700,opacity:ad});
+   const code="K7QM2X"; for(let i=0;i<6;i++){ const a=E(t,1+i*.35,1.4+i*.35); el("rect",{x:70+i*28,y:96,width:24,height:32,rx:5,fill:"var(--panel)",stroke:PK,"stroke-width":1.6,opacity:a}); tx(82+i*28,119,code[i],{"text-anchor":"middle","font-size":17,"font-weight":700,class:"mono",opacity:a}); }
+   const F=[[620,110],[780,180],[640,330]]; F.forEach(([x,y],i)=>{ const a=E(t,3.2+i*.3,3.8+i*.3); head(x,y,18,INK,{opacity:a}); });
+   F.forEach(([x,y],i)=>{ const u=E(t,4+i*.5,5.6+i*.5); if(u>0&&u<1){ const px=lerp(x-30,190,u),py=lerp(y+10,200,u)-Math.sin(u*Math.PI)*40; const g=el("g",{transform:`translate(${px},${py})`}); el("rect",{x:-14,y:-10,width:28,height:20,rx:2,fill:"var(--panel)",stroke:INK,"stroke-width":1.4},g); el("path",{d:"M-14,-10 L0,2 L14,-10",fill:"none",stroke:INK,"stroke-width":1.4},g); } });
+   if(t>6.4) btn(100,320,100,t>7.4?"รับแล้ว ✓":"รับ",t>7.2,{opacity:E(t,6.4,6.9)});
+   F.forEach(([x,y],i)=>{ const a=E(t,7.4,8); if(a>0) el("circle",{cx:x+16,cy:y-16,r:8,fill:"var(--good)",opacity:a}); });
+   const deck=(x,y,col,a,scr)=>{ const g=el("g",{opacity:a}); [2,1,0].forEach(k=>el("rect",{x:x+k*4,y:y-k*4,width:56,height:40,rx:5,fill:"var(--panel)",stroke:col,"stroke-width":1.5},g)); tx(x+28,y+24,"Brainstem",{"text-anchor":"middle","font-size":9,"font-weight":700},g); return g; };
+   const dk=E(t,8,8.6); if(dk>0) deck(122,370,PK,dk);
+   F.forEach(([x,y],i)=>{ const u=E(t,8.8+i*.5,10.2+i*.5); if(u<=0) return; deck(lerp(122,x+30,u),lerp(370,y+20,u),INK,1); });
+   const ed=E(t,12,13.2); if(ed>0){ scrib(796,222,40,ed,{stroke:BL,"stroke-width":2}); tx(830,264,"เพื่อนแก้ของตัวเอง",{"text-anchor":"middle","font-size":12,fill:BL,opacity:ed}); tx(150,440,"ต้นฉบับของคุณไม่เปลี่ยน ✓",{"text-anchor":"middle","font-size":13,fill:GN,"font-weight":700,opacity:E(t,13,13.6)}); } }},
+
+/* ===== 13 ===== */
+{g:"ทุกวัน", nm:"หน้าวันนี้", title:"ทุกวันเปิดหน้า “วันนี้” หน้าเดียว ไม่ต้องจำว่าอะไรอยู่ตรงไหน", key:"การ์ดที่ถึงรอบ รอบทวนจาก Planner สอบครั้งถัดไป และกลุ่ม รวมอยู่ที่เดียว", dur:13,
+ cap:[[0,"ด่านต่างๆ ส่งงานของวันนี้มารวมที่หน้า <b>วันนี้</b>"],[4,"เห็นว่าต้องทวนการ์ดกี่ใบ เลคเชอร์ไหนถึงรอบ และอีกกี่วันสอบ"],[8,"เปิดหน้านี้ทุกเช้า ทำตามรายการ แค่นั้นพอ"],[10.5,"ด่านไหนยังไม่เข้าใจ กดที่ชื่อด่านด้านบนเพื่อดูซ้ำได้"]],
+ note:"หน้า “วันนี้” อ่านข้อมูลจาก Flashcards, Planner และกลุ่มของบัญชีเดียวกัน ส่วนกลุ่มต้องเข้าสู่ระบบก่อน",
+ draw(t){ pat(); decor(t,"det"); const LV2=LV.map(([n,x,y])=>[n,x*.45+20,y*.6+60]); LV2.forEach(([n,x,y],i)=>{ el("circle",{cx:x,cy:y,r:22,fill:"var(--panel)",stroke:INK,"stroke-width":1.4}); fg.appendChild(lvIcon(i,x,y,.65)); star(x+20,y-20,7,t>9+i*.3); });
+   el("rect",{x:560,y:40,width:300,height:420,rx:34,fill:"var(--panel)",stroke:INK,"stroke-width":2}); tx(710,92,"วันนี้ต้องทำอะไร",{"text-anchor":"middle","font-size":18,"font-weight":700});
+   const R=[[0,"ทบทวน Flashcards ที่ถึงรอบ",2],[2,"แผนเรียน: รอบทวนจาก Planner",3],[3,"สอบครั้งถัดไป",3],[4,"กลุ่มของคุณ",4]];
+   R.forEach(([src,s,lv],i)=>{ const st=1+i*1.4, u=E(t,st,st+1.2); if(u<=0) return; const [,sx,sy]=LV2[src]; const y=124+i*78;
+     if(u<1){ const px=lerp(sx,600,u),py=lerp(sy,y+20,u); el("circle",{cx:px,cy:py,r:8,fill:"var(--det)"}); }
+     else { el("rect",{x:584,y,width:252,height:62,rx:12,fill:i===0?"var(--detbg)":"var(--soft)",stroke:"none"}); tx(600,y+26,s,{"font-size":13,"font-weight":700});
+       const bar=E(t,st+1.2,st+2.4); el("rect",{x:600,y:y+38,width:200,height:8,rx:4,fill:"var(--panel)"}); el("rect",{x:600,y:y+38,width:200*bar*(i===2?1:.3+.15*i),height:8,rx:4,fill:i===2?"var(--ele)":"var(--det)"}); } });
+   const ck=E(t,8,9); if(ck>0) tx(710,444,"ทำครบแล้วก็พักได้",{"text-anchor":"middle","font-size":13,fill:GN,"font-weight":700,opacity:ck}); }}
+];
+
+
+/* ภาษาอังกฤษ: ใช้เวลาเดียวกับคำบรรยายไทย */
+const EN=[
+ {g:"Start",nm:"Map",title:"Study Kit has 5 levels: go in order or pick the ones you need",key:"Make from slides → review → plan → study with friends, then open “Today” every day",cap:["Think of it like a game. Each level fixes a different problem you hit while studying.","Levels 1 and 2 turn a <b>PDF of slides</b> into a summary you can read and a sheet you can write on.","Levels 3 and 4 help you <b>remember for longer</b> and never miss a review.","Level 5 is for sharing with friends. Then every day, just open the <b>Today</b> page."]},
+ {g:"1 Summaries",nm:"Problem",title:"Asking AI to “just summarise” gives you robot language",key:"The AI isn't bad. It just doesn't know what you want",cap:["The Brainstem lecture has <b>77 slides</b>. You won't finish reading the night before the exam.","So you hand it to an AI and type “summarise this”.","You get essay language: long and polished, but it <em>tells you nothing</em>.","This level fixes that with a <b>clear prompt</b> that says exactly what the notes should look and sound like."]},
+ {g:"1 Summaries",nm:"Pick a style",title:"Prompts page: pick a summary style and paper, then copy",key:"Subject and lecture names are optional. Claude reads them from the slides",cap:["Go to <b>Make</b> → <b>Prompts</b>. There are 7 styles, each with a preview of what you'll get.","Tap the one you like, for example <b>Two slides per page</b>.","Pick a <b>paper style</b>. There are 7, and the preview changes straight away.","Then tap <b>Copy prompt</b> for the next step."]},
+ {g:"1 Summaries",nm:"Paste in Claude",title:"Paste the prompt in Claude, attach the slide PDF, and wait for the file",key:"You get a laid-out PDF to read right away or write on later",cap:["Open a new chat in Claude and paste the prompt you copied.","Tap 📎 to attach the <b>slide PDF</b> from your lecture, then send.","Claude reads every slide and puts each one next to notes written the way a friend would.","You get a PDF back, in the style and paper you picked."]},
+ {g:"2 Note sheets",nm:"Problem",title:"Writing straight on the slides runs out of room",key:"Notes squeeze around the pictures and you can't read them later",cap:["You open the slides in Goodnotes and write right on top. Easy.","But the margins fill up fast and you end up squeezing notes between pictures.","Near the exam you <em>can't tell</em> which note belongs to which picture.","This level gives every slide <b>its own space to write</b>."]},
+ {g:"2 Note sheets",nm:"Generator",title:"Cornell Generator: drop in a PDF, get a sheet with room for every slide",key:"Pick a layout, paper and size, then download. Nothing is uploaded",cap:["Go to <b>Make</b> → <b>Cornell sheet</b> and drop your PDF in.","Each slide gets a <b>question</b> column on the left, a <b>notes</b> area on the right, and a <b>summary</b> line at the bottom.","There are 7 paper styles, and the preview changes as you pick.","77 Brainstem slides become <b>39 pages</b>, all made in your browser. No file leaves your device."]},
+ {g:"2 Note sheets",nm:"Goodnotes",title:"Open it in Goodnotes and take Cornell notes",key:"Notes on the right in class, questions on the left after, one-line summary at the bottom",cap:["Send the file to Goodnotes and write in the <b>right</b> column during the lecture.","After class, write <b>questions</b> on the left that your notes can answer.","At the bottom, write a <b>one-line summary</b> in your own words.","To review, <b>cover the right side</b> and answer the questions from memory."]},
+ {g:"3 Review",nm:"Problem",title:"You re-read many times and still forget in a few days",key:"Re-reading feels familiar, but it doesn't train you to pull the memory out",cap:["You finish reading and feel you know it all. Then memory slips a little every day.","If you review by <b>answering questions</b>, memory jumps back up and fades more slowly each time.","Study Kit schedules reviews at <b>1, 3, 7 and 21 days</b>. Cards you miss come back sooner.","This level turns your slides into <b>question cards</b> to review on that schedule."]},
+ {g:"3 Review",nm:"Make cards",title:"Make cards from slides: copy the instructions to Claude, paste the answer back",key:"Import cards → Copy instructions → Claude + PDF → paste the reply → Check",cap:["On the <b>Review</b> page tap <b>Import cards</b> and choose a card type, such as <b>image cards</b>.","Tap <b>Copy instructions</b> and paste them into Claude with your slide PDF.","Claude replies with a long block of text. <b>Copy all of it</b> and paste it back.","Tap <b>Check</b>, and the cards go into a deck, ready to review."]},
+ {g:"3 Review",nm:"Image cards",title:"Image cards: labels on the real slide are hidden, guess them one by one",key:"Answer in your head, tap “Reveal”, then choose “Got it” or “Not yet”",cap:["Image cards use the <b>real slide</b> with coloured boxes covering the labels.","The blinking box is the one to answer. Say the name in your head first.","Tap <b>Reveal</b> to see it. If you were right, tap <b>Got it</b> and the card is scheduled further out.","If <b>not yet</b>, the card comes back soon until you remember it."]},
+ {g:"4 Planning",nm:"Planner",title:"Planner: enter the lecture date and get D1, D3, D7, D21 reviews",key:"Send reviews to your calendar with an .ics file, with a reminder each time",cap:["Go to <b>Planner</b>, add a lecture, and set its name and <b>class date</b> (D0).","The Planner schedules reviews for you at <b>D1, D3, D7 and D21</b>.","Add your <b>exam date</b> too, and you'll see a countdown on the overview.","Tap <b>Download .ics</b> and open it in Google or Apple Calendar to get a reminder for each review."]},
+ {g:"5 Groups",nm:"Study group",title:"Groups: send a 6-character code, the admin approves, then share decks",key:"Shared items are copies. Friends can edit theirs without changing yours",cap:["Create a group under <b>Groups</b> and you get a <b>6-character code</b> to send to friends.","Friends enter the code and ask to join. The <b>admin approves</b> before they can see anything.","Share a deck to the group, and everyone can take it.","Everyone gets <b>their own copy</b>. Edits to a copy never change the original."]},
+ {g:"Every day",nm:"Today",title:"Every day, open the “Today” page. That's it",key:"Due cards, Planner reviews, your next exam and your groups, all in one place",cap:["Each level sends today's tasks to the <b>Today</b> page.","See how many cards are due, which lectures need review, and how many days until the exam.","Open this page every morning and work down the list.","Not sure about a level? Tap its name at the top to watch it again."]}
+];
+STEPS.forEach((s,i)=>{ const e=EN[i]; s.th={g:s.g,nm:s.nm,title:s.title,key:s.key,cap:s.cap.map(c=>c.slice())}; s.en={g:e.g,nm:e.nm,title:e.title,key:e.key,cap:s.cap.map((c,k)=>[c[0],e.cap[k]])}; });
+const VO=[{"th": ["a44ff582db48", "c63dfe35cc93", "333c120fab4c", "8d67b9c86b6a"], "en": ["451c71507feb", "761ef36ab0d4", "e570f09dbcc0", "dad7cea81cd1"]}, {"th": ["940fb313ef25", "31d7c120c324", "d8498d867487", "ddd0b0cea182"], "en": ["5c3fdb7b6652", "f4db324a6527", "0994f084aba3", "ea4bfe73b59d"]}, {"th": ["fe19bc8a66f5", "fc29751f5c3a", "d6e1cc548e2a", "21c9a5420643"], "en": ["59ad2c01d764", "575aec76d442", "9eba63d718f7", "80c18c386f80"]}, {"th": ["e27324853fc9", "4e0f0453fe94", "89d95b4c0d36", "509336e4466c"], "en": ["e5e7bf08c8d8", "85c6bde44f8c", "433eff5405a0", "df45882a074b"]}, {"th": ["25e5e4c89817", "15de74d47208", "de3ce8cd9bbf", "2cd82a7b5ecf"], "en": ["4f23cc992a31", "450cc80f7919", "016a74409915", "cfa1eb9e853b"]}, {"th": ["2298d740e0b3", "a60d0bc53b8d", "ff320939742f", "f386c2aa6f10"], "en": ["b080564e6796", "452e94d8509f", "03105f912520", "0c7cf588fc32"]}, {"th": ["9294388f7c38", "6b2f55f5f67d", "27774c39d883", "8af4d71adee6"], "en": ["6070543c9485", "2a05189095c2", "93d75bb1e12f", "e651069f9399"]}, {"th": ["dd485d22a0ba", "196b287ca397", "04036a10ab2d", "c494fb678c7f"], "en": ["87e6edff706b", "1ccea6910a67", "35097a5c3067", "73b6e5ee18a7"]}, {"th": ["d657d6fbae8e", "ace345dffc1e", "a6599b232522", "aac95d5f5e52"], "en": ["9b46ce4aaec9", "552c1a460d80", "5d668d1c72e1", "0cdbdb998219"]}, {"th": ["992ac7bb2e83", "c8e8bbdeb6f6", "523d65ddc43d", "8b699bc1048c"], "en": ["3d517f5b8380", "63d1e911de2c", "b6221db444ac", "bcac76b5ba77"]}, {"th": ["d1efff78ecfb", "0c4b482c2acd", "ec72df785c30", "6d5e13aaa19e"], "en": ["1fc756c1c801", "2a08aa25c447", "bc959233b5d5", "e399cd86a7e3"]}, {"th": ["5a844692c16a", "0122ff5a2a1b", "008b370f9353", "3f0ba8de8cbf"], "en": ["c864fb298290", "da33a049c20e", "de0d21112343", "2266b71d5acf"]}, {"th": ["89d99b8c749f", "b7782775e8ec", "899446a9ddf1", "042706dc7bb8"], "en": ["349f73c8e772", "b96089d74848", "8982ca9b55c9", "9c1141cf9dfb"]}]; STEPS.forEach((s,i)=>s.vo=VO[i]);
+/* โหมดฝังในหน้าอื่น: /tutorial/?embed=1&from=2&to=4 */
+const QS=new URLSearchParams(location.search), EMBED=QS.get("embed")==="1";
+if(QS.has("from")){ const a=+QS.get("from")||0, b=QS.has("to")?+QS.get("to"):a; const keep=STEPS.slice(a,b+1); STEPS.length=0; keep.forEach(x=>STEPS.push(x)); }
+
+
+/* ---------- เล่น器 ---------- */
+const svg=document.getElementById("svg");
+(function(){ const m=el("marker",{id:"ah",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},defs); el("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--muted)"},m);
+  const m2=el("marker",{id:"ah2",viewBox:"0 0 10 10",refX:1,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},defs); el("path",{d:"M10,0 L0,5 L10,10 z",fill:"var(--muted)"},m2); })();
+const flow=document.getElementById("flow"), btns=[];
+let cur=0, t=0, playing=true, last=null, hold=0;
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=id=>document.getElementById(id);
+/* แถบด่าน: แถวบนเป็นด่าน (ปุ่มกลม มีแถบความคืบหน้า) แถวล่างเป็นขั้นย่อยของด่านที่เปิดอยู่ ไม่ต้องเลื่อนซ้ายขวา */
+function buildStepper(){ flow.innerHTML=""; btns.length=0; flow.className="lvnav";
+  const groups=[]; STEPS.forEach((s,i)=>{ let g=groups.find(x=>x.n===s.g); if(!g){ g={n:s.g,items:[]}; groups.push(g);} g.items.push(i); });
+  const top=document.createElement("div"); top.className="lvs"; const sub=document.createElement("div"); sub.className="subs";
+  groups.forEach((g,gi)=>{ const b=document.createElement("button"); b.type="button"; b.className="lvb"; b.dataset.g=g.n;
+    const badge=gi===0&&groups.length>2?"★":gi===groups.length-1&&groups.length>2?"☀":String(gi);
+    b.innerHTML=`<span class="lvn">${groups.length>2?badge:gi+1}</span><span class="lvt">${g.n.replace(/^(ด่าน\s*)?\d+\s+/,"")}</span><span class="lvp"><i></i></span>`;
+    b.onclick=()=>go(g.items[0]); top.appendChild(b); });
+  STEPS.forEach((s,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="st"+(s.hidden?" hid":""); b.dataset.g=s.g;
+    b.innerHTML=`<span class="bar"><i></i></span><span class="nm">${s.nm}</span>`; b.onclick=()=>go(i); sub.appendChild(b); btns[i]=b; });
+  flow.appendChild(top); flow.appendChild(sub); }
+function paintLevels(){ const g=STEPS[cur]&&STEPS[cur].g; if(!g) return;
+  btns.forEach(b=>b.classList.toggle("off",b.dataset.g!==g));
+  const order=[...new Set(STEPS.map(s=>s.g))], gi=order.indexOf(g);
+  flow.querySelectorAll(".lvb").forEach(b=>{ const k=order.indexOf(b.dataset.g), idx=STEPS.map((s,i)=>s.g===b.dataset.g?i:-1).filter(i=>i>=0);
+    let p=0; idx.forEach(i=>{ p+= i<cur?1 : i===cur?Math.min(1,t/STEPS[cur].dur):0; }); p/=idx.length;
+    b.classList.toggle("on",k===gi); b.classList.toggle("done",k<gi); b.querySelector(".lvp i").style.width=(100*p)+"%"; b.setAttribute("aria-current",k===gi?"step":"false"); }); }
+
+edInit(); buildStepper();
+function caption(s,t){ let c=s.cap[0][1]; for(const [ts,txt] of s.cap) if(t>=ts) c=txt; return c; }
+function render(){ const s=STEPS[cur]; while(fg.firstChild) fg.removeChild(fg.firstChild); edBefore(s); try{ s.draw(t); } finally { edAfter(s); }
+  const c=caption(s,t); if($("caption").dataset.c!==c){ $("caption").innerHTML=c; $("caption").dataset.c=c; }
+  $("slider").value=t; $("tlabel").textContent=`${t.toFixed(1)} / ${s.dur} s`;
+  btns.forEach((b,i)=>{ b.classList.toggle("on",i===cur); b.classList.toggle("done",i<cur); b.querySelector("i").style.width = i===cur ? (100*t/s.dur)+"%" : ""; }); }
+function go(i){ cur=clamp(i,0,STEPS.length-1); const s=STEPS[cur]; t=reduce?s.dur:0; hold=0; playing=!reduce; $("play").textContent=playing?"หยุด":"เล่น";
+  $("idx").textContent=`ขั้นที่ ${cur+1} / ${STEPS.length} · ${s.g}`+(s.hidden?" (ซ่อนอยู่)":""); $("title").textContent=s.title; $("key").textContent=s.key; $("note").textContent=s.note;
+  $("slider").max=s.dur; $("prev").disabled=cur===0; $("next").disabled=cur===STEPS.length-1; $("caption").dataset.c=""; edGo(s); render(); btns[cur].scrollIntoView({block:"nearest",inline:"nearest"}); edPanel(); }
+function tick(ts){ if(last===null) last=ts; const dt=(ts-last)/1000; last=ts;
+  if(playing){ const s=STEPS[cur]; t+=dt*parseFloat($("speed").value);
+    if(t>=s.dur){ t=s.dur;
+      if($("auto").checked && cur<STEPS.length-1){ hold+=dt; if(hold>1.2){ go(cur+1); } }
+      else { playing=false; $("play").textContent="เล่น"; } }
+    render(); }
+  requestAnimationFrame(tick); }
+$("play").onclick=()=>{ if(!playing && t>=STEPS[cur].dur) t=0; playing=!playing; $("play").textContent=playing?"หยุด":"เล่น"; };
+$("prev").onclick=()=>go(cur-1); $("next").onclick=()=>go(cur+1);
+$("replay").onclick=()=>{ t=0; playing=true; $("play").textContent="หยุด"; };
+$("slider").oninput=e=>{ t=parseFloat(e.target.value); playing=false; $("play").textContent="เล่น"; render(); };
+function toggleFS(){ const el=document.querySelector(".stage"), d=document, fe=d.fullscreenElement||d.webkitFullscreenElement;
+  if(fe){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); } else { const r=el.requestFullscreen||el.webkitRequestFullscreen; if(r) r.call(el); } }
+const fsLabel=()=>{ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); $("fs").textContent=on?"ออกจากเต็มจอ":"เต็มจอ"; };
+document.addEventListener("fullscreenchange",fsLabel); document.addEventListener("webkitfullscreenchange",fsLabel);
+$("fs").onclick=toggleFS;
+document.addEventListener("keydown",e=>{ if((["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)&&e.target.type!=="range")||e.target.isContentEditable) return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.code==="Space"){ e.preventDefault(); if(e.target.blur) e.target.blur(); $("play").click(); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); if(t<STEPS[cur].dur-1e-3){ t=STEPS[cur].dur; playing=false; hold=0; $("play").textContent="เล่น"; render(); } else if(cur<STEPS.length-1) go(cur+1); } else if(e.key==="ArrowLeft"){ e.preventDefault(); go(cur-1); }
+  else if(e.key==="f"||e.key==="F") toggleFS(); });
+if(reduce){ playing=false; $("play").textContent="เล่น"; }
+go(0);
+{ const m0=location.hash.match(/^#s=(\d+)$/); if(m0) go(parseInt(m0[1])); addEventListener("hashchange",()=>{ const m=location.hash.match(/^#s=(\d+)$/); if(m) go(parseInt(m[1])); }); }
+{ const m=location.hash.match(/s=(\d+)&t=([\d.]+)/); if(m){ go(parseInt(m[1])); t=parseFloat(m[2]); playing=false; $("play").textContent="เล่น"; render(); } }
+requestAnimationFrame(tick);
+
+/* ---------- 网页แก้ไข器：按 E 或点「แก้ไข」进入；改动记在 <script id="edits">，点「保存」写回 HTML ----------
+   数据：ED = {v, page:{h1,lead}, steps:{<ขั้นตอน键>:{f:{g,nm,title,key,note,dur,cap}, hidden, ov:{<元素键>:{dx,dy,text,fs,fw,fill,stroke,sw,hide}}, add:[新增元素]}}, ins:[{id,after,g}]}
+   ขั้นตอน键 = "分组/短名"；元素键 = 画这个元素的代码位置（行:列）+ 同一位置的第几次调用。改了 STEPS 的代码后，旧的元素改动可能对不上。 */
+// 这一段在脚本末尾，但 edInit() 在เล่น器建立前就被调用：变量只声明、不在这里赋初值，否则脚本跑到这里会把已初始化的状态清掉。
+var ED, ED_EMBED, editing, KEYING, edKB, edOcc, edSelK, edHist, edRedo, edPend, edFH, edDirty, edUI, edORIG, edINS, edDK, edPageO, ED_COLORS;
+function edInit(){
+  editing=false; KEYING=false; edKB=0; edOcc={}; edSelK=null; edHist=[]; edRedo=[]; edPend=false; edFH=null; edDirty=false; edINS={};
+  ED_COLORS=["var(--ink)","var(--muted)","var(--off)","var(--opt)","var(--det)","var(--ele)","var(--new)","var(--bad)","var(--good)","var(--panel)"];
+  try{ Error.stackTraceLimit=Math.max(Error.stackTraceLimit||10,80); }catch(e){}
+  ED={v:1,page:{},steps:{},ins:[]};
+  try{ Object.assign(ED, JSON.parse(document.getElementById("edits").textContent||"{}")); }catch(e){}
+  ED_EMBED=JSON.stringify(ED); edDK="anim-edit:"+location.pathname;
+  const seen={}; edORIG=STEPS.slice();
+  edORIG.forEach(s=>{ let k=(s.g||"")+"/"+(s.nm||""); seen[k]=(seen[k]||0)+1; if(seen[k]>1) k+="#"+seen[k]; s.sk=k;
+    s._o={g:s.g,nm:s.nm,title:s.title,key:s.key,note:s.note,dur:s.dur,cap:s.cap}; });
+  const h=document.querySelector("header h1"), p=document.querySelector("header p");
+  edPageO={h1:h?h.innerHTML:"", lead:p?p.innerHTML:""};
+  edUI=el("g",{id:"edui"},svg);
+  edBuildDOM(); edApplyPage(); edRebuild();
+  try{ const d=JSON.parse(localStorage.getItem(edDK)||"null"); if(d&&d.ed&&d.ed!==ED_EMBED) edBanner(d); }catch(e){}
+}
+/* 按 ED 重排 STEPS（原地修改数组，外部对 STEPS 的引用不失效） */
+function edInsObj(n){ let s=edINS[n.id]; if(!s) s=edINS[n.id]={sk:"new:"+n.id, draw(){}};
+  s._o={g:n.g||"新增",nm:"新ขั้นตอน",title:"新ขั้นตอน",key:"",note:"",dur:8,cap:[[0,""]]}; return s; }
+function edRebuild(){
+  const curSk=STEPS[cur]&&STEPS[cur].sk, out=[];
+  const kids=sk=>ED.ins.filter(n=>n.after===sk).forEach(n=>add(edInsObj(n)));
+  const add=s=>{ const e=ED.steps[s.sk]||{}; Object.assign(s,s._o,e.f||{}); if(!s.cap||!s.cap.length) s.cap=[[0,""]];
+    s.hidden=!!e.hidden; if(!s.hidden||editing) out.push(s); kids(s.sk); };
+  kids(""); edORIG.forEach(add);
+  if(!out.length) out.push(edORIG[0]);
+  STEPS.length=0; out.forEach(s=>STEPS.push(s));
+  const i=STEPS.findIndex(s=>s.sk===curSk); cur=i>=0?i:clamp(cur||0,0,STEPS.length-1);
+}
+function edApplyPage(){ const h=document.querySelector("header h1"), p=document.querySelector("header p");
+  if(h){ if(ED.page.h1!=null) h.textContent=ED.page.h1; else h.innerHTML=edPageO.h1; }
+  if(p){ if(ED.page.lead!=null) p.textContent=ED.page.lead; else p.innerHTML=edPageO.lead; } }
+/* 元素键：调用栈里 el() 之上、render() 之下那几帧的行:列 */
+function edFrames(){ const r=[]; for(const l of (new Error().stack||"").split("\n")){ const m=l.match(/:(\d+):(\d+)\)?\s*$/); if(m) r.push((m[1]-ED_L0)+":"+m[2]); } return r; }   // 行号相对主脚本第一行，页面头部变化不影响
+function edKey(){ const f=edFrames(), sig=f.slice(3,2+f.length-edKB).join(">"); edOcc[sig]=(edOcc[sig]||0)+1; return sig+"#"+edOcc[sig]; }
+function edBefore(s){ const e=ED.steps[s.sk]; KEYING=editing||!!(e&&e.ov&&Object.keys(e.ov).length); if(KEYING){ edKB=edFrames().length; edOcc={}; } }
+function edAfter(s){ KEYING=false; const e=ED.steps[s.sk]||{};
+  if(e.ov) for(const n of fg.querySelectorAll("[data-k]")){ const o=e.ov[n.getAttribute("data-k")]; if(o) edApplyOv(n,o); }
+  (e.add||[]).forEach(edDrawAdd);
+  if(editing) edDrawSel(); }
+function edSetText(n,s){ const x=n.getAttribute("x"); n.textContent="";
+  String(s).split("\n").forEach((l,i)=>{ const ts=document.createElementNS(NS,"tspan"); if(i){ if(x!=null) ts.setAttribute("x",x); ts.setAttribute("dy","1.3em"); } ts.textContent=l; n.appendChild(ts); }); }
+function edApplyOv(n,o){
+  if(o.dx||o.dy){ const tr=n.getAttribute("transform"); n.setAttribute("transform",`translate(${o.dx||0},${o.dy||0})`+(tr?" "+tr:"")); }
+  if(o.text!=null&&n.tagName==="text") edSetText(n,o.text);
+  if(o.fill!=null) n.style.fill=o.fill; if(o.stroke!=null) n.style.stroke=o.stroke; if(o.sw!=null) n.style.strokeWidth=o.sw;
+  if(o.fs!=null) n.style.fontSize=o.fs+"px"; if(o.fw!=null) n.style.fontWeight=o.fw;
+  if(o.hide){ if(editing){ n.setAttribute("opacity",.18); n.style.strokeDasharray="3 3"; } else n.setAttribute("display","none"); } }
+function edDrawAdd(a){
+  const t0=+a.t0||0, has1=a.t1!=null&&a.t1!=="";
+  let op=(t0>0?seg(t,t0,t0+.4):1)*(has1?1-seg(t,+a.t1,+a.t1+.4):1);
+  if(editing) op=Math.max(op,.2); if(op<=0) return;
+  const g=el("g",{opacity:op,"data-a":a.id,class:"ed-add"}), c=a.color||"var(--bad)", sw=a.sw??2;
+  if(a.type==="text"){ const n=el("text",{x:a.x,y:a.y,"font-size":a.fs||18},g); n.style.fill=a.color||"var(--ink)"; n.style.fontWeight=a.bold?700:400; edSetText(n,a.text??""); }
+  else if(a.type==="rect"){ const n=el("rect",{x:a.x,y:a.y,width:a.w,height:a.h,rx:a.r??6},g); n.style.fill=a.fill||"none"; n.style.stroke=c; n.style.strokeWidth=sw; }
+  else if(a.type==="ellipse"){ const n=el("ellipse",{cx:a.x+a.w/2,cy:a.y+a.h/2,rx:a.w/2,ry:a.h/2},g); n.style.fill=a.fill||"none"; n.style.stroke=c; n.style.strokeWidth=sw; }
+  else if(a.type==="arrow"){ const L=Math.hypot(a.x2-a.x,a.y2-a.y)||1, ux=(a.x2-a.x)/L, uy=(a.y2-a.y)/L, hs=6+sw*2.2, bx=a.x2-ux*hs, by=a.y2-uy*hs;
+    const l=el("line",{x1:a.x,y1:a.y,x2:bx,y2:by},g); l.style.stroke=c; l.style.strokeWidth=sw;
+    const p=el("polygon",{points:`${a.x2},${a.y2} ${bx-uy*hs*.5},${by+ux*hs*.5} ${bx+uy*hs*.5},${by-ux*hs*.5}`},g); p.style.fill=c;
+    if(editing){ const h=el("line",{x1:a.x,y1:a.y,x2:a.x2,y2:a.y2,stroke:"transparent","stroke-width":12},g); h.style.pointerEvents="stroke"; } }
+  else if(a.type==="image") el("image",{href:a.src,x:a.x,y:a.y,width:a.w,height:a.h,preserveAspectRatio:"none"},g);
+}
+/* 选中与拖动 */
+function edE(){ const sk=STEPS[cur].sk; return ED.steps[sk]||(ED.steps[sk]={}); }
+function edOv(k,make){ const e=make?edE():ED.steps[STEPS[cur].sk]; if(!e) return null; if(!e.ov){ if(!make) return null; e.ov={}; } if(!e.ov[k]&&make) e.ov[k]={}; return e.ov[k]||null; }
+function edItem(){ if(!edSelK||edSelK[0]!=="a") return null; const e=ED.steps[STEPS[cur].sk]; return e&&e.add? e.add.find(x=>x.id===edSelK[1])||null : null; }
+function edNode(){ if(!edSelK) return null; const at=edSelK[0]==="a"?"data-a":"data-k"; for(const n of fg.querySelectorAll(`[${at}]`)) if(n.getAttribute(at)===edSelK[1]) return n; return null; }
+function edPt(ev,node){ const q=svg.createSVGPoint(); q.x=ev.clientX; q.y=ev.clientY; return q.matrixTransform((node||svg).getScreenCTM().inverse()); }
+function edDrawSel(){ while(edUI.firstChild) edUI.removeChild(edUI.firstChild); const n=edNode(); if(!n) return;
+  const r=n.getBoundingClientRect(), a=edPt({clientX:r.left,clientY:r.top}), b=edPt({clientX:r.right,clientY:r.bottom});
+  el("rect",{x:a.x-3,y:a.y-3,width:b.x-a.x+6,height:b.y-a.y+6,class:"ed-sel"},edUI);
+  const it=edItem(); if(!it) return;
+  const hd=(x,y,h)=>el("rect",{x:x-5,y:y-5,width:10,height:10,class:"ed-h","data-h":h},edUI);
+  if(it.type==="arrow"){ hd(it.x,it.y,"p1"); hd(it.x2,it.y2,"p2"); } else if(it.type!=="text") hd(it.x+it.w,it.y+it.h,"br"); }
+function edAlpha(n){ let o=1; for(let x=n; x&&x!==svg&&x.getAttribute; x=x.parentNode){ if(x.getAttribute("display")==="none") return 0; const v=x.getAttribute("opacity"); if(v!=null&&v!=="") o*=parseFloat(v); } return o; }
+function edPick(ev){ const list=[];
+  for(const n of document.elementsFromPoint(ev.clientX,ev.clientY)){ if(!fg.contains(n)) continue; const k=n.closest("[data-a],[data-k]"); if(!k||list.includes(k)||edAlpha(n)<.05) continue; list.push(k); }
+  if(!list.length) return null;
+  if(ev.altKey&&edSelK){ const i=list.indexOf(edNode()); if(i>=0) return list[(i+1)%list.length]; }
+  return list[0]; }
+function edSelect(k){ edSelK=k; render(); edPanel(); }
+function edPointer(ev){ if(!editing||ev.button!==0) return;
+  const h=ev.target.closest&&ev.target.closest("[data-h]"); let drag;
+  if(h) drag={h:h.getAttribute("data-h"), s:JSON.parse(JSON.stringify(edItem())), p0:edPt(ev)};
+  else { const n=edPick(ev); if(!n){ edSelect(null); return; }
+    const k=n.hasAttribute("data-a")?["a",n.getAttribute("data-a")]:["k",n.getAttribute("data-k")]; edSelect(k);
+    if(k[0]==="a") drag={h:"move", s:JSON.parse(JSON.stringify(edItem())), p0:edPt(ev)};
+    else { const o=edOv(k[1],false)||{}; drag={h:"ov", s:{dx:o.dx||0,dy:o.dy||0}, p0:edPt(ev,n.parentNode)}; } }
+  ev.preventDefault(); try{ svg.setPointerCapture(ev.pointerId); }catch(e){} let moved=false;
+  const mv=e=>{ const nd=edNode(), par=drag.h==="ov"&&nd?nd.parentNode:null, p=edPt(e,par); let dx=p.x-drag.p0.x, dy=p.y-drag.p0.y;
+    if(e.shiftKey&&(drag.h==="ov"||drag.h==="move")){ if(Math.abs(dx)>Math.abs(dy)) dy=0; else dx=0; }
+    if(!moved){ if(Math.hypot(dx,dy)<2) return; moved=true; edSnap(); }
+    const R=Math.round, s=drag.s;
+    if(drag.h==="ov"){ const o=edOv(edSelK[1],true); o.dx=R(s.dx+dx); o.dy=R(s.dy+dy); }
+    else { const it=edItem(); if(!it) return;
+      if(drag.h==="move"){ it.x=R(s.x+dx); it.y=R(s.y+dy); if(it.type==="arrow"){ it.x2=R(s.x2+dx); it.y2=R(s.y2+dy); } }
+      else if(drag.h==="br"){ it.w=Math.max(4,R(s.w+dx)); it.h=Math.max(4,R(s.h+dy)); if(e.shiftKey) it.h=Math.max(4,R(it.w*s.h/s.w)); }
+      else if(drag.h==="p1"){ it.x=R(s.x+dx); it.y=R(s.y+dy); }
+      else if(drag.h==="p2"){ it.x2=R(s.x2+dx); it.y2=R(s.y2+dy); } }
+    render(); };
+  const up=()=>{ svg.removeEventListener("pointermove",mv); svg.removeEventListener("pointerup",up); svg.removeEventListener("pointercancel",up);
+    if(moved){ edChanged(); edPanel(); } };
+  svg.addEventListener("pointermove",mv); svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up); }
+/* 撤销 / 保存 */
+function edSnap(){ edHist.push(JSON.stringify(ED)); if(edHist.length>300) edHist.shift(); edRedo=[]; }
+function edLoad(json){ ED=JSON.parse(json); edApplyPage(); edRebuild(); buildStepper(); if(edSelK&&(edSelK[0]==="a"?!edItem():false)) edSelK=null; edChanged(); edRefresh(); }
+function edUndo(){ if(!edHist.length) return edToast("没有可撤销的修改"); edRedo.push(JSON.stringify(ED)); edLoad(edHist.pop()); }
+function edRedoF(){ if(!edRedo.length) return; edHist.push(JSON.stringify(ED)); edLoad(edRedo.pop()); }
+function edChanged(){ edDirty=JSON.stringify(ED)!==ED_EMBED; try{ if(edDirty) localStorage.setItem(edDK,JSON.stringify({ed:JSON.stringify(ED),at:Date.now()})); else localStorage.removeItem(edDK); }catch(e){}
+  const b=document.getElementById("edsave"); if(b) b.textContent=edDirty?"保存 *":"保存"; }
+function edAct(fn){ edSnap(); fn(); edChanged(); edRefresh(); }
+function edHead(){ const s=STEPS[cur]; $("idx").textContent=`ขั้นที่ ${cur+1} / ${STEPS.length} · ${s.g}`+(s.hidden?" (ซ่อนอยู่)":"");
+  $("title").textContent=s.title; $("key").textContent=s.key; $("note").textContent=s.note;
+  $("slider").max=s.dur; t=Math.min(t,s.dur); $("caption").dataset.c=""; $("prev").disabled=cur===0; $("next").disabled=cur===STEPS.length-1; }
+function edRefresh(){ edHead(); render(); edPanel(); }
+async function edSave(){
+  const json=JSON.stringify(ED).replace(/</g,"\\u003c");
+  const html=PRISTINE.replace(/(<script id="edits" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  const name=decodeURIComponent(location.pathname.split("/").pop()||"animation.html")||"animation.html";
+  try{
+    if(window.showSaveFilePicker){ if(!edFH) edFH=await showSaveFilePicker({suggestedName:name,types:[{description:"HTML",accept:{"text/html":[".html"]}}]});
+      const w=await edFH.createWritable(); await w.write(html); await w.close(); edToast("已保存到 "+edFH.name); }
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000); edToast("已下载 "+name+"，用它替换原文件"); }
+    ED_EMBED=JSON.stringify(ED); edChanged();
+  }catch(e){ if(e.name!=="AbortError") edToast("保存失败："+e.message); } }
+function edToast(m){ const e=document.getElementById("edtoast"); e.textContent=m; e.style.opacity=1; clearTimeout(edToast.h); edToast.h=setTimeout(()=>e.style.opacity=0,2600); }
+function edBanner(d){ const b=edMk("div",{id:"edbanner"},[edMk("span",{text:`这个页面有 ${new Date(d.at).toLocaleString()} 未保存的网页修改。`}),
+  edBtn("恢复",()=>{ edSnap(); edLoad(d.ed); b.remove(); }), edBtn("丢弃",()=>{ try{ localStorage.removeItem(edDK); }catch(e){} b.remove(); })]);
+  document.querySelector(".wrap").prepend(b); }
+/* 面板 */
+function edMk(tag,props,kids){ const e=document.createElement(tag);
+  for(const k in props||{}){ const v=props[k]; if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else if(k.startsWith("on")) e[k]=v; else e.setAttribute(k,v); }
+  (kids||[]).forEach(c=>c&&e.appendChild(typeof c==="string"?document.createTextNode(c):c)); return e; }
+function edBtn(text,fn,cls){ return edMk("button",{type:"button",class:cls||"",text,onclick:fn}); }
+function edInput(label,val,set,opt){ opt=opt||{};
+  const inp=opt.area? edMk("textarea",{rows:opt.rows||2}) : edMk("input",{type:opt.num?"number":"text",step:"any"});
+  inp.value=val??""; inp.onfocus=()=>{ edPend=true; };
+  inp.oninput=()=>{ if(edPend){ edSnap(); edPend=false; } set(opt.num?(inp.value===""?null:parseFloat(inp.value)):inp.value); edChanged(); };
+  if(opt.change) inp.onchange=()=>opt.change(inp.value);
+  return label? edMk("label",{class:"f"},[edMk("span",{text:label}),inp]) : inp; }
+function edCheck(label,val,set){ const c=edMk("input",{type:"checkbox"}); c.checked=!!val; c.onchange=()=>edAct(()=>set(c.checked));
+  return edMk("label",{class:"f"},[edMk("span",{text:label}),c]); }
+function edSwatch(label,val,set,none){ const row=edMk("div",{class:"sw"});
+  ED_COLORS.forEach(c=>{ const b=edMk("button",{type:"button",title:c.slice(6,-1),class:c===val?"on":""}); b.style.background=c; b.onclick=()=>edAct(()=>set(c)); row.appendChild(b); });
+  if(none) row.appendChild(edMk("button",{type:"button",title:"无",class:"none"+(val==="none"?" on":""),onclick:()=>edAct(()=>set("none"))}));
+  const ci=edMk("input",{type:"color",title:"自定义颜色"}); if(/^#[0-9a-f]{6}$/i.test(val||"")) ci.value=val; ci.onchange=()=>edAct(()=>set(ci.value)); row.appendChild(ci);
+  return edMk("label",{class:"f"},[edMk("span",{text:label}),row]); }
+function edBuildDOM(){
+  const fs=$("fs"); fs.parentNode.insertBefore(edMk("button",{id:"edit",type:"button",title:"แก้ไขในหน้าเว็บ (E)",text:"แก้ไข",onclick:()=>edToggle()}),fs);
+  const hint=document.querySelector(".sfoot .hint"); if(hint) hint.appendChild(edMk("span",{},["　",edMk("span",{class:"kbd",text:"E"})," แก้ไข"]));
+  const add=(type)=>()=>edAddItem(type);
+  const file=edMk("input",{type:"file",accept:"image/*",style:"display:none"}); file.onchange=()=>{ const f=file.files[0]; if(!f) return; const r=new FileReader();
+    r.onload=()=>{ const im=new Image(); im.onload=()=>{ const w=Math.min(240,im.width), h=Math.round(w*im.height/im.width); edAddItem("image",{src:r.result,w,h}); }; im.src=r.result; }; r.readAsDataURL(f); file.value=""; };
+  const pnl=edMk("aside",{id:"edpanel",hidden:"",["aria-label"]:"แก้ไข面板"},[
+    edMk("div",{class:"edtop"},[edMk("b",{text:"แก้ไข"}),edMk("span",{class:"sp"}),edBtn("撤销",edUndo),edBtn("重做",edRedoF),edBtn("保存",edSave,"pri"),edBtn("ออก",()=>edToggle())]),
+    edMk("div",{class:"edbar"},[edBtn("+ 文字",add("text")),edBtn("+ 方框",add("rect")),edBtn("+ 椭圆",add("ellipse")),edBtn("+ 箭头",add("arrow")),edBtn("+ 图片",()=>file.click()),file]),
+    edMk("p",{class:"edhint",text:"点画面里的元素选中并拖动（Shift 锁定方向，Alt+点击 选下面一层）；方向键微调 1，Shift+方向键 10；Delete 隐藏或删除；Ctrl+Z 撤销，Ctrl+S 保存。拖เวลา条可以在任意时刻แก้ไข。"}),
+    edMk("section",{id:"edsel"}),edMk("section",{id:"edstep"}),edMk("section",{id:"edpage"})]);
+  pnl.querySelector(".edtop button.pri").id="edsave";
+  document.body.appendChild(pnl); document.body.appendChild(edMk("div",{id:"edtoast",role:"status"}));
+  svg.addEventListener("pointerdown",edPointer);
+  svg.addEventListener("dblclick",()=>{ if(!editing) return; const ta=document.querySelector("#edsel textarea"); if(ta){ ta.focus(); ta.select(); } });
+  document.addEventListener("keydown",edKeys,true);
+  window.addEventListener("beforeunload",e=>{ if(edDirty){ e.preventDefault(); e.returnValue=""; } });
+}
+function edAddItem(type,extra){ edAct(()=>{ const e=edE(); e.add=e.add||[]; const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const base={text:{x:420,y:250,text:"双击改文字",fs:18,color:"var(--ink)"},rect:{x:400,y:200,w:160,h:100,color:"var(--bad)",fill:"none",sw:2},
+    ellipse:{x:400,y:200,w:160,h:100,color:"var(--bad)",fill:"none",sw:2},arrow:{x:400,y:250,x2:560,y2:250,color:"var(--bad)",sw:2},image:{x:360,y:150}}[type];
+  e.add.push(Object.assign({id,type,t0:0},base,extra||{})); edSelK=["a",id]; }); }
+function edToggle(){ editing=!editing; document.body.classList.toggle("editing",editing); $("edpanel").hidden=!editing; $("edit").classList.toggle("on",editing);
+  if(editing){ playing=false; $("play").textContent="เล่น"; if(t<1e-3) t=STEPS[cur].dur; } else { edSelK=null; while(edUI.firstChild) edUI.removeChild(edUI.firstChild); }
+  edRebuild(); buildStepper(); edRefresh(); }
+function edGo(s){ if(!editing) return; edSelK=null; playing=false; t=s.dur; $("play").textContent="เล่น"; }
+function edKeys(e){
+  const typing=(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)&&e.target.type!=="range")||e.target.isContentEditable, mod=e.ctrlKey||e.metaKey, k=e.key.toLowerCase();
+  const stop=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
+  if(editing&&mod&&k==="s"){ stop(); edSave(); return; }
+  if(typing) return;
+  if(EDOK&&!mod&&!e.altKey&&k==="e"){ stop(); edToggle(); return; }
+  if(!editing) return;
+  if(mod&&k==="z"){ stop(); e.shiftKey?edRedoF():edUndo(); return; }
+  if(mod&&k==="y"){ stop(); edRedoF(); return; }
+  if(!edSelK) return;
+  const it=edItem();
+  if(mod&&k==="d"&&it){ stop(); edDup(it); return; }
+  if(e.key==="Escape"){ stop(); edSelect(null); return; }
+  if(e.key==="Delete"||e.key==="Backspace"){ stop(); edDel(); return; }
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(dir){ stop(); const n=e.shiftKey?10:1; edSnap();
+    if(it){ it.x+=dir[0]*n; it.y+=dir[1]*n; if(it.type==="arrow"){ it.x2+=dir[0]*n; it.y2+=dir[1]*n; } }
+    else { const o=edOv(edSelK[1],true); o.dx=(o.dx||0)+dir[0]*n; o.dy=(o.dy||0)+dir[1]*n; }
+    edChanged(); render(); edPanel(); } }
+function edDel(){ const it=edItem();
+  if(it) edAct(()=>{ const e=edE(); e.add=e.add.filter(x=>x!==it); edSelK=null; });
+  else edAct(()=>{ const o=edOv(edSelK[1],true); if(o.hide) delete o.hide; else o.hide=1; }); }
+function edDup(it){ edAct(()=>{ const c=JSON.parse(JSON.stringify(it)); c.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  c.x+=14; c.y+=14; if(c.type==="arrow"){ c.x2+=14; c.y2+=14; } edE().add.push(c); edSelK=["a",c.id]; }); }
+function edPanel(){ if(!editing) return; edPanelSel(); edPanelStep(); edPanelPage(); }
+function edPanelSel(){
+  const box=$("edsel"); box.innerHTML=""; box.appendChild(edMk("h3",{text:"选中的元素"}));
+  const n=edNode(), it=edItem(), R1=v=>Math.round(v*10)/10;
+  if(!edSelK||!n){ box.appendChild(edMk("p",{class:"edhint",text:edSelK?"这个元素在当前时刻不在画面上，拖动เวลา条找到它。":"在画面上点一个元素。"})); return; }
+  if(!it){
+    const o=edOv(edSelK[1],false)||{}, tag=n.tagName;
+    const name={text:"文字",rect:"方框",line:"线",path:"路径",circle:"圆",ellipse:"椭圆",polygon:"多边形",polyline:"折线",image:"图片",g:"组"}[tag]||tag;
+    box.appendChild(edMk("p",{class:"edhint",text:`动画代码画的${name}。改动对这一步的每一帧都生效，原来的动画照常เล่น。`}));
+    const set=(k,v)=>{ const oo=edOv(edSelK[1],true); if(v==null||v==="") delete oo[k]; else oo[k]=v; render(); };
+    if(tag==="text"){
+      box.appendChild(edInput("内容",o.text??n.textContent,v=>set("text",v),{area:true}));
+      box.appendChild(edInput("字号",o.fs??parseFloat(n.getAttribute("font-size")||14),v=>set("fs",v),{num:true}));
+      const fw=o.fw??n.getAttribute("font-weight"); box.appendChild(edCheck("粗体",fw==="bold"||+fw>=600,v=>set("fw",v?700:400)));
+      box.appendChild(edSwatch("颜色",o.fill,v=>set("fill",v)));
+    } else if(tag!=="image"&&tag!=="g"){
+      box.appendChild(edSwatch("填充",o.fill,v=>set("fill",v),true)); box.appendChild(edSwatch("描边",o.stroke,v=>set("stroke",v),true));
+      box.appendChild(edInput("线宽",o.sw??n.getAttribute("stroke-width")??"",v=>set("sw",v),{num:true})); }
+    box.appendChild(edInput("右移",o.dx||0,v=>set("dx",v||0),{num:true})); box.appendChild(edInput("下移",o.dy||0,v=>set("dy",v||0),{num:true}));
+    box.appendChild(edMk("div",{class:"edbar"},[edBtn(o.hide?"取消隐藏":"隐藏",edDel),edBtn("还原这个元素",()=>edAct(()=>{ delete edE().ov[edSelK[1]]; }),"warn")]));
+    return; }
+  const name={text:"文字",rect:"方框",ellipse:"椭圆",arrow:"箭头",image:"图片"}[it.type];
+  box.appendChild(edMk("p",{class:"edhint",text:`网页上加的${name}。`}));
+  const set=(k,v)=>{ it[k]=v; render(); };
+  if(it.type==="text"){ box.appendChild(edInput("内容",it.text,v=>set("text",v),{area:true})); box.appendChild(edInput("字号",it.fs,v=>set("fs",v||18),{num:true}));
+    box.appendChild(edCheck("粗体",it.bold,v=>set("bold",v))); box.appendChild(edSwatch("颜色",it.color,v=>set("color",v))); }
+  if(it.type==="rect"||it.type==="ellipse"){ box.appendChild(edSwatch("描边",it.color,v=>set("color",v),true)); box.appendChild(edSwatch("填充",it.fill,v=>set("fill",v),true)); }
+  if(it.type==="arrow") box.appendChild(edSwatch("颜色",it.color,v=>set("color",v)));
+  if(["rect","ellipse","arrow"].includes(it.type)) box.appendChild(edInput("线宽",it.sw,v=>set("sw",v??2),{num:true}));
+  const xy=it.type==="arrow"?[["起点 x","x"],["起点 y","y"],["终点 x","x2"],["终点 y","y2"]]:it.type==="text"?[["x","x"],["y","y"]]:[["x","x"],["y","y"],["宽","w"],["高","h"]];
+  xy.forEach(([l,k])=>box.appendChild(edInput(l,it[k],v=>set(k,v??0),{num:true})));
+  box.appendChild(edInput("出现（秒）",it.t0,v=>set("t0",v??0),{num:true}));
+  box.appendChild(edInput("消失（秒）",it.t1??"",v=>set("t1",v),{num:true}));
+  const e=edE(), i=e.add.indexOf(it);
+  box.appendChild(edMk("div",{class:"edbar"},[
+    edBtn(`从 ${R1(t)} 秒出现`,()=>edAct(()=>{ it.t0=R1(t); })), edBtn("复制",()=>edDup(it)),
+    edBtn("上移一层",()=>edAct(()=>{ if(i<e.add.length-1){ e.add.splice(i,1); e.add.splice(i+1,0,it); } })),
+    edBtn("下移一层",()=>edAct(()=>{ if(i>0){ e.add.splice(i,1); e.add.splice(i-1,0,it); } })),
+    edBtn("删除",edDel,"warn")]));
+}
+function edPanelStep(){
+  const sb=$("edstep"), s=STEPS[cur], isNew=s.sk.startsWith("new:"), R1=v=>Math.round(v*10)/10; sb.innerHTML="";
+  sb.appendChild(edMk("h3",{text:`这一步（第 ${cur+1} 步）`+(s.hidden?" · 已隐藏":"")}));
+  const sf=(k,v)=>{ const e=edE(); e.f=e.f||{}; e.f[k]=v; s[k]=v; edHead(); render(); if(k==="g"||k==="nm") buildStepper(), render(); };
+  sb.appendChild(edInput("分组",s.g,v=>sf("g",v))); sb.appendChild(edInput("短名",s.nm,v=>sf("nm",v)));
+  sb.appendChild(edInput("标题",s.title,v=>sf("title",v),{area:true})); sb.appendChild(edInput("要点",s.key,v=>sf("key",v),{area:true}));
+  sb.appendChild(edInput("时长（秒）",s.dur,v=>sf("dur",Math.max(1,v||1)),{num:true}));
+  const cl=()=>s.cap.map(c=>c.slice()), sorted=c=>c.sort((a,b)=>a[0]-b[0]);
+  sb.appendChild(edMk("p",{class:"edhint",text:"旁白（秒数 + 文字；可用 <b>强调</b>、<em>警示</em>）"}));
+  s.cap.forEach((c,i)=>{
+    const ti=edInput(null,c[0],v=>{ const nc=cl(); nc[i][0]=v??0; sf("cap",nc); },{num:true,change:()=>{ sf("cap",sorted(cl())); edPanel(); }});
+    const ta=edInput(null,c[1],v=>{ const nc=cl(); nc[i][1]=v; sf("cap",nc); },{area:true});
+    sb.appendChild(edMk("div",{class:"caprow"},[ti,ta,edBtn("×",()=>edAct(()=>{ if(s.cap.length>1){ const nc=cl(); nc.splice(i,1); sf("cap",nc); } }))])); });
+  sb.appendChild(edMk("div",{class:"edbar"},[edBtn(`+ 在 ${R1(t)} 秒加一句`,()=>edAct(()=>{ const nc=cl(); nc.push([R1(t),"新旁白"]); sf("cap",sorted(nc)); }))]));
+  sb.appendChild(edInput("细节",s.note,v=>sf("note",v),{area:true,rows:3}));
+  const visible=()=>edORIG.concat(ED.ins.map(edInsObj)).filter(x=>!(ED.steps[x.sk]||{}).hidden).length;
+  sb.appendChild(edMk("div",{class:"edbar"},[
+    edBtn("在后面插入空白步",()=>edAct(()=>{ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5); ED.ins.push({id,after:s.sk,g:s.g});
+      edRebuild(); buildStepper(); cur=STEPS.findIndex(x=>x.sk==="new:"+id); t=STEPS[cur].dur; edSelK=null; })),
+    isNew? edBtn("删除本步",()=>edAct(()=>{ const id=s.sk.slice(4), n=ED.ins.find(x=>x.id===id); ED.ins.forEach(x=>{ if(x.after===s.sk) x.after=n.after; });
+      ED.ins=ED.ins.filter(x=>x!==n); delete ED.steps[s.sk]; edRebuild(); buildStepper(); edSelK=null; }),"warn")
+    : edBtn(s.hidden?"恢复本步":"隐藏本步",()=>{ if(!s.hidden&&visible()<=1) return edToast("至少留一步"); edAct(()=>{ const e=edE(); if(e.hidden) delete e.hidden; else e.hidden=1; edRebuild(); buildStepper(); }); }),
+    edBtn("还原本步文字",()=>edAct(()=>{ delete edE().f; edRebuild(); }),"warn")]));
+}
+function edPanelPage(){
+  const pb=$("edpage"); pb.innerHTML=""; pb.appendChild(edMk("h3",{text:"整页"}));
+  const h=document.querySelector("header h1"), p=document.querySelector("header p");
+  pb.appendChild(edInput("大标题",ED.page.h1??(h?h.textContent:""),v=>{ ED.page.h1=v; edApplyPage(); },{area:true}));
+  pb.appendChild(edInput("导语",ED.page.lead??(p?p.textContent:""),v=>{ ED.page.lead=v; edApplyPage(); },{area:true,rows:3}));
+  const clr=edBtn("清除全部网页修改",()=>{ if(clr.dataset.c){ edAct(()=>{ ED={v:1,page:{},steps:{},ins:[]}; edSelK=null; edApplyPage(); edRebuild(); buildStepper(); }); }
+    else { clr.dataset.c=1; clr.textContent="再点一次确认清除"; setTimeout(()=>{ if(clr.isConnected){ delete clr.dataset.c; clr.textContent="清除全部网页修改"; } },3000); } },"warn");
+  pb.appendChild(edMk("div",{class:"edbar"},[clr]));
+}
+</script>
+<script>
+/* ===== UI 精修与เต็มจอ模式（2026-10-11）：图标按钮、ความเร็ว并入เล่น条、เต็มจอ模式（控件自动隐藏、点击ขั้นถัดไป、分段进度、换步淡入） ===== */
+(function(){
+  const $=id=>document.getElementById(id), stage=document.querySelector(".stage"), player=document.querySelector(".player");
+  const S=(p,extra)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${extra||""}>${p}</svg>`;
+  const I={prev:S('<path d="M15 6l-6 6 6 6"/>'), next:S('<path d="M9 6l6 6-6 6"/>'),
+    play:S('<path class="f" d="M7 4.8v14.4L19.5 12z"/>'), pause:S('<rect class="f" x="6" y="4.5" width="4" height="15" rx="1.2"/><rect class="f" x="14" y="4.5" width="4" height="15" rx="1.2"/>'),
+    fs:S('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), fsx:S('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')};
+  const setBtn=(b,svg,lbl,title)=>{ b.innerHTML=svg+`<span class="lbl">${lbl}</span>`; b.setAttribute("aria-label",lbl); if(title) b.title=title; };
+  setBtn($("prev"),I.prev,"ขั้นก่อน","ขั้นก่อน (←)");
+  $("next").innerHTML=`<span class="lbl">ขั้นถัดไป</span>`+I.next; $("next").setAttribute("aria-label","ขั้นถัดไป"); $("next").title="ขั้นถัดไป (→)";
+  // เล่น / เต็มจอ按钮的文字由原เล่น器代码写入；监听后换成图标（已是图标时不再处理，避免循环）
+  const watch=(b,fn)=>{ fn(); new MutationObserver(()=>{ if(!b.querySelector("svg")) fn(); }).observe(b,{childList:true,characterData:true,subtree:true}); };
+  watch($("play"),()=>{ const p=$("play"), s=p.textContent.trim()||"หยุด"; p.innerHTML=(s==="หยุด"?I.pause:I.play)+`<span class="sr">${s}</span>`; p.setAttribute("aria-label",s); p.title=s+" (เว้นวรรค)"; });
+  watch($("fs"),()=>{ const f=$("fs"), on=/ออก/.test(f.textContent); setBtn(f,on?I.fsx:I.fs,on?"ออกจากเต็มจอ":"เต็มจอ",on?"ออกจากเต็มจอ (Esc)":"ดูเต็มจอ (F)"); });
+  // ความเร็ว并入เล่น条
+  const sl=document.querySelector('label[for="speed"]'); if(sl){ sl.classList.add("spd"); player.insertBefore(sl,$("fs")); }
+  // เต็มจอ模式附件：分段进度、页码、提示
+  const prog=document.createElement("div"); prog.className="fsprog"; prog.setAttribute("aria-hidden","true");
+  const cnt=document.createElement("span"); cnt.className="fscount";
+  const hint=document.createElement("div"); hint.className="fshint"; hint.setAttribute("role","status");
+  hint.innerHTML='แตะภาพหรือ <span class="kbd">→</span> ขั้นถัดไป　<span class="kbd">เว้นวรรค</span> หยุด　<span class="kbd">Esc</span> ออก';
+  stage.prepend(prog,cnt); stage.appendChild(hint);
+  function upd(){ const n=STEPS.length;
+    if(prog.childElementCount!==n){ prog.innerHTML=""; for(let i=0;i<n;i++){ const e=document.createElement("i"); e.appendChild(document.createElement("b")); prog.appendChild(e); } }
+    [...prog.children].forEach((e,i)=>{ e.classList.toggle("done",i<cur); e.firstChild.style.width = i===cur ? (100*t/STEPS[cur].dur)+"%" : ""; });
+    cnt.textContent=`${String(cur+1).padStart(2,"0")} / ${String(n).padStart(2,"0")}`;
+    const g=STEPS[cur].g+(STEPS[cur].hidden?" (ซ่อนอยู่)":"");   // เต็มจอ时左上只写分组，页码放右上
+    $("idx").textContent = stage.classList.contains("is-fs") ? g : `ขั้นที่ ${cur+1} / ${n} · ${g}`; }
+  const _render=render; render=function(){ _render(); upd(); };
+  const _go=go; go=function(i){ const c0=cur; _go(i); if(cur!==c0 || i===c0){ stage.classList.remove("swap"); void stage.offsetWidth; stage.classList.add("swap"); } upd(); };
+  // เต็มจอ：进入 / ออก
+  let idleT=null, hintT=null;
+  const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  function wake(){ if(!stage.classList.contains("is-fs")) return; stage.classList.add("ui-on"); stage.classList.remove("idle"); clearTimeout(idleT);
+    idleT=setTimeout(()=>{ if(!player.matches(":hover")){ stage.classList.remove("ui-on"); stage.classList.add("idle"); } },2000); }
+  function onFS(){ const on=isFS(); stage.classList.toggle("is-fs",on); stage.classList.remove("ui-on","idle");
+    if(on){ hint.classList.add("on"); clearTimeout(hintT); hintT=setTimeout(()=>hint.classList.remove("on"),2600); stage.classList.add("idle"); }
+    else hint.classList.remove("on");
+    render(); }
+  document.addEventListener("fullscreenchange",onFS); document.addEventListener("webkitfullscreenchange",onFS);
+  stage.addEventListener("mousemove",wake); stage.addEventListener("touchstart",wake,{passive:true});
+  // เต็มจอ时点击画面 = ขั้นถัดไป（动画没播完先跳到本步结尾，与 → 键一致）
+  function advance(){ if(t<STEPS[cur].dur-1e-3){ t=STEPS[cur].dur; playing=false; hold=0; $("play").textContent="เล่น"; render(); } else if(cur<STEPS.length-1) go(cur+1); }
+  $("svg").addEventListener("click",()=>{ if(stage.classList.contains("is-fs") && !document.body.classList.contains("editing")) advance(); });
+  // 翻页笔 / 幻灯片习惯键：PageDown、↓、Enter ขั้นถัดไป；PageUp、↑ ขั้นก่อน；Home / End 首尾
+  document.addEventListener("keydown",e=>{ const tg=e.target, free=tg===document.body||tg===stage||tg===document.documentElement;
+    if(["INPUT","SELECT","TEXTAREA"].includes(tg.tagName)&&tg.type!=="range"||tg.isContentEditable||e.ctrlKey||e.metaKey||e.altKey) return;
+    if(e.key==="PageDown"||(e.key==="Enter"&&free)||(e.key==="ArrowDown"&&stage.classList.contains("is-fs"))){ e.preventDefault(); advance(); }
+    else if(e.key==="PageUp"||(e.key==="ArrowUp"&&stage.classList.contains("is-fs"))){ e.preventDefault(); go(cur-1); }
+    else if(e.key==="Home"&&free){ e.preventDefault(); go(0); } else if(e.key==="End"&&free){ e.preventDefault(); go(STEPS.length-1); } });
+  // เต็มจอ时字幕框高度按本步所有字幕里最高的那句定死：一步之内换句不再改变行高，画面也不会被挤得上下跳
+  const narr=$("caption"), meas=narr.cloneNode(false);
+  meas.removeAttribute("id"); meas.removeAttribute("aria-live"); meas.setAttribute("aria-hidden","true");
+  meas.style.cssText="position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;height:auto;transform:none;transition:none;animation:none;box-sizing:border-box";
+  stage.appendChild(meas);
+  const hOf=new Map(); let hMax=0;
+  function fitNarr(){ if(!stage.classList.contains("is-fs")){ narr.style.height=""; narr.style.paddingTop=""; return; }
+    narr.style.height=""; meas.style.width=narr.getBoundingClientRect().width+"px"; let h=0;
+    hOf.clear(); for(const [,txt] of STEPS[cur].cap){ meas.innerHTML=txt; const x=meas.getBoundingClientRect().height; hOf.set(txt,x); h=Math.max(h,x); }
+    narr.style.boxSizing="border-box"; narr.style.height=Math.ceil(h)+"px"; hMax=Math.ceil(h); centerNarr(); }
+  function centerNarr(){ if(!stage.classList.contains("is-fs")){ narr.style.paddingTop=""; return; }
+    const x=hOf.get(narr.dataset.c); narr.style.paddingTop = x ? Math.max(0,(hMax-x)/2)+"px" : ""; }
+  const _r2=render; render=function(){ _r2(); centerNarr(); };
+  const _go2=go; go=function(i){ _go2(i); fitNarr(); };
+  document.addEventListener("fullscreenchange",fitNarr); document.addEventListener("webkitfullscreenchange",fitNarr);
+  addEventListener("resize",fitNarr); if(document.fonts) document.fonts.ready.then(fitNarr);
+  upd();
+})();
+</script>
+<script>
+/* ===== เสียงบรรยาย (ElevenLabs ผ่าน /api/tts) และสลับภาษาไทย / English =====
+   เสียงเล่นทีละประโยคตามคำบรรยาย ถ้าเสียงยังพูดไม่จบ ภาพจะรอที่ท้ายประโยคนั้นก่อน จึงไม่เร็วเกินเสียง
+   ถ้า /api/tts ยังไม่ได้ตั้งค่า จะใช้เสียงของเบราว์เซอร์แทน (ถ้ามี) */
+(function(){
+  const $=id=>document.getElementById(id), stage=document.querySelector(".stage"), P=document.querySelector(".player");
+  const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
+  let lang=LS("sk.tut.lang")==="en"?"en":"th", voOn=LS("sk.tut.voice")==="1";
+  let api=true, aud=null, busy=false, spoken=-1, spokenStep=-1, pend=false, utt=null, holdAt=null;
+  const HEAD={th:["วิธีใช้ Study Kit ทีละด่าน","กดเล่นแล้วดูทีละขั้น เปิดเสียงบรรยายได้ทั้งไทยและอังกฤษ กดชื่อด่านเพื่อข้ามไปดู กด F เพื่อดูเต็มจอ"],
+              en:["How to use Study Kit, level by level","Press play and watch step by step. Turn on the voice in Thai or English, tap a level to jump to it, press F for full screen."]};
+  const note=(()=>{ const n=document.createElement("div"); n.className="vonote"; n.setAttribute("role","status"); stage.appendChild(n); let tm=null;
+    return m=>{ n.textContent=m; n.classList.add("on"); clearTimeout(tm); tm=setTimeout(()=>n.classList.remove("on"),2600); }; })();
+  const IC_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  const IC_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  const vb=document.createElement("button"), lb=document.createElement("button"); vb.id="vo"; vb.type="button"; lb.id="lng"; lb.type="button";
+  P.insertBefore(vb,$("fs")); P.insertBefore(lb,$("fs"));
+  function paint(){ vb.innerHTML=(voOn?IC_ON:IC_OFF)+`<span class="lbl">${lang==="en"?(voOn?"Voice on":"Voice off"):(voOn?"เสียงเปิด":"เปิดเสียง")}</span>`;
+    vb.classList.toggle("on",voOn); vb.setAttribute("aria-pressed",String(voOn)); vb.title=lang==="en"?"Narration (V)":"เสียงบรรยาย (V)";
+    lb.textContent=lang==="en"?"EN":"ไทย"; lb.title=lang==="en"?"Switch to Thai":"เปลี่ยนเป็นภาษาอังกฤษ"; lb.setAttribute("aria-label",lb.title); }
+  function applyLang(){ STEPS.forEach(s=>{ const L=s[lang]||s.th; if(!L) return; s.g=L.g; s.nm=L.nm; s.title=L.title; s.key=L.key; s.cap=L.cap; });
+    document.documentElement.lang=lang; const h=document.querySelector("header h1"), p=document.querySelector("header p"); if(h) h.textContent=HEAD[lang][0]; if(p) p.textContent=HEAD[lang][1];
+    buildStepper(); }
+  function capIdx(){ const s=STEPS[cur]; let k=0; s.cap.forEach((c,i)=>{ if(t>=c[0]) k=i; }); return k; }
+  function stop(){ busy=false; holdAt=null; if(aud){ aud.onended=aud.onerror=null; aud.pause(); aud=null; } if(window.speechSynthesis) speechSynthesis.cancel(); utt=null; }
+  const plain=h=>{ const d=document.createElement("div"); d.innerHTML=h; return d.textContent.replace(/📎/g,"").replace(/→/g,", ").trim(); };
+  function speakBrowser(text){
+    if(!window.speechSynthesis){ busy=false; return; }
+    const v=speechSynthesis.getVoices().find(v=>(v.lang||"").toLowerCase().startsWith(lang));
+    if(!v){ busy=false; note(lang==="en"?"No English voice in this browser":"เบราว์เซอร์นี้ไม่มีเสียงภาษาไทย ลองเปลี่ยนเป็น EN"); return; }
+    const u=new SpeechSynthesisUtterance(text); u.voice=v; u.lang=v.lang; u.rate=lang==="en"?1:.95;
+    u.onend=u.onerror=()=>{ if(utt===u){ busy=false; utt=null; } }; utt=u; busy=true; speechSynthesis.speak(u); }
+  function speak(si,ci){ stop(); const s=STEPS[si]; const id=s.vo&&s.vo[lang]&&s.vo[lang][ci], text=plain(s.cap[ci][1]); busy=true;
+    holdAt = ci+1<s.cap.length ? s.cap[ci+1][0] : s.dur;
+    if(api&&id){ const a=new Audio("/api/tts?k="+id); aud=a;
+      a.onended=()=>{ if(aud===a){ busy=false; aud=null; } };
+      a.onerror=()=>{ if(aud!==a) return; aud=null; api=false; speakBrowser(text); };
+      a.play().catch(e=>{ if(aud!==a) return; if(e&&e.name==="NotAllowedError"){ busy=false; pend=true; note(lang==="en"?"Tap anywhere to turn on sound":"แตะหน้าจอหนึ่งครั้งเพื่อเปิดเสียง"); } }); }
+    else speakBrowser(text); }
+  // ปุ่มขั้นก่อน / ถัดไป: ย้ายจากแถบล่างมาไว้ข้างหัวคลิป ถ้ามีขั้นเดียว (เช่นที่ฝังในหน้า Planner) ไม่ต้องแสดง
+  const ix=$("idx"), row=document.createElement("div"), sn=document.createElement("div"), cnt=document.createElement("span");
+  row.className="srow"; sn.className="snav"; cnt.className="scount"; ix.parentNode.insertBefore(row,ix); row.appendChild(ix); row.appendChild(sn);
+  const pv=$("prev"), nx=$("next"); pv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'; nx.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  sn.append(pv,cnt,nx);
+  function head(){ const s=STEPS[cur], n=STEPS.length; sn.classList.toggle("one",n<2);
+    pv.setAttribute("aria-label",lang==="en"?"Previous step":"ขั้นก่อน"); nx.setAttribute("aria-label",lang==="en"?"Next step":"ขั้นถัดไป");
+    cnt.textContent=(lang==="en"?"Step ":"ขั้นที่ ")+(cur+1)+" / "+n;
+    if(!stage.classList.contains("is-fs")) ix.textContent=s.g+(s.hidden?(lang==="en"?" (hidden)":" (ซ่อนอยู่)"):""); }
+  const _r=render; render=function(){
+    if(voOn&&busy&&playing&&spokenStep===cur&&holdAt!=null&&t>holdAt-.05) t=Math.max(0,holdAt-.05);   // รอเสียงพูดจบก่อน
+    _r(); paintLevels(); head();
+    if(aud){ if(!playing&&!aud.paused) aud.pause(); else if(playing&&aud.paused&&busy&&!pend) aud.play().catch(()=>{}); }
+    if(utt&&window.speechSynthesis){ if(!playing&&!speechSynthesis.paused) speechSynthesis.pause(); else if(playing&&speechSynthesis.paused) speechSynthesis.resume(); }
+    if(voOn&&playing&&!pend){ const ci=capIdx(); if(spokenStep!==cur||ci!==spoken){ spoken=ci; spokenStep=cur; speak(cur,ci); } }
+  };
+  const _go=go; go=function(i){ stop(); spoken=-1; spokenStep=-1; _go(i); };
+  $("slider").addEventListener("input",()=>{ stop(); spoken=-1; spokenStep=-1; });
+  $("replay").addEventListener("click",()=>{ stop(); spoken=-1; spokenStep=-1; });
+  const unlock=()=>{ if(pend){ pend=false; spoken=-1; spokenStep=-1; render(); } };
+  document.addEventListener("pointerdown",unlock,true); document.addEventListener("keydown",unlock,true);
+  function setVoice(on){ voOn=on; LS("sk.tut.voice",on?"1":"0"); stop(); spoken=-1; spokenStep=-1; pend=false;
+    if(on){ api=true; if(!playing){ if(t>=STEPS[cur].dur-1e-3) t=0; playing=true; $("play").textContent="หยุด"; } }
+    paint(); render(); }
+  vb.onclick=()=>setVoice(!voOn);
+  lb.onclick=()=>{ lang=lang==="th"?"en":"th"; LS("sk.tut.lang",lang); applyLang(); paint(); go(cur); };
+  document.addEventListener("keydown",e=>{ if(e.ctrlKey||e.metaKey||e.altKey||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) return; if(e.key==="v"||e.key==="V") setVoice(!voOn); });
+  if(window.speechSynthesis) speechSynthesis.getVoices();
+  // โหมดฝัง: ส่งความสูงให้หน้าแม่ปรับกรอบ
+  if(typeof EMBED!=="undefined"&&EMBED&&parent!==window){ const send=()=>parent.postMessage({skTutH:document.documentElement.scrollHeight},location.origin);
+    new ResizeObserver(send).observe(document.body); addEventListener("load",send); send(); }
+  if(lang!=="th"){ applyLang(); go(cur); }
+  paint(); paintLevels();
+})();
+
+</script>
+</body>
+</html>

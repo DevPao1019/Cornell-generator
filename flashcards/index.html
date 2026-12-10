@@ -33,9 +33,10 @@ select,input[type=text],textarea{border:1.5px solid var(--bd);border-radius:10px
 .edbox{position:absolute;border:2px solid var(--pink);background:rgba(194,24,91,.18);border-radius:3px}
 .edbox.sel{background:rgba(255,229,138,.5)}
 /* การ์ดหมุด: วงรอบหมุด (ไม่ปิดหมุด) + กล่องปิดถาวร (บังรายชื่อ) */
-.rg{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;border:3px dashed var(--pink);box-shadow:0 0 0 2px #fff;padding:0;cursor:pointer}
-.rg.open{border:3px solid #2e7d32}
-.rg.act{border:4px solid var(--pink);box-shadow:0 0 0 3px var(--yl),0 0 0 5px var(--pink)}
+.rg{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;border:3px dashed var(--pc,var(--pink));box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(24,24,38,.55);padding:0;cursor:pointer}
+.rg.open{border:3px solid var(--pc,#2e7d32)}
+.rg.act{border:4px solid var(--pc,var(--pink));box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(24,24,38,.7)}
+.pq{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;color:var(--dark);margin:6px 0;font-size:17px}.pq .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(24,24,38,.6)}.pq small{font-weight:400;color:var(--soft);font-size:13px}
 .rg.dim{display:none}
 .fixc{position:absolute;background:var(--ink);border-radius:3px;pointer-events:none}
 .edbox.fix{border-color:var(--ink);background:repeating-linear-gradient(45deg,rgba(34,48,107,.55) 0 6px,rgba(34,48,107,.3) 6px 12px)}
@@ -127,6 +128,8 @@ input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 1
 .etb .seg{margin:0}.seg button{display:inline-flex;align-items:center;gap:6px}.seg svg{width:18px;height:18px}
 .eg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}@media(max-width:960px){.eg{grid-template-columns:1fr}}
 .ecol .hint{margin-bottom:6px;min-height:22px}
+.zw{overflow:auto;max-height:78vh;border-radius:10px;overscroll-behavior:contain}.zw .fig.ed{border-radius:0;box-shadow:none}.zw.z .fig.ed{touch-action:pan-x pan-y pinch-zoom}.zc{display:inline-flex;align-items:center;gap:4px}.zc button{min-width:34px}.zc output{min-width:44px;text-align:center;font-size:13px;font-weight:600;color:var(--soft)}
+.psz{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}.psz input{width:140px;accent-color:var(--pink)}
 .fig.ed{max-width:none;margin:0;cursor:crosshair}.fig.ed.m-pin{cursor:copy}
 .eb{position:absolute;border:2px solid var(--pink);background:rgba(194,24,91,.14);border-radius:3px;cursor:move;touch-action:none}
 .eb.fix{border-color:var(--ink);background:repeating-linear-gradient(45deg,rgba(34,48,107,.5) 0 6px,rgba(34,48,107,.28) 6px 12px)}
@@ -249,6 +252,7 @@ kbd{font:600 11px system-ui,sans-serif;background:var(--card);border-radius:5px;
       <ol class="sub"><li>กด "คัดลอกคำสั่ง" แล้วไปวางใน Claude พร้อมแนบไฟล์สไลด์ PDF</li><li>Claude จะตอบกลับมาเป็นข้อความยาวๆ ให้คัดลอกทั้งหมด</li><li>กลับมาวางในช่องข้างล่าง แล้วกด "ตรวจสอบ"</li></ol>
       <fieldset class="pk"><legend>อยากได้การ์ดแบบไหน (เลือกได้หลายแบบ)</legend>
         <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="img"><span><b>การ์ดรูป ซ่อน label บนสไลด์</b><i>แบบ Lec 2 ต้องใช้แชท Claude ที่รันโค้ดได้ (เปิด code execution) เพราะพิกัดต้องอ่านจากไฟล์ PDF</i></span></label>
+        <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="pin"><span><b>การ์ดหมุดจากรูปถ่าย / ใบงานแล็บ</b><i>รูปโมเดลหรือชิ้นเนื้อที่ปักหมุดสี + ใบงานบอกว่าสีไหนคืออะไร ต้องใช้แชทที่รันโค้ดได้ (OCR + หาหมุดด้วยโค้ด) ถามว่า "หมุดสีนี้คืออะไร"</i></span></label>
         <label><input type="checkbox" name="ty" value="why" checked><span><b>ทำไม / กลไก</b><i>ทำไม X ถึงทำให้เกิด Y</i></span></label>
         <label><input type="checkbox" name="ty" value="clin" checked><span><b>ถ้าเกิด… / เคสคลินิก</b><i>รอยโรคตรงนี้ คนไข้จะมีอาการอะไร</i></span></label>
         <label><input type="checkbox" name="ty" value="cmp" checked><span><b>เปรียบเทียบ</b><i>A ต่างจาก B ยังไง</i></span></label>
@@ -493,7 +497,7 @@ function fig(c,fn){ // fn(i)=>{cls,txt}
   return `<div class="fig" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปสไลด์ "+(c.src||""))}>${(c.boxes||[]).map((b,i)=>{
     if(b.k==="fix")return `<div class="fixc" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"></div>`;
     const o=fn(i),op=o.cls.includes("open");
-    if(b.k==="pin")return (b.pts||[]).map(p=>`<button type="button" class="rg ${o.cls}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))}" aria-label="${op?esc(b.ans):"หมุดที่วงไว้ กลุ่ม "+(i+1)}"></button>`).join("");
+    if(b.k==="pin")return (b.pts||[]).map(p=>`<button type="button" class="rg ${o.cls}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))};--pc:${esc(b.col||"#999999")}" aria-label="${op?esc(b.ans):"หมุดสี"+esc(b.cn||colName(b.col))+" กลุ่ม "+(i+1)}"></button>`).join("");
     return `<button type="button" class="occ ${o.cls}" data-i="${i}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}" aria-label="${op?esc(b.ans):"ช่องที่ปิดอยู่ "+(i+1)}"></button>`}).join("")}</div>`;
 }
 /* ---------- tree ---------- */
@@ -549,7 +553,7 @@ function renderQuiz(){
   const u=q.q[q.i],c=u.c,pct=Math.round(q.i/Math.max(q.n,1)*100);
   let body="",ans="";
   if(c.type==="occlusion"){const b=c.boxes[u.i];
-    body=(b.k==="pin"?`<div style="font-weight:600;color:var(--dark);margin:6px 0">หมุดที่วงไว้คืออะไร</div>`:"")+fig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}));
+    body=(b.k==="pin"?`<div class="pq"><span>หมุดสี</span><i class="sw" style="background:${esc(b.col||"#999")}"></i><b>${esc(b.cn||colName(b.col)||"ที่วงไว้")}</b><span>ที่ปักอยู่คืออะไร</span>${b.pts&&b.pts.length>1?`<small>มี ${b.pts.length} หมุดสีนี้ วงไว้ทุกอัน</small>`:""}</div>`:"")+fig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}));
     ans=`<b>${esc(b.ans)}</b>${b.why?`<div class="sub">${esc(b.why)}</div>`:""}`}
   else if(c.type==="flow"){
     body=`<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+((c.hide&&c.hide.length?c.hide:c.steps.map((_,k)=>k)).includes(i)&&i!==u.i?`<div class="st">${esc(s)}</div>`:(i===u.i?`<div class="st q">${q.rev?esc(s):"?"}</div>`:`<div class="st">${esc(s)}</div>`))).join("")}</div>`;
@@ -610,10 +614,11 @@ function renderEdit(){
     ed=`<div class="etb">
       <div class="seg" role="group" aria-label="เครื่องมือ">${tools.map(([k,t,key,svg])=>`<button type="button" data-mode="${k}" class="${md===k?"on":""}" aria-pressed="${md===k}" title="${t} (${key})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${svg}</svg>${t}</button>`).join("")}</div>
       <span class="sp"></span>
+      <span class="zc" role="group" aria-label="ย่อขยายรูป"><button class="btn alt sm" id="zOut" type="button" aria-label="ย่อ">−</button><output id="zV">${Math.round((st.ed.zoom||1)*100)}%</output><button class="btn alt sm" id="zIn" type="button" aria-label="ขยาย">+</button><button class="btn alt sm" id="zRst" type="button">พอดี</button></span>
       ${pdfImg?`<button class="btn alt sm" id="autoB" type="button">หาคำบนสไลด์</button>`:""}<button class="btn alt sm" id="pinB" type="button">หาหมุดสี</button>
       <button class="btn alt sm" id="undoB" type="button" ${hist.length?"":"disabled"} title="เลิกทำ (Ctrl+Z)">↶ เลิกทำ</button>
       <button class="btn alt sm dng" id="clrB" type="button" ${c.boxes.length?"":"disabled"}>ลบทั้งหมด</button></div>
-    <div class="eg"><div class="ecol"><div class="hint">${md==="pin"?`<span class="pst" style="--c:${pinT>=0?esc(c.boxes[pinT].col||"#999"):"var(--soft)"}">${pinT>=0?`<i></i>กำลังปักในกลุ่ม ${pinT+1}`:`<i class="nw"></i>หมุดถัดไปจะเป็นกลุ่มใหม่`}</span>${pinT>=0?`<button type="button" class="btn alt sm" id="newPin">+ กลุ่มหมุดใหม่</button>`:""}`:""}<span class="sub">${MH[md]}</span></div><div class="fig ed m-${md}" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${ov}</div></div>
+    <div class="eg"><div class="ecol"><div class="hint">${md==="pin"?`<span class="pst" style="--c:${pinT>=0?esc(c.boxes[pinT].col||"#999"):"var(--soft)"}">${pinT>=0?`<i></i>กำลังปักในกลุ่ม ${pinT+1}`:`<i class="nw"></i>หมุดถัดไปจะเป็นกลุ่มใหม่`}</span>${pinT>=0?`<button type="button" class="btn alt sm" id="newPin">+ กลุ่มหมุดใหม่</button>`:""}<label class="psz">ขนาดหมุด<input type="range" id="pinR" min="0.004" max="0.06" step="0.001" value="${pinT>=0?(c.boxes[pinT].r||.02):(st.ed.pr||c.boxes.find(b=>b.k==="pin")?.r||.018)}"><output id="pinRv"></output></label><button type="button" class="btn alt sm" id="pinRall" title="ใช้ขนาดนี้กับทุกกลุ่มในรูปนี้">ใช้กับทุกกลุ่ม</button>`:""}<span class="sub">${MH[md]}</span></div><div class="zw ${(st.ed.zoom||1)>1?"z":""}"><div class="fig ed m-${md}" id="draw" data-c="${esc(c.id)}" style="width:${(st.ed.zoom||1)*100}%"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${ov}</div></div></div>
     <aside class="ep" aria-label="รายการกล่อง"><div class="eph"><b>รายการ</b><span class="cnt"><span>ถาม ${nq}</span>${nf?`<span>ปิดถาวร ${nf}</span>`:""}${np?`<span>หมุด ${np} สี</span>`:""}</span></div>
       <div class="epl" id="epl">${rows||`<div class="sub" style="padding:16px 12px">ยังไม่มีกล่อง ลากบนรูปเพื่อวาด${pdfImg?" หรือกด หาคำบนสไลด์":""}</div>`}</div>
       ${np&&!nf&&nq?`<div class="epf"><button class="btn alt sm" id="allFix" type="button">ปิดรายชื่อทั้งหมดถาวร</button><span class="sub">ถามเฉพาะหมุด</span></div>`:""}
@@ -668,6 +673,11 @@ function detectPins(im){
     return{col:hex(m),r:Math.max(.008,g.pts.reduce((s,p)=>s+p.r,0)/n*1.7),pts:g.pts.map(p=>[+p.x.toFixed(4),+p.y.toFixed(4)])}}).sort((a,b)=>b.pts.length-a.pts.length);
 }
 
+function colName(h){const m=/^#([0-9a-f]{6})$/i.exec(h||"");if(!m)return"";const n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,s=mx?(mx-mn)/mx:0;
+  if(s<.12)return v>.8?"ขาว":v>.4?"เทา":"ดำ";
+  let t=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;t=(t*60+360)%360;
+  if(t>=10&&t<40&&v<.55)return"น้ำตาล";
+  return t<15||t>=345?"แดง":t<40?"ส้ม":t<70?"เหลือง":t<170?"เขียว":t<205?"ฟ้า":t<255?"น้ำเงิน":t<310?"ม่วง":"ชมพู"}
 function pinBox(b){const r=b.r||.02,xs=b.pts.map(p=>p[0]),ys=b.pts.map(p=>p[1]),cl=v=>Math.min(1,Math.max(0,v));
   const x=cl(Math.min(...xs)-r),y=cl(Math.min(...ys)-r*1.5);b.x=x;b.y=y;b.w=cl(Math.max(...xs)+r)-x;b.h=cl(Math.max(...ys)+r*1.5)-y;return b}
 function pinFields(b){
@@ -675,7 +685,7 @@ function pinFields(b){
   if(b.k!=="pin"||!Array.isArray(b.pts))return{};
   const pts=b.pts.filter(p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==="number"&&v>=0&&v<=1)).slice(0,60);
   if(!pts.length)return{};
-  return{k:"pin",pts,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02,col:/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999"};
+  return{k:"pin",pts,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02,col:/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999",...(typeof b.cn==="string"&&b.cn.trim()?{cn:b.cn.trim().slice(0,16)}:{})};
 }
 function pickCol(im,p){const cv=document.createElement("canvas");cv.width=cv.height=7;const g=cv.getContext("2d",{willReadFrequently:true});
   const X=p[0]*im.naturalWidth,Y=p[1]*im.naturalHeight;g.drawImage(im,X-3,Y-3,7,7,0,0,7,7);const d=g.getImageData(0,0,7,7).data;let r=0,gg=0,b=0;
@@ -690,7 +700,7 @@ function pinTap(c,f,p){
   if(t&&t.k==="pin"){t.pts.push(P);pinBox(t)}
   else{const used=new Set(c.boxes.filter(b=>b.k==="pin").map(b=>String(b.col).toLowerCase()));
     const col=PINPAL.find(x=>!used.has(x))||PINPAL[c.boxes.length%PINPAL.length];
-    const r=c.boxes.find(b=>b.k==="pin")?.r||.018;
+    const r=st.ed.pr||c.boxes.find(b=>b.k==="pin")?.r||.018;
     c.boxes.push(pinBox({k:"pin",col,r,pts:[P],ans:"",why:""}));st.ed.sel=c.boxes.length-1}
   saveDecks();render();
   const ip=document.querySelector(`[data-row="${st.ed.sel}"] [data-f="ans"]`);if(ip&&!ip.value){const l=$("#epl"),r=ip.closest("[data-row]");l.scrollTop=r.offsetTop-l.clientHeight/3}
@@ -725,7 +735,22 @@ function bindEdit(){
     const H=(st.ed.hist||(st.ed.hist={}));const hist=H[c.id]||(H[c.id]=[]);
     const snap=()=>{hist.push(JSON.stringify(c.boxes));if(hist.length>40)hist.shift();const u=$("#undoB");if(u)u.disabled=false};
     const undo=()=>{if(!hist.length)return;c.boxes=JSON.parse(hist.pop());st.ed.sel=-1;saveDecks();render()};
-    const f=$("#draw"),epl=$("#epl");
+    const f=$("#draw"),epl=$("#epl"),zw=$(".zw"),zim=f.querySelector("img");
+    {let hold=true;const back=()=>{zw.scrollLeft=st.ed.sx||0;zw.scrollTop=st.ed.sy||0;hold=false};
+      if(zim.complete&&zim.naturalWidth)back();else{zim.addEventListener("load",back,{once:true});setTimeout(()=>{hold=false},1500)}
+      zw.onscroll=()=>{if(!hold){st.ed.sx=zw.scrollLeft;st.ed.sy=zw.scrollTop}};
+      const setZ=(z,ev)=>{z=Math.min(5,Math.max(1,Math.round(z*100)/100));const o=st.ed.zoom||1;if(z===o)return;
+        const r=zw.getBoundingClientRect(),px=ev?ev.clientX-r.left:zw.clientWidth/2,py=ev?ev.clientY-r.top:zw.clientHeight/2,fx=(zw.scrollLeft+px)/f.offsetWidth,fy=(zw.scrollTop+py)/f.offsetHeight;
+        st.ed.zoom=z;f.style.width=z*100+"%";zw.classList.toggle("z",z>1);$("#zV").textContent=Math.round(z*100)+"%";
+        zw.scrollLeft=fx*f.offsetWidth-px;zw.scrollTop=fy*f.offsetHeight-py;st.ed.sx=zw.scrollLeft;st.ed.sy=zw.scrollTop;
+        document.querySelectorAll("#draw .edrg").length}; // วงหมุดใช้ % ของรูป จึงขยายตามเอง
+      $("#zIn").onclick=()=>setZ((st.ed.zoom||1)*1.4);$("#zOut").onclick=()=>setZ((st.ed.zoom||1)/1.4);$("#zRst").onclick=()=>{setZ(1);zw.scrollLeft=0;zw.scrollTop=0};
+      zw.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();setZ((st.ed.zoom||1)*(e.deltaY<0?1.15:1/1.15),e)},{passive:false});
+      const pr=$("#pinR");if(pr){const ov=$("#pinRv"),show=()=>{ov.textContent=Math.round(+pr.value*1000)/10+"%"};show();
+        let first=true;pr.oninput=()=>{const v=+pr.value;show();st.ed.pr=v;const b=c.boxes[st.ed.sel];
+          if(b&&b.k==="pin"){if(first){snap();first=false}b.r=v;pinBox(b);f.querySelectorAll(`.edrg[data-i="${st.ed.sel}"]`).forEach(e=>e.style.width=pc(2*v))}};
+        pr.onchange=()=>{first=true;saveDecks()};
+        $("#pinRall").onclick=()=>{const v=+pr.value;snap();c.boxes.forEach(b=>{if(b.k==="pin"){b.r=v;pinBox(b)}});st.ed.pr=v;saveDecks();render()}}}
     const selB=(i,o={})=>{st.ed.sel=i;
       f.querySelectorAll("[data-i]").forEach(e=>e.classList.toggle("sel",+e.dataset.i===i));
       epl.querySelectorAll("[data-row]").forEach(e=>e.classList.toggle("sel",+e.dataset.row===i));
@@ -763,12 +788,12 @@ function bindEdit(){
       ip.onchange=()=>{first=true;render()}});
     // วาด / เลือก / ย้าย / ปรับขนาด
     const pt=e=>{const r=f.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
-    let a=null,rb=null,dg=null;
+    let a=null,rb=null,dg=null,tapS=null;
     f.onpointerdown=e=>{
       if(e.button>0)return;const md=st.ed.mode||"box";
       if(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))document.activeElement.blur();
       const pb=e.target.closest(".pb");if(pb){e.preventDefault();selB(+pb.dataset.i,{row:true,focus:true});return}
-      if(md==="pin"){e.preventDefault();snap();pinTap(c,f,pt(e));return}
+      if(md==="pin"){if(e.pointerType==="touch"&&(st.ed.zoom||1)>1){tapS={x:e.clientX,y:e.clientY};return}e.preventDefault();snap();pinTap(c,f,pt(e));return}
       const eb=e.target.closest(".eb");
       if(eb){e.preventDefault();const i=+eb.dataset.i;selB(i,{row:true});dg={i,el:eb,h:e.target.dataset.h||"",p0:pt(e),o:{...c.boxes[i]},mv:false};f.setPointerCapture(e.pointerId);return}
       selB(-1);a=pt(e);f.setPointerCapture(e.pointerId);rb=document.createElement("div");rb.className="eb draft"+(md==="fix"?" fix":"");f.appendChild(rb)};
@@ -783,7 +808,9 @@ function bindEdit(){
           b.x=x0;b.y=y0;b.w=x1-x0;b.h=y1-y0}
         Object.assign(dg.el.style,{left:pc(b.x),top:pc(b.y),width:pc(b.w),height:pc(b.h)});return}
       if(!a)return;const p=pt(e);Object.assign(rb.style,{left:pc(Math.min(a[0],p[0])),top:pc(Math.min(a[1],p[1])),width:pc(Math.abs(p[0]-a[0])),height:pc(Math.abs(p[1]-a[1]))})};
+    f.onpointercancel=()=>{tapS=null};
     f.onpointerup=f.onpointercancel=e=>{
+      if(tapS){const t=tapS;tapS=null;if(e.type==="pointerup"&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<8){snap();pinTap(c,f,pt(e))}return}
       if(dg){if(dg.mv)saveDecks();dg=null;return}
       if(!a)return;const p=pt(e),x=Math.min(a[0],p[0]),y=Math.min(a[1],p[1]),w=Math.abs(p[0]-a[0]),h=Math.abs(p[1]-a[1]);a=null;rb&&rb.remove();rb=null;
       if(w>.01&&h>.01){snap();c.boxes.push(st.ed.mode==="fix"?{k:"fix",x,y,w,h,ans:"",why:""}:{x,y,w,h,ans:"",why:""});st.ed.sel=c.boxes.length-1;saveDecks();render();
@@ -815,7 +842,7 @@ function normDeck(o){
   o.cards.forEach((c,k)=>{
     const base={id:String(c.id||"i"+Date.now()+"_"+k),type:c.type,folder:Array.isArray(c.folder)?c.folder.map(String):(Array.isArray(o.folder)?o.folder.map(String):[]),src:c.src?String(c.src):""};
     if(c.type==="occlusion"){if(!safeImg(c.img)||!Array.isArray(c.boxes))return;
-      base.img=c.img;base.boxes=c.boxes.filter(b=>[b.x,b.y,b.w,b.h].every(v=>typeof v==="number"&&v>=0&&v<=1)).map(b=>({...pinFields(b),x:b.x,y:b.y,w:b.w,h:b.h,ans:String(b.ans||""),why:String(b.why||"")}))}
+      base.img=c.img;base.boxes=c.boxes.map(b=>b&&b.k==="pin"&&Array.isArray(b.pts)&&b.pts.length&&b.pts.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>typeof v==="number"))?pinBox({...b,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02}):b).filter(b=>[b.x,b.y,b.w,b.h].every(v=>typeof v==="number"&&v>=0&&v<=1)).map(b=>({...pinFields(b),x:b.x,y:b.y,w:b.w,h:b.h,ans:String(b.ans||""),why:String(b.why||"")}))}
     else if(c.type==="flow"){if(!Array.isArray(c.steps)||c.steps.length<2)return;base.steps=c.steps.map(String);base.hide=Array.isArray(c.hide)?c.hide.filter(Number.isInteger):[]}
     else if(c.type==="basic"){if(!c.q||!c.a)return;base.q=String(c.q);base.a=String(c.a)}
     else return;
@@ -836,26 +863,71 @@ const PT={
 };
 function buildPrompt(){
   const all=[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value);
-  const img=all.includes("img"),ty=all.filter(k=>k!=="img");
+  const img=all.includes("img"),pin=all.includes("pin"),ty=all.filter(k=>k!=="img"&&k!=="pin");
   const n=$("#pN").value,en=$("#pL").value==="en";
   const list=ty.map(k=>"- "+PT[k].n+": "+PT[k].r).join("\n");
-  const ex=[...(img?['    {"id":"p8","type":"occlusion","folder":["Brainstem","ผิวด้านหน้า"],"src":"S8","img":"pdf:lec#8","boxes":[{"x":0.1234,"y":0.2345,"w":0.15,"h":0.03,"ans":"Basilar sulcus","why":""}]}']:[]),...ty.map(k=>"    "+PT[k].ex)].join(",\n");
+  const ex=[...(pin?['    {"id":"p4743","type":"occlusion","folder":["Lab 2 Brain stem"],"src":"IMG_4743","img":"data:image/jpeg;base64,…","boxes":[{"k":"pin","col":"#d32f2f","cn":"แดง","r":0.021,"pts":[[0.4123,0.3345],[0.5871,0.3302]],"ans":"Cerebral peduncle","why":""}]}']:[]),...(img?['    {"id":"p8","type":"occlusion","folder":["Brainstem","ผิวด้านหน้า"],"src":"S8","img":"pdf:lec#8","boxes":[{"x":0.1234,"y":0.2345,"w":0.15,"h":0.03,"ans":"Basilar sulcus","why":""}]}']:[]),...ty.map(k=>"    "+PT[k].ex)].join(",\n");
   const mix=ty.length>1?`- กระจายการ์ดให้ครบทุกแบบที่เลือก แต่ให้น้ำหนักตามเนื้อหาของสไลด์ (เช่น สไลด์ที่เป็นเส้นทางเหมาะกับ flow)`:"";
-  const IMG=img?`
-การ์ดรูป (type "occlusion") ต้องทำด้วยโค้ด ห้ามกะพิกัดจากการดูรูป
-1. เปิดไฟล์ PDF ด้วย Python + PyMuPDF ทุกหน้าใช้ page.get_text("words") ได้คำพร้อมกรอบ (x0,y0,x1,y1)
-2. รวมคำที่อยู่บรรทัดเดียวกันและห่างกันไม่เกินความสูงตัวอักษร 1 ตัวเป็น label เดียว เช่น "Pontomedullary sulcus"
-3. เก็บเฉพาะ label ที่ชี้ส่วนของรูป (ชื่อโครงสร้าง ไม่เกิน 6 คำ) และตัวอักษรสูงอย่างน้อย 1.5% ของความสูงหน้า ตัดหัวข้อสไลด์ เลขหน้า ชื่ออาจารย์ เครดิตรูป และ label ตัวเล็กที่อ่านยาก
-4. คัดหน้าให้เหลือเฉพาะรูปใหญ่ที่เห็นชัด ไม่ต้องทำทุกหน้า
-   - หน้าที่ทำได้: มีรูปหลักรูปเดียวหรือสองรูป กินพื้นที่ตั้งแต่ราว 35% ของหน้า (ดูกรอบรูปจาก page.get_image_info()) และมี label ที่ผ่านข้อ 3 ตั้งแต่ 3 อัน
-   - ข้าม: หน้าที่เป็นข้อความหรือ bullet เป็นหลัก ตาราง รูปเล็กหลายรูปปนกัน หน้าที่ label อยู่ชิดกันจนกล่องทับกัน และหน้าที่ซ้ำรูปเดิมกับหน้าก่อน (เก็บหน้าที่ label ครบที่สุด)
-   - เรียงหน้าที่เหลือตาม (พื้นที่รูป × จำนวน label) แล้วทำการ์ดรูปไม่เกิน 15 ใบ
-5. กล่อง = กรอบ label ขยายด้านละ 2 pt แล้วหารด้วยความกว้าง/สูงของหน้า (0–1 จากมุมซ้ายบน) ทศนิยม 4 ตำแหน่ง
-6. "img" ต้องเป็น "pdf:lec#เลขหน้า" (เลขหน้า PDF เริ่มที่ 1) "src" เป็น "S"+เลขหน้า "ans" คือข้อความ label ตามสไลด์ ห้ามแต่งชื่อใหม่ "why" ใส่จุดจำสั้นๆ ถ้าสไลด์บอก ไม่มีให้เว้นว่าง
-7. ก่อนส่ง เรนเดอร์ 2–3 หน้าพร้อมวาดกรอบทับเพื่อเช็กว่าตรง label แล้ว
-8. ส่งผลเป็นไฟล์ .deck.json (ถ้าสร้างไฟล์ไม่ได้ ให้ตอบเป็น JSON) แล้วสรุปสั้นๆ ว่าเลือกหน้าไหน และหน้าที่มีรูปแต่ข้ามเพราะอะไร (รูปเล็ก, label ตัวเล็ก, label เป็นส่วนหนึ่งของรูปจึงอ่านเป็นตัวอักษรไม่ได้)
+  const PINP=pin?`
+การ์ดหมุดจากรูปถ่าย (type "occlusion" กล่อง k:"pin") ใช้กับรูปถ่ายโมเดล/ชิ้นเนื้อที่ปักหมุดสี และใบงานที่บอกว่าหมุดสีไหน = โครงสร้างอะไร ต้องทำด้วยโค้ดทั้งหมด ห้ามกะตำแหน่งหรือเดาสีจากการดูรูป
+1. แปลงรูปให้เปิดได้ (HEIC: pip install pillow-heif แล้ว ImageOps.exif_transpose เพื่อหมุนรูปให้ตรง) ถ้าเป็น PDF ให้เรนเดอร์หน้าเป็นรูป ข้ามไฟล์วิดีโอ
+2. แยกรูปเป็น 2 ชนิด
+   - ใบงาน/legend: รูปกระดาษที่มีข้อความ ไทยและอังกฤษ เช่น "Gray matter = หมุดสีแดง" ให้ OCR ด้วย Tesseract (pytesseract, lang="tha+eng", ขยายรูปเป็น 2 เท่าและทำ grayscale + threshold ก่อน) แล้วอ่านเป็นคู่ "ชื่อโครงสร้าง → สีหมุด" ถ้า OCR เพี้ยนให้ดูรูปประกอบแล้วแก้เอง และห้ามแต่งชื่อโครงสร้างที่ไม่มีในใบงาน
+   - รูปชิ้นงาน: รูปโมเดลหรือชิ้นเนื้อที่มีหมุด 1 รูป = 1 การ์ด ถ้าใบงานหนึ่งแผ่นใช้กับหลายรูปให้ใช้ legend เดียวกัน
+3. หาหมุดด้วยโค้ด ไม่ใช้ threshold สีตายตัว เพราะรูปมักมืดและสีเพี้ยน
+   - cv2.HoughCircles บนรูปที่ blur แล้ว (ความกว้างรูป ~1600 px, รัศมี 0.75–2.2% ของความกว้าง) หัวหมุดเป็นวงกลมที่ตัดกับพื้นชัดที่สุดในรูป
+   - จำแนกสีจากพื้นที่วงในของวงกลม (HSV) เป็น แดง ส้ม เหลือง เขียว ฟ้า น้ำเงิน ม่วง ชมพู ขาว ลูกปัดสีแดงเข้ม/ม่วงแดงนับเป็นแดง ลูกปัดชมพูอ่อนแบบมุกนับเป็นชมพู ขาวต้องตัดกับพื้นรอบๆ จริง
+   - ตัดวงที่ซ้อนกัน (เก็บวงที่มีสีมากกว่าสีขาว) และจุดสะท้อนแสงเล็กๆ
+   - หมุดที่มีธง/สัญลักษณ์พิเศษตามใบงาน ให้แยกเป็นกลุ่มของมันเองและตั้ง "cn" เป็นชื่อสีพร้อมลักษณะ เช่น "แดงมีธง"
+   - ถ้าโค้ดหาหมุดบางอันไม่เจอ ให้ลิสต์ตำแหน่งโดยประมาณจากรูปกริดที่วาดเส้นไว้ แล้วใช้โค้ด snap เข้าหาวงกลมใกล้สุดและวัดรัศมีหัวหมุดจากพิกเซล
+4. จับคู่สีหมุด → ชื่อโครงสร้างจาก legend แล้วรวมหมุดสีเดียวกันในรูปเดียวเป็น 1 กล่อง
+   {"k":"pin","col":"#d32f2f","cn":"แดง","r":0.021,"pts":[[x,y],[x,y]],"ans":"ชื่อโครงสร้างตาม legend","why":""}
+   - pts คือจุดกึ่งกลางหัวหมุด (0–1 จากมุมซ้ายบน ทศนิยม 4 ตำแหน่ง) r คือรัศมีหัวหมุดหารความกว้างรูป
+   - col ใช้เลขฐานสิบหกมาตรฐาน ขาว #f4f4f4 แดง #d32f2f ชมพู #f06292 ส้ม #fb8c00 เหลือง #fdd835 เขียว #2e9e5b ฟ้า #4fc3f7 น้ำเงิน #1e40af ม่วง #8e24aa
+   - cn (ไม่บังคับ) คือชื่อสีภาษาไทยที่แสดงในคำถาม ถ้าไม่ใส่แอปจะตั้งชื่อจากสีให้
+   - หมุดที่ไม่มีใน legend หรือสีที่แยกกันไม่ออก ห้ามเดา ให้ข้ามและบอกในสรุป
+5. "img" คือรูปที่ลดเหลือกว้างไม่เกิน 1280 px เป็น JPEG คุณภาพ 72 ในรูป "data:image/jpeg;base64,…" (ไฟล์เด็คไม่ต้องมี "pdf") "src" ชื่อไฟล์รูป เช่น "IMG_4743" และ "folder" เป็นหัวข้อ เช่น ["Lab 2 Brain stem"]
+6. โครงสร้างที่ใบงานบอกว่าไม่ปักหมุดหรือใช้เชือกผูก ไม่มีรูปให้ชี้ ให้ทำเป็นการ์ด basic เช่น "Cauda equina ในแล็บทำเครื่องหมายด้วยอะไร" ตอบ "เชือกผูก"
+7. ก่อนส่ง วาดวงกลมสีตามกลุ่มทับรูปทุกใบแล้วเปิดดูว่าวงอยู่กลางหัวหมุดจริงและชื่อตรงกับ legend แล้วแก้จนตรง
+8. ส่งเป็นไฟล์ .deck.json แยกตามแล็บหรือหัวข้อ แล้วสรุปสั้นๆ ว่าหมุดไหนที่ไม่แน่ใจ (สีกำกวม, หมุดขาวบนถาดสีเงิน, รูปที่ข้ามไป)
 `:"";
-  return `อ่านสไลด์ที่แนบ แล้วทำ flashcard สำหรับนักศึกษาแพทย์ ${img?"ส่งกลับเป็นไฟล์ .deck.json":"ตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่นนอก JSON"}
+  const IMG=img?`
+การ์ดรูป (type "occlusion") ต้องทำด้วยโค้ด ห้ามกะพิกัดจากการดูรูป ดูรูปได้เพื่อเช็กผลและแก้ตัวสะกดเท่านั้น
+
+A. หาคำพร้อมพิกัด (รวมทุกแหล่งเข้าด้วยกัน)
+1. ข้อความพิมพ์: PyMuPDF page.get_text("words")
+2. ข้อความที่ฝังในรูป: เรนเดอร์หน้า 300–500 dpi แล้ว OCR ด้วย Tesseract (pytesseract image_to_data, --psm 11) ทำอย่างน้อย 3 แบบแล้วรวมผล
+   - ภาพสีปกติ 300 dpi
+   - ภาพเทา + autocontrast + threshold 500 dpi (--psm 12)
+   - ภาพที่ลบพิกเซลสีออกก่อน (max-min ของ RGB > 60 ให้เป็นขาว) เพื่อลบเส้นกรอบสีที่อาจารย์วาดรอบ label
+   - ใช้คำที่ conf ≥ 60 ถ้าคำจากหลายแบบทับกันเกิน 40% เก็บอันที่ conf สูงสุด ตัดคำขยะ (ตัวอักษรเดี่ยวหรือสองตัวที่ไม่มีความหมาย เศษเส้นชี้ที่อ่านเป็น f, l, |)
+3. ถ้าข้อความพิมพ์ทับตำแหน่งเดียวกับคำจาก OCR (ทับเกิน 20%) ใช้ข้อความพิมพ์
+
+B. รวมคำเป็น label
+4. คำบรรทัดเดียวกัน (ซ้อนแนวตั้งเกินครึ่งความสูง) ห่างกันไม่เกินความสูงตัวอักษร 1 ตัว = label เดียว
+5. label สองบรรทัด: บรรทัดล่างขึ้นต้นด้วยตัวพิมพ์เล็กหรือ "(" อยู่ใต้บรรทัดบนห่างไม่เกิน 0.8 เท่าความสูง และซ้อนกันแนวนอน ให้รวมเป็น label เดียว ถ้ารวมผิดเพราะบรรทัดล่างเป็นอีก label ให้แยกกล่องที่ครึ่งความสูง
+6. คำที่ OCR อ่านขาด: OCR ซ้ำเฉพาะแถบรอบ label (ขยายซ้ายขวา 4 เท่าความสูง ลบสีก่อน, --psm 7) แล้วขยายกล่องไปรวมคำที่ติดกัน ถ้ายังไม่ครบ ขยายตามความกว้างเฉลี่ยต่อตัวอักษร × จำนวนตัวที่ขาด
+7. เก็บเฉพาะ label ที่ชี้ส่วนของรูป (ชื่อโครงสร้าง ไม่เกิน 6 คำ) ตัดหัวข้อสไลด์ (แถบบน ~8.5% ของหน้า) เลขหน้า ชื่ออาจารย์ เครดิตรูป คำบอกทิศ (rostral/caudal/anterior/posterior) ตัวอักษรอ้างอิง (A, B, 1, 2) และคำอธิบายสัญลักษณ์
+8. ตัวอักษรสูง ≥ 1.5% ของความสูงหน้า หรือ ≥ 1.3% ถ้าสูงอย่างน้อย 0.8 เท่าของค่ากลางของ label อื่นที่ผ่าน 1.5% บนรูปเดียวกัน
+
+C. คัดหน้า
+9. หน้าที่ทำได้: มีรูปหลักหนึ่งหรือสองรูป กินพื้นที่รวมตั้งแต่ราว 35% ของหน้า (page.get_image_info()) และมี label ผ่านข้อ 7–8 ตั้งแต่ 3 อัน หน้าที่เป็นภาพวาดเส้น (vector) ใหญ่และชัดทำได้ แต่ให้แจ้งในสรุป
+10. ข้าม: หน้าข้อความหรือ bullet เป็นหลัก ตาราง รูปเล็กตั้งแต่ 3 รูปขึ้นไปปนกัน และ label ที่แตกหลายบรรทัดจนอ่านเป็นชื่อเดียวไม่ได้
+11. รูปเดียวกันที่ซ้ำหลายหน้า: เก็บหน้าที่ label ครบที่สุดและ OCR อ่านสะอาดที่สุด หน้าเดียว
+12. เรียงหน้าที่เหลือตาม (พื้นที่รูป × จำนวน label) ทำการ์ดรูปไม่เกิน 15 ใบ
+
+D. กล่องและคำตอบ
+13. กล่อง = กรอบ label ขยายด้านละ 2 pt หารด้วยความกว้าง/สูงของหน้า (0–1 จากมุมซ้ายบน) ทศนิยม 4 ตำแหน่ง
+14. ถ้ากล่องสองอันทับกันหลังขยาย ให้ตัดขอบที่ทับให้แบ่งที่กึ่งกลางระหว่าง label (ห้ามตัดเข้าไปในตัวอักษร) ข้ามทั้งหน้าเฉพาะเมื่อแยกกันไม่ได้
+15. "img" = "pdf:lec#เลขหน้า" (เลขหน้า PDF เริ่มที่ 1) "src" = "S"+เลขหน้า
+16. "ans" คือข้อความตามที่สไลด์พิมพ์ ถ้า OCR อ่านผิดหรือขาด (Il→II, sulcug→sulcus) ให้แก้ให้ตรงสไลด์ ห้ามแต่งชื่อใหม่ ถ้าสไลด์สะกดผิดเองให้ใส่ตามสไลด์และแจ้งในสรุป
+17. "why" ใส่จุดจำสั้นๆ เฉพาะที่สไลด์เขียนไว้ ไม่มีให้เว้นว่าง
+
+E. ตรวจและส่ง
+18. เรนเดอร์ทุกหน้าที่ทำการ์ด วาดกรอบพร้อม ans ทับ เช็กว่ากล่องคลุมคำครบ ไม่ติดเส้นชี้ ไม่มีกล่องจากคำขยะ ไม่มีกล่องใหญ่ผิดปกติ แก้แล้วเรนเดอร์ซ้ำจนผ่าน
+19. ส่งผลเป็นไฟล์ .deck.json (ถ้าสร้างไฟล์ไม่ได้ ให้ตอบเป็น JSON) แล้วสรุปสั้นๆ: หน้าที่เลือกและจำนวนกล่อง จุดที่ต่างจากกติกา ชื่อบนรูปที่ OCR หาไม่เจอ และหน้าที่มีรูปแต่ข้ามพร้อมเหตุผล
+`:"";
+  return `อ่านไฟล์ที่แนบ (สไลด์ รูปถ่าย หรือใบงาน) แล้วทำ flashcard สำหรับนักศึกษาแพทย์ ${(img||pin)?"ส่งกลับเป็นไฟล์ .deck.json":"ตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่นนอก JSON"}
 
 รูปแบบ
 {
@@ -867,7 +939,7 @@ ${ex}
   ]
 }
 
-${IMG}${ty.length?`
+${IMG}${PINP}${ty.length?`
 แบบการ์ดข้อความที่ต้องการ
 ${list}
 ${mix}
@@ -1195,6 +1267,7 @@ async function boot(){
   if(decks.some(d=>d.id===qp.get("deck"))){ui.deck=qp.get("deck");ui.view="deck";st.quiz=null}
   if(["study","quiz","edit"].includes(qp.get("tab")))ui.tab=qp.get("tab");
   if(qp.get("new")){ui.view="lib";setTimeout(()=>mkDeck(),50)}
+  if(qp.get("share")==="1"&&ui.view==="deck")setTimeout(()=>{const b=$("#bShare");if(b)b.click()},300);
   if(location.search)history.replaceState(null,"",location.pathname);saveUi();
   render();
 }

@@ -224,7 +224,7 @@ async function render(){
   on("[data-sh]",b=>shareDeck(b.dataset.sh,shareId));{const sd=document.getElementById("shDrive");if(sd)sd.onchange=()=>localStorage.setItem("sk.shDrive",sd.checked?"1":"0")}on("#shX",()=>{shareId=null;history.replaceState(null,"",location.pathname);render()});
   on("[data-op]",b=>openGroup(mine[+b.dataset.op].gid));on("[data-cx]",b=>cancelReq(mine[+b.dataset.cx].gid));
   on("#jb",()=>joinGroup($("#jc").value,$("#jn").value));on("#gb",()=>createGroup($("#gn").value));
-  on("#back",()=>{open=null;render()});on("#nc",()=>newGroupCode());on("#sh",()=>shareDeck(open.gid,$("#dk").value));
+  on("#back",()=>{open=null;render()});on("#nc",()=>newGroupCode());on("#sh",()=>{const v=$("#dk").value;if(v)location.href="/flashcards?deck="+encodeURIComponent(v)+"&share=1"});
   on("[data-cp]",b=>copyItem(open.items[+b.dataset.cp]));on("[data-di]",b=>delItem(open.items[+b.dataset.di]));
   on("[data-ok]",b=>approve(open.reqs[+b.dataset.ok],true));on("[data-no]",b=>approve(open.reqs[+b.dataset.no],false));
   on("[data-rm]",b=>{const m=open.members[+b.dataset.rm];return removeMember(m.uid,m.name)});

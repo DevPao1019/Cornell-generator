@@ -86,6 +86,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="row">
 <label class="opt"><input type="radio" name="bg" value="creamdot" checked>ครีมจุด</label>
 <label class="opt"><input type="radio" name="bg" value="cream">ครีมเรียบ</label>
+<label class="opt"><input type="radio" name="bg" value="creamgrid">ครีมตาราง</label>
 <label class="opt"><input type="radio" name="bg" value="whitedot">ขาวจุด</label>
 <label class="opt"><input type="radio" name="bg" value="lines">ขาวเส้นบรรทัด</label>
 <label class="opt"><input type="radio" name="bg" value="grid">ขาวตาราง</label>
@@ -94,7 +95,11 @@ button:disabled{opacity:.5;cursor:default}
 </fieldset>
 
 <fieldset><legend>ใส่อะไรบ้าง</legend>
-<label class="chk"><input type="checkbox" name="header" checked>หัวกระดาษ วิชา / Lecture / วันที่</label>
+<label class="chk"><input type="checkbox" name="header" id="hdr">ใส่หัวกระดาษ วิชา / Lecture / วันที่</label>
+<div id="hdrF" hidden>
+<label class="fld">วิชา (ไม่ใส่ก็ได้ เว้นเป็นเส้นให้เขียนเอง)<input name="subj" placeholder="เช่น HRU-1"></label>
+<label class="fld">Lecture (ไม่ใส่ก็ได้)<input name="lec" placeholder="เช่น Renal metabolism"></label>
+</div>
 <label class="chk"><input type="checkbox" name="title" checked>ช่องหัวข้อ</label>
 <label class="chk"><input type="checkbox" name="cue" checked>ช่องคำถามด้านซ้าย</label>
 <label class="chk"><input type="checkbox" name="sum" checked>ช่องสรุปด้านล่าง</label>
@@ -116,9 +121,7 @@ button:disabled{opacity:.5;cursor:default}
 <label class="fld">ขนาดกระดาษ<select name="paper"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
 </fieldset>
 
-<fieldset><legend>หัวกระดาษ (ไม่ใส่ก็ได้)</legend>
-<label class="fld">วิชา<input name="subj" placeholder="เช่น HRU-1"></label>
-<label class="fld">Lecture<input name="lec" placeholder="เช่น Renal metabolism"></label>
+<fieldset><legend>Template เปล่า</legend>
 <label class="fld">จำนวนหน้าเปล่า (ใช้ตอนไม่ใส่ PDF)<input name="blank" type="number" min="1" max="60" value="2"></label>
 </fieldset>
 </form>
@@ -142,7 +145,7 @@ button:disabled{opacity:.5;cursor:default}
 const $ = id => document.getElementById(id);
 const form = $('f'), pv = $('pv'), msg = $('msg');
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = '/generator/pdf.worker.min.js';
-const S = { slides: [], name: 'slides', page: 0 };
+const S = { slides: [], name: 'slides', page: 0, doc: null };
 const LAY = { cornell2: ['l', 2], cornell1: ['l', 1], blank2: ['l', 2], cornell4: ['l', 4], slideTop: ['p', 1], lines3: ['p', 3] };
 const PAPER = { a4: [297, 210], letter: [279.4, 215.9] };
 const ACC = { pink: ['#c2185b', '#e3b9cf', '#9b5f86'], blue: ['#2a4d9b', '#bccbea', '#5b6f9e'], green: ['#2f7a55', '#bcdcc9', '#5b8a72'], gray: ['#3d3d3d', '#d2d2d2', '#7a7a7a'] };
@@ -167,16 +170,17 @@ function pages(o) {
   return out;
 }
 
-function draw(cv, o, list, idx, total) {
+function draw(cv, o, list, idx, total, slots) {
+  // slots: when given (PDF export), slides are not painted into this canvas; their positions are pushed here in mm
   const W = cv.width, H = cv.height, u = mm => mm * W / o.pw, x = cv.getContext('2d');
   const [acc, soft, mid] = ACC[o.acc], F = o.font;
-  const cream = o.bg === 'creamdot' || o.bg === 'cream';
+  const cream = o.bg === 'creamdot' || o.bg === 'cream' || o.bg === 'creamgrid';
   x.fillStyle = cream ? '#fffdf6' : '#ffffff'; x.fillRect(0, 0, W, H);
   if (o.bg === 'creamdot' || o.bg === 'whitedot') {
     x.fillStyle = cream ? '#d9d3c4' : '#d6d6d6';
     for (let yy = u(4); yy < H; yy += u(6)) for (let xx = u(4); xx < W; xx += u(6)) { x.beginPath(); x.arc(xx, yy, u(.32), 0, 7); x.fill(); }
-  } else if (o.bg === 'grid') {
-    x.strokeStyle = '#ececf0'; x.lineWidth = u(.2); x.beginPath();
+  } else if (o.bg === 'grid' || o.bg === 'creamgrid') {
+    x.strokeStyle = cream ? '#e6dfcb' : '#ececf0'; x.lineWidth = u(.2); x.beginPath();
     for (let xx = u(5); xx < W; xx += u(5)) { x.moveTo(xx, 0); x.lineTo(xx, H); }
     for (let yy = u(5); yy < H; yy += u(5)) { x.moveTo(0, yy); x.lineTo(W, yy); }
     x.stroke();
@@ -210,7 +214,9 @@ function draw(cv, o, list, idx, total) {
     }
     const c = it.c, s = Math.min(r.w / c.width, r.h / c.height), w = c.width * s, h = c.height * s;
     const ix = r.x + (r.w - w) / 2, iy = r.y + (r.h - h) / 2;
-    x.fillStyle = '#fff'; x.fillRect(ix, iy, w, h); x.drawImage(c, ix, iy, w, h);
+    x.fillStyle = '#fff'; x.fillRect(ix, iy, w, h);
+    if (slots) { const k = o.pw / W; slots.push({ n: it.n, x: ix * k, y: iy * k, w: w * k, h: h * k }); return; }
+    x.drawImage(c, ix, iy, w, h);
     if (o.frame) { x.strokeStyle = '#d6d0c2'; x.lineWidth = u(.3); x.strokeRect(ix, iy, w, h); }
     if (o.num) {
       const t = 'S' + it.n; x.font = `600 ${u(2.6)}px Sarabun, sans-serif`;
@@ -281,13 +287,13 @@ async function load(file) {
     const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
     const out = [];
     for (let i = 1; i <= doc.numPages; i++) {
-      const pg = await doc.getPage(i), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: 1600 / v0.width });
+      const pg = await doc.getPage(i), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: 1200 / v0.width });
       const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
       await pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
       out.push(c);
       msg.textContent = `กำลังอ่านสไลด์ ${i} / ${doc.numPages}`;
     }
-    S.slides = out; S.page = 0; S.name = file.name.replace(/\.pdf$/i, '');
+    S.slides = out; S.doc = doc; S.page = 0; S.name = file.name.replace(/\.pdf$/i, '');
     $('fname').textContent = file.name;
     msg.textContent = `อ่านได้ ${out.length} สไลด์`;
     render();
@@ -299,12 +305,28 @@ const drop = $('drop');
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('on'));
 drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); load(e.dataTransfer.files[0]); });
+const syncHdr = () => { $('hdrF').hidden = !$('hdr').checked; };
+$('hdr').addEventListener('change', syncHdr); syncHdr();
 form.addEventListener('input', render);
 form.addEventListener('change', render);
 form.addEventListener('submit', e => e.preventDefault());
 $('prev').addEventListener('click', () => { S.page--; render(); });
 $('next').addEventListener('click', () => { S.page++; render(); });
 
+// Re-render one slide straight from the PDF at about 300 dpi of the size it is printed at (capped), so text stays sharp when zoomed in Goodnotes
+async function sharpSlide(sl) {
+  const px = Math.min(3200, Math.max(1200, Math.round(sl.w / 25.4 * 300)));
+  const c = document.createElement('canvas');
+  if (S.doc) {
+    const pg = await S.doc.getPage(sl.n), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: px / v0.width });
+    c.width = Math.round(v.width); c.height = Math.round(v.height);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: g, viewport: v }).promise;
+    pg.cleanup();
+  } else { const src = S.slides[sl.n - 1]; c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); }
+  const url = c.toDataURL('image/jpeg', .92); c.width = c.height = 0;
+  return url;
+}
 let dl = null;
 (window.claude ? claude.use('downloads') : Promise.resolve(null)).then(d => { dl = d; });
 $('dl').addEventListener('click', async () => {
@@ -316,9 +338,20 @@ $('dl').addEventListener('click', async () => {
     for (let i = 0; i < P.length; i++) {
       msg.textContent = `กำลังสร้างหน้า ${i + 1} / ${P.length}`;
       await new Promise(r => setTimeout(r, 0));
-      draw(c, o, P[i], i, P.length);
+      const slots = [];
+      draw(c, o, P[i], i, P.length, slots);
       if (i) pdf.addPage(o.paper, o.orient === 'l' ? 'l' : 'p');
-      pdf.addImage(c.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, o.pw, o.ph);
+      pdf.addImage(c.toDataURL('image/png'), 'PNG', 0, 0, o.pw, o.ph, undefined, 'FAST');
+      for (const sl of slots) {
+        pdf.addImage(await sharpSlide(sl), 'JPEG', sl.x, sl.y, sl.w, sl.h, undefined, 'NONE');
+        if (o.frame) { pdf.setDrawColor(214, 208, 194); pdf.setLineWidth(.3); pdf.rect(sl.x, sl.y, sl.w, sl.h); }
+        if (o.num) {
+          const t = 'S' + sl.n; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.4);
+          const bw = pdf.getTextWidth(t) + 2.4;
+          pdf.setFillColor(34, 48, 107); pdf.rect(sl.x + 1, sl.y + 1, bw, 4, 'F');
+          pdf.setTextColor(255, 255, 255); pdf.text(t, sl.x + 1 + bw / 2, sl.y + 4, { align: 'center' });
+        }
+      }
     }
     msg.textContent = 'พร้อมแล้ว รอยืนยันการบันทึก';
     const blob = pdf.output('blob'), fn = `${S.name}_cornell.pdf`;
