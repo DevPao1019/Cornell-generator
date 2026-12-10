@@ -189,6 +189,14 @@ input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 1
 @media(max-width:420px){.igrid{grid-template-columns:repeat(5,1fr)}}
 .addp>summary{list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;cursor:pointer}.addp>summary::-webkit-details-marker{display:none}
 .addp>summary .chev{margin-left:auto;color:var(--soft);transition:transform .15s}.addp[open]>summary .chev{transform:rotate(180deg)}
+.hint{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;min-height:36px}
+.pst{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--dark);background:var(--card);border-radius:999px;padding:4px 12px 4px 6px;box-shadow:0 0 0 1.5px var(--c)}
+.pst i{width:18px;height:18px;border-radius:50%;border:3px solid var(--c);background:#fff}.pst i.nw{border-style:dashed}
+.cnt{display:flex;gap:6px;flex-wrap:wrap}.cnt span{font-size:12px;font-weight:600;color:var(--soft);background:var(--tint);border-radius:999px;padding:1px 9px}
+.epf.keys{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--soft)}
+kbd{font:600 11px system-ui,sans-serif;background:var(--card);border-radius:5px;padding:1px 5px;box-shadow:0 0 0 1px var(--bd),0 1px 0 1px var(--bd);color:var(--ink)}
+.ix.colp{position:relative;cursor:pointer}.ix.colp span{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--bd)}
+.ix.colp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
 </style>
 </head><body><div class="wrap">
 <h1>Flashcards <span class="mk">จากสไลด์</span></h1>
@@ -473,7 +481,7 @@ async function storeImg(blob){const k="idb:"+Date.now().toString(36)+Math.random
 const dataToBlob=async u=>(await fetch(u)).blob();
 function missing(ref){
   const d=document.createElement("div");d.className="miss";
-  if(ref.startsWith("pdf:")&&cur().pdf){const pg=(ref.match(/#(\d+)$/)||[])[1];d.className="miss compact";d.innerHTML=`รูปสไลด์หน้า ${esc(pg)} · รอไฟล์ PDF (ใส่ไฟล์ที่แถบสีเหลืองด้านบนครั้งเดียว)`;return d}
+  if(ref.startsWith("pdf:")&&cur().pdf){const pg=(ref.match(/#(\d+)$/)||[])[1];d.className="miss compact";d.innerHTML=`รูปสไลด์หน้า ${esc(pg)} รอไฟล์ PDF (ใส่ไฟล์ที่แถบสีเหลืองด้านบนครั้งเดียว)`;return d}
   if(ref.startsWith("pdf:")){const dk=cur(),pg=(ref.match(/#(\d+)$/)||[])[1];
     d.innerHTML=`<b>ยังไม่มีไฟล์ PDF ของการ์ดนี้ในเครื่องนี้</b><br>ใส่ไฟล์ ${esc((dk.pdf&&dk.pdf.name)||"PDF เลคเชอร์")} (ใช้หน้า ${esc(pg)}) แล้วรูปจะขึ้นเอง ไม่ต้องทำการ์ดใหม่<div class="row" style="margin-top:8px"><label class="btn alt" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" accept="application/pdf" hidden></label></div>`;
     d.querySelector("input").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await addPdf(f);if(!ref.startsWith("pdf:"+r.fp+"#"))toast("ไฟล์นี้ไม่ใช่ PDF ตัวเดียวกับที่ใช้ทำการ์ด");render()}catch(er){toast("เปิด PDF ไม่ได้")}};
@@ -508,7 +516,7 @@ function renderStudy(){
   const im=all.filter(isImg),tx=all.filter(c=>!isImg(c));
   let h="";
   if(im.length){
-    h+=`<div class="row" style="margin-bottom:10px"><button class="btn alt" id="hideAll" type="button">ซ่อนทุก label</button><button class="btn alt" id="showAll" type="button">เปิดทุก label</button><span class="sub">แตะกล่องหรือวงหมุดเพื่อเปิด/ปิดทีละอัน · ${im.length} การ์ดรูป</span></div>`;
+    h+=`<div class="row" style="margin-bottom:10px"><button class="btn alt" id="hideAll" type="button">ซ่อนทุก label</button><button class="btn alt" id="showAll" type="button">เปิดทุก label</button><span class="sub">แตะกล่องหรือวงหมุดเพื่อเปิดหรือปิดทีละอัน มีการ์ดรูป ${im.length} ใบ</span></div>`;
     h+=im.map(c=>{
       const head=`<div><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}</div>`;
       const cov=st.cov[c.id]||(st.cov[c.id]=c.boxes.map(()=>true));
@@ -572,18 +580,19 @@ function renderEdit(){
   const ci=Math.min(st.ed.card,d.cards.length-1),c=d.cards[ci];
   const TL={occlusion:"รูป",flow:"ลำดับขั้น",basic:"ถามตอบ"};
   const list=`<div class="card" style="margin-bottom:14px">
-  <details class="addp" id="addp" ${!d.cards.length||st.ed.addOpen?"open":""}><summary><b>1. เพิ่มการ์ด</b><span class="sub">จาก PDF (หาคำบนรูปให้อัตโนมัติ) · อัปโหลดรูปเอง · การ์ดข้อความ</span><span class="chev" aria-hidden="true">▾</span></summary>
-  <div class="row" style="margin-top:8px">${d.pdf?`<span class="chip">${esc(d.pdf.name)}${d.pdf.pages?" · "+d.pdf.pages+" หน้า":""}</span><label class="btn alt" style="cursor:pointer">เปลี่ยนไฟล์ PDF<input type="file" id="addPdf" accept="application/pdf" hidden></label>`:`<label class="btn" style="cursor:pointer">เลือกไฟล์ PDF สไลด์<input type="file" id="addPdf" accept="application/pdf" hidden></label><span class="sub">ไฟล์อยู่ในเครื่องคุณเท่านั้น ไม่ถูกอัปโหลด</span>`}</div>
+  <details class="addp" id="addp" ${!d.cards.length||st.ed.addOpen?"open":""}><summary><b>1. เพิ่มการ์ด</b><span class="sub">จาก PDF อัปโหลดรูปเอง หรือการ์ดข้อความ</span><span class="chev" aria-hidden="true">▾</span></summary>
+  <div class="row" style="margin-top:8px">${d.pdf?`<span class="chip">${esc(d.pdf.name)}${d.pdf.pages?" ("+d.pdf.pages+" หน้า)":""}</span><label class="btn alt" style="cursor:pointer">เปลี่ยนไฟล์ PDF<input type="file" id="addPdf" accept="application/pdf" hidden></label>`:`<label class="btn" style="cursor:pointer">เลือกไฟล์ PDF สไลด์<input type="file" id="addPdf" accept="application/pdf" hidden></label><span class="sub">ไฟล์อยู่ในเครื่องคุณเท่านั้น ไม่ถูกอัปโหลด</span>`}</div>
   ${d.pdf?`<div class="row" style="margin-top:8px"><label class="sub" for="pgNo">หน้าที่</label><input type="text" id="pgNo" value="${esc(st.ed.pg||"1")}" placeholder="เช่น 8 หรือ 11-14, 22" aria-label="เลขหน้า" style="width:190px"><input type="text" id="fold" placeholder="โฟลเดอร์ เช่น Brainstem" value="${esc(st.ed.fold||"")}" style="flex:1;min-width:160px"><button class="btn" id="addPg" type="button">+ เพิ่มเป็นการ์ด</button></div><div class="sub" style="margin-top:4px">ใส่หลายหน้าพร้อมกันได้ คั่นด้วยจุลภาค หรือใช้ขีดสำหรับช่วงหน้า</div>`:`<input type="hidden" id="fold" value="${esc(st.ed.fold||"")}">`}
   <div class="row" style="margin-top:10px"><label class="btn alt" style="cursor:pointer">+ อัปโหลดรูปเอง<input type="file" id="addImg" accept="image/*" hidden></label>
   <details class="more"><summary class="btn alt" role="button">+ การ์ดข้อความ (เสริม) ▾</summary><div class="menu"><button type="button" id="addQA">การ์ดถาม–ตอบ</button><button type="button" id="addFlow">การ์ดลำดับขั้น (flow)</button></div></details></div>
   </details>
-  ${d.cards.length?`<div style="margin-top:14px"><b>2. การ์ดในเด็ค</b> <span class="sub">${d.cards.length} ใบ</span><div class="cstrip" role="tablist" aria-label="เลือกการ์ดที่จะแก้">${d.cards.map((x,i)=>`<button class="${i===ci?"on":""}" data-card="${i}" type="button" role="tab" aria-selected="${i===ci}">${i+1}. ${TL[x.type]||x.type}${x.src?" · "+esc(x.src):""}<small>${x.type==="occlusion"?(x.boxes||[]).filter(b=>b.k!=="fix").length+" ข้อ":x.type==="flow"?(x.steps||[]).length+" ขั้น":"ถาม–ตอบ"}</small></button>`).join("")}</div></div>`:""}</div>`;
+  ${d.cards.length?`<div style="margin-top:14px"><b>2. การ์ดในเด็ค</b> <span class="sub">${d.cards.length} ใบ</span><div class="cstrip" role="tablist" aria-label="เลือกการ์ดที่จะแก้">${d.cards.map((x,i)=>`<button class="${i===ci?"on":""}" data-card="${i}" type="button" role="tab" aria-selected="${i===ci}">${i+1}. ${TL[x.type]||x.type}${x.src?" "+esc(x.src):""}<small>${x.type==="occlusion"?(x.boxes||[]).filter(b=>b.k!=="fix").length+" ข้อ":x.type==="flow"?(x.steps||[]).length+" ขั้น":"ถาม–ตอบ"}</small></button>`).join("")}</div></div>`:""}</div>`;
   if(!c)return list+`<div class="card empty">ยังไม่มีการ์ด เริ่มจากเลือกไฟล์ PDF แล้วใส่เลขหน้าที่อยากทำ</div>`;
   let ed="";
   if(c.type==="occlusion"){
     const md=st.ed.mode||"box",sel=st.ed.sel,hist=(st.ed.hist&&st.ed.hist[c.id])||[];
-    const MH={box:"ลากบนที่ว่างเพื่อวาดกล่องใหม่ · แตะกล่องเพื่อเลือก ลากเพื่อย้าย ลากมุมเพื่อปรับขนาด · ดับเบิลคลิกเพื่อแก้คำตอบ",fix:"ลากคลุมรายชื่อหรือคำใบ้ กล่องนี้ปิดตลอดและไม่ถูกถาม · แตะกล่องเดิมเพื่อเลือก/ย้าย",pin:"แตะหมุดที่ระบบหาไม่เจอเพื่อเพิ่ม · แตะวงเดิมเพื่อลบ · เลือกกลุ่มทางขวาก่อนถ้าจะเพิ่มเข้ากลุ่มนั้น"};
+    const pinT=c.boxes[sel]&&c.boxes[sel].k==="pin"?sel:-1;
+    const MH={box:"ลากบนที่ว่างเพื่อวาดกล่องใหม่ แตะกล่องเพื่อเลือก ลากเพื่อย้าย ลากมุมเพื่อปรับขนาด ดับเบิลคลิกเพื่อแก้คำตอบ",fix:"ลากคลุมรายชื่อหรือคำใบ้ที่ไม่อยากให้เห็น กล่องนี้ปิดตลอดและไม่ถูกถาม",pin:pinT>=0?`แตะบนรูปเพื่อปักหมุดเพิ่มในกลุ่ม ${pinT+1} แตะหมุดเดิมเพื่อลบ`:"แตะบนรูปเพื่อเริ่มกลุ่มหมุดใหม่ แตะหมุดเดิมเพื่อลบ"};
     const names=[...new Set(c.boxes.filter(b=>b.k!=="pin"&&b.ans).map(b=>b.ans.trim()))];
     const nq=c.boxes.filter(b=>!b.k).length,nf=c.boxes.filter(b=>b.k==="fix").length,np=c.boxes.filter(b=>b.k==="pin").length;
     const tools=[["box","กล่องถาม","B",'<rect x="4" y="6" width="16" height="12" rx="2"/>'],["fix","ปิดถาวร","F",'<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 14l8-8M8 18l10-10M14 18l6-6"/>'],["pin","หมุด","P",'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>']];
@@ -596,7 +605,7 @@ function renderEdit(){
       <button type="button" class="num ${b.k||""}" data-pick="${i}" ${b.k==="pin"?`style="background:${esc(b.col||"#999")}"`:""} aria-label="เลือกข้อ ${i+1}">${i+1}</button>
       <div class="fl"><input type="text" data-f="ans" data-i="${i}" value="${esc(b.ans)}" ${b.k==="pin"?'list="nmList"':""} placeholder="${b.k==="pin"?"หมุดสีนี้คืออะไร ("+(b.pts||[]).length+" อัน)":b.k==="fix"?"ข้อความที่ปิดไว้ (ไม่ถูกถาม)":"คำตอบ"}" aria-label="คำตอบข้อ ${i+1}">
       ${b.k==="fix"?"":`<input type="text" class="why" data-f="why" data-i="${i}" value="${esc(b.why||"")}" placeholder="ทำไม / จุดสังเกต (ไม่บังคับ)" aria-label="หมายเหตุข้อ ${i+1}">`}</div>
-      <div class="ac">${b.k==="pin"?"":`<button class="ix" type="button" data-fixt="${i}" title="${b.k==="fix"?"เปลี่ยนเป็นกล่องถาม":"เปลี่ยนเป็นปิดถาวร (ไม่ถาม)"}" aria-label="${b.k==="fix"?"เปลี่ยนข้อ "+(i+1)+" เป็นกล่องถาม":"เปลี่ยนข้อ "+(i+1)+" เป็นปิดถาวร"}">${b.k==="fix"?LK:ULK}</button>`}<button class="ix" type="button" data-del="${i}" aria-label="ลบข้อ ${i+1}">✕</button></div></div>`).join("");
+      <div class="ac">${b.k==="pin"?`<label class="ix colp" title="เปลี่ยนสีหมุด" style="--c:${esc(b.col||"#999")}"><input type="color" data-col="${i}" value="${esc(/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999")}" aria-label="เปลี่ยนสีหมุดกลุ่ม ${i+1}"><span></span></label>`:`<button class="ix" type="button" data-fixt="${i}" title="${b.k==="fix"?"เปลี่ยนเป็นกล่องถาม":"เปลี่ยนเป็นปิดถาวร (ไม่ถาม)"}" aria-label="${b.k==="fix"?"เปลี่ยนข้อ "+(i+1)+" เป็นกล่องถาม":"เปลี่ยนข้อ "+(i+1)+" เป็นปิดถาวร"}">${b.k==="fix"?LK:ULK}</button>`}<button class="ix" type="button" data-del="${i}" aria-label="ลบข้อ ${i+1}">✕</button></div></div>`).join("");
     const pdfImg=String(c.img).startsWith("pdf:");
     ed=`<div class="etb">
       <div class="seg" role="group" aria-label="เครื่องมือ">${tools.map(([k,t,key,svg])=>`<button type="button" data-mode="${k}" class="${md===k?"on":""}" aria-pressed="${md===k}" title="${t} (${key})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${svg}</svg>${t}</button>`).join("")}</div>
@@ -604,11 +613,11 @@ function renderEdit(){
       ${pdfImg?`<button class="btn alt sm" id="autoB" type="button">หาคำบนสไลด์</button>`:""}<button class="btn alt sm" id="pinB" type="button">หาหมุดสี</button>
       <button class="btn alt sm" id="undoB" type="button" ${hist.length?"":"disabled"} title="เลิกทำ (Ctrl+Z)">↶ เลิกทำ</button>
       <button class="btn alt sm dng" id="clrB" type="button" ${c.boxes.length?"":"disabled"}>ลบทั้งหมด</button></div>
-    <div class="eg"><div class="ecol"><div class="sub hint">${MH[md]}</div><div class="fig ed m-${md}" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${ov}</div></div>
-    <aside class="ep" aria-label="รายการกล่อง"><div class="eph"><b>รายการ</b><span class="sub">ถาม ${nq}${nf?" · ปิดถาวร "+nf:""}${np?" · หมุด "+np+" สี":""}</span></div>
+    <div class="eg"><div class="ecol"><div class="hint">${md==="pin"?`<span class="pst" style="--c:${pinT>=0?esc(c.boxes[pinT].col||"#999"):"var(--soft)"}">${pinT>=0?`<i></i>กำลังปักในกลุ่ม ${pinT+1}`:`<i class="nw"></i>หมุดถัดไปจะเป็นกลุ่มใหม่`}</span>${pinT>=0?`<button type="button" class="btn alt sm" id="newPin">+ กลุ่มหมุดใหม่</button>`:""}`:""}<span class="sub">${MH[md]}</span></div><div class="fig ed m-${md}" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${ov}</div></div>
+    <aside class="ep" aria-label="รายการกล่อง"><div class="eph"><b>รายการ</b><span class="cnt"><span>ถาม ${nq}</span>${nf?`<span>ปิดถาวร ${nf}</span>`:""}${np?`<span>หมุด ${np} สี</span>`:""}</span></div>
       <div class="epl" id="epl">${rows||`<div class="sub" style="padding:16px 12px">ยังไม่มีกล่อง ลากบนรูปเพื่อวาด${pdfImg?" หรือกด หาคำบนสไลด์":""}</div>`}</div>
       ${np&&!nf&&nq?`<div class="epf"><button class="btn alt sm" id="allFix" type="button">ปิดรายชื่อทั้งหมดถาวร</button><span class="sub">ถามเฉพาะหมุด</span></div>`:""}
-      <div class="epf keys sub">ลาก = ย้าย · มุม = ขนาด · Delete = ลบ · ลูกศร = ขยับ · Ctrl+Z = เลิกทำ</div></aside></div>
+      <div class="epf keys"><span><kbd>Delete</kbd> ลบ</span><span><kbd>←→↑↓</kbd> ขยับ</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> เลิกทำ</span><span><kbd>Esc</kbd> เลิกเลือก</span></div></aside></div>
     <datalist id="nmList">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
   }else if(c.type==="flow"){
     ed=`<div class="sub">ขั้นละหนึ่งบรรทัด ช่องข้างล่างใส่เลขขั้นที่จะซ่อน คั่นด้วยจุลภาค เช่น 3,4 ถ้าเว้นว่างจะซ่อนทุกขั้น</div><textarea id="steps" style="width:100%;min-height:140px">${esc((c.steps||[]).join("\n"))}</textarea><input type="text" id="hide" value="${esc((c.hide||[]).map(n=>n+1).join(","))}" placeholder="ขั้นที่ซ่อน" style="margin-top:6px">`;
@@ -671,18 +680,20 @@ function pinFields(b){
 function pickCol(im,p){const cv=document.createElement("canvas");cv.width=cv.height=7;const g=cv.getContext("2d",{willReadFrequently:true});
   const X=p[0]*im.naturalWidth,Y=p[1]*im.naturalHeight;g.drawImage(im,X-3,Y-3,7,7,0,0,7,7);const d=g.getImageData(0,0,7,7).data;let r=0,gg=0,b=0;
   for(let i=0;i<49;i++){r+=d[4*i];gg+=d[4*i+1];b+=d[4*i+2]}return[r/49,gg/49,b/49]}
+const PINPAL=["#e53935","#1e88e5","#43a047","#fb8c00","#8e24aa","#00acc1","#fdd835","#6d4c41","#ec407a","#3949ab","#7cb342","#546e7a"];
 function pinTap(c,f,p){
   const R=f.getBoundingClientRect(),asp=R.height/R.width;
   for(let i=0;i<c.boxes.length;i++){const b=c.boxes[i];if(b.k!=="pin")continue;
     const j=b.pts.findIndex(q=>Math.hypot(q[0]-p[0],(q[1]-p[1])*asp)<(b.r||.02)*1.1);
-    if(j>=0){b.pts.splice(j,1);if(!b.pts.length){c.boxes.splice(i,1);st.ed.sel=-1}else pinBox(b);saveDecks();render();return}}
-  const im=f.querySelector("img");let col=[153,153,153];try{col=pickCol(im,p)}catch(e){}
-  const hex="#"+col.map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");
-  let t=c.boxes[st.ed.sel];
-  if(!t||t.k!=="pin"){let best=null,bd=60;c.boxes.forEach(b=>{if(b.k!=="pin")return;const v=parseInt(b.col.slice(1),16),dd=Math.hypot((v>>16)-col[0],((v>>8)&255)-col[1],(v&255)-col[2]);if(dd<bd){bd=dd;best=b}});t=best}
-  if(t){t.pts.push([+p[0].toFixed(4),+p[1].toFixed(4)]);pinBox(t);st.ed.sel=c.boxes.indexOf(t)}
-  else{const r=c.boxes.find(b=>b.k==="pin")?.r||.018;c.boxes.push(pinBox({k:"pin",col:hex,r,pts:[[+p[0].toFixed(4),+p[1].toFixed(4)]],ans:"",why:""}));st.ed.sel=c.boxes.length-1}
+    if(j>=0){b.pts.splice(j,1);if(!b.pts.length){c.boxes.splice(i,1);st.ed.sel=-1}else{pinBox(b);st.ed.sel=i}saveDecks();render();return}}
+  const P=[+p[0].toFixed(4),+p[1].toFixed(4)],t=c.boxes[st.ed.sel];
+  if(t&&t.k==="pin"){t.pts.push(P);pinBox(t)}
+  else{const used=new Set(c.boxes.filter(b=>b.k==="pin").map(b=>String(b.col).toLowerCase()));
+    const col=PINPAL.find(x=>!used.has(x))||PINPAL[c.boxes.length%PINPAL.length];
+    const r=c.boxes.find(b=>b.k==="pin")?.r||.018;
+    c.boxes.push(pinBox({k:"pin",col,r,pts:[P],ans:"",why:""}));st.ed.sel=c.boxes.length-1}
   saveDecks();render();
+  const ip=document.querySelector(`[data-row="${st.ed.sel}"] [data-f="ans"]`);if(ip&&!ip.value){const l=$("#epl"),r=ip.closest("[data-row]");l.scrollTop=r.offsetTop-l.clientHeight/3}
 }
 function bindEdit(){
   const d=cur();
@@ -744,6 +755,12 @@ function bindEdit(){
     epl.querySelectorAll("[data-f]").forEach(ip=>{ip.onfocus=()=>{pend=true};ip.oninput=()=>{if(pend){snap();pend=false}c.boxes[+ip.dataset.i][ip.dataset.f]=ip.value;saveDecks()};
       ip.onkeydown=e=>{if(e.key==="Enter"&&ip.dataset.f==="ans"){e.preventDefault();const nx=epl.querySelector(`[data-row="${+ip.dataset.i+1}"] [data-f="ans"]`);if(nx){nx.focus();selB(+ip.dataset.i+1,{row:true})}else ip.blur()}}});
     epl.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delB(+b.dataset.del));
+    $("#newPin")&&($("#newPin").onclick=()=>{st.ed.sel=-1;render()});
+    epl.querySelectorAll("[data-col]").forEach(ip=>{const i=+ip.dataset.col;let first=true;
+      ip.oninput=()=>{if(first){snap();first=false}const b=c.boxes[i];b.col=ip.value;
+        f.querySelectorAll(`.edrg[data-i="${i}"]`).forEach(e=>e.style.borderColor=ip.value);const pb=f.querySelector(`.pb[data-i="${i}"]`);if(pb)pb.style.background=ip.value;
+        const nb=epl.querySelector(`[data-pick="${i}"]`);if(nb)nb.style.background=ip.value;ip.parentElement.style.setProperty("--c",ip.value);saveDecks()};
+      ip.onchange=()=>{first=true;render()}});
     // วาด / เลือก / ย้าย / ปรับขนาด
     const pt=e=>{const r=f.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
     let a=null,rb=null,dg=null;
@@ -879,7 +896,7 @@ function preview(txt){
   let d;try{d=normDeck(parseLoose(txt))}catch(e){toast(e.message+" ลองคัดลอกคำตอบของ AI ทั้งหมดอีกครั้ง หรือใช้ไฟล์ที่บันทึกจากเว็บนี้");return}
   pend=d;const n={occlusion:0,flow:0,basic:0};d.cards.forEach(c=>n[c.type]++);
   const fo=[...new Set(d.cards.map(fk))];
-  $("#pv").innerHTML=`<h3>${esc(d.name)}</h3><div class="ok">พร้อมนำเข้า ${d.cards.length} การ์ด</div><div class="sub">การ์ดรูป ${n.occlusion} · ถามตอบ ${n.basic} · ลำดับขั้น ${n.flow}${d.skipped?` · ข้ามที่อ่านไม่ได้ ${d.skipped}`:""}</div><div class="sub" style="margin-top:6px">หมวด: ${esc(fo.slice(0,6).join(", "))}${fo.length>6?" …":""}</div>${d.pdf?`<div class="sub" style="margin-top:6px">รูปในเด็คนี้มาจากไฟล์ <b>${esc(d.pdf.name)}</b> หลังนำเข้า เลือกไฟล์นี้ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง</div>`:""}<div class="sub" style="margin-top:8px"><b>ตรวจก่อนนำเข้า:</b> ติ๊กออกการ์ดหรือกล่องที่ไม่อยากได้ แตะกล่องบนรูปเพื่อเปิด/ปิด และแก้คำตอบในช่องได้เลย</div><div class="pvpdf" id="pvpdf" hidden><span>อยากเห็นรูปตอนตรวจ? เลือกไฟล์ PDF ของเลคเชอร์นี้</span><label class="btn alt" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" accept="application/pdf" id="pvFile" hidden></label></div><div class="rv" id="rv"></div>`;
+  $("#pv").innerHTML=`<h3>${esc(d.name)}</h3><div class="ok">พร้อมนำเข้า ${d.cards.length} การ์ด</div><div class="sub">การ์ดรูป ${n.occlusion} ใบ, ถามตอบ ${n.basic} ใบ, ลำดับขั้น ${n.flow} ใบ${d.skipped?` (ข้ามที่อ่านไม่ได้ ${d.skipped} ใบ)`:""}</div><div class="sub" style="margin-top:6px">หมวด: ${esc(fo.slice(0,6).join(", "))}${fo.length>6?" …":""}</div>${d.pdf?`<div class="sub" style="margin-top:6px">รูปในเด็คนี้มาจากไฟล์ <b>${esc(d.pdf.name)}</b> หลังนำเข้า เลือกไฟล์นี้ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง</div>`:""}<div class="sub" style="margin-top:8px"><b>ตรวจก่อนนำเข้า:</b> ติ๊กออกการ์ดหรือกล่องที่ไม่อยากได้ แตะกล่องบนรูปเพื่อเปิด/ปิด และแก้คำตอบในช่องได้เลย</div><div class="pvpdf" id="pvpdf" hidden><span>อยากเห็นรูปตอนตรวจ? เลือกไฟล์ PDF ของเลคเชอร์นี้</span><label class="btn alt" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" accept="application/pdf" id="pvFile" hidden></label></div><div class="rv" id="rv"></div>`;
   (d._pics?putPics(d._pics).catch(()=>0):Promise.resolve(0)).then(k=>{if(k)drawReview()});
   drawReview();showB(true);pvPdfRow();
   $("#pvFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!pend||!pend.pdf)return;
@@ -1090,12 +1107,12 @@ function tileDeck(d,showPath){
   const menu=d.demo?`<button type="button" data-a="dup">ทำสำเนาไปเป็นของฉัน</button>`
     :`<button type="button" data-a="edit">เปลี่ยนชื่อ / ย้ายโฟลเดอร์</button><button type="button" data-a="dup">ทำสำเนา</button><button type="button" data-a="share">แชร์เข้ากลุ่ม</button><button type="button" data-a="exp">บันทึกเป็นไฟล์</button><button type="button" class="dng" data-a="del">ลบเด็คนี้<small>กดเลิกทำได้ภายใน 7 วินาที</small></button>`;
   const img=n?d.cards.filter(x=>x.type==="occlusion").length:0;
-  return `<article class="tile dk" ${d.demo?"":`draggable="true" data-drag="${esc(d.id)}"`} style="--c:${col}"><button class="main" type="button" data-open="${esc(d.id)}"><span class="ic d">${DECK_SVG}</span><span class="tt"><b>${esc(d.name)}</b><span>${n} การ์ด${img?" · รูป "+img:""}${showPath&&c?" · "+esc(c.split("/").join(" › ")):""}</span>${n?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ยังไม่มีการ์ด</span>`}</span></button>
+  return `<article class="tile dk" ${d.demo?"":`draggable="true" data-drag="${esc(d.id)}"`} style="--c:${col}"><button class="main" type="button" data-open="${esc(d.id)}"><span class="ic d">${DECK_SVG}</span><span class="tt"><b>${esc(d.name)}</b><span>${n} การ์ด${img?`, รูป ${img}`:""}</span>${showPath&&c?`<span>ใน ${esc(c.split("/").join(" › "))}</span>`:""}${n?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ยังไม่มีการ์ด</span>`}</span></button>
   <details class="more"><summary aria-label="เมนูเด็ค ${esc(d.name)}">⋮</summary><div class="menu" data-m="${esc(d.id)}">${menu}</div></details></article>`;
 }
 function tileFold(p){
   const ds=mine().filter(d=>{const c=crs(d);return c&&inTree(c,p)}),due=ds.reduce((a,d)=>a+dueOf(d),0),sub=kids(p).length,m=fm(p);
-  return `<article class="tile fo2" data-drop="${esc(p)}" style="--c:${FCOL[m.c]}"><button class="main" type="button" data-fold="${esc(p)}">${icoBox(p,true)}<span class="tt"><b>${esc(leaf(p))}</b><span>${ds.length} เด็ค${sub?" · "+sub+" โฟลเดอร์ย่อย":""}</span>${ds.length?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ว่าง</span>`}</span></button>
+  return `<article class="tile fo2" data-drop="${esc(p)}" style="--c:${FCOL[m.c]}"><button class="main" type="button" data-fold="${esc(p)}">${icoBox(p,true)}<span class="tt"><b>${esc(leaf(p))}</b><span>${ds.length} เด็ค${sub?`, โฟลเดอร์ย่อย ${sub}`:""}</span>${ds.length?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ว่าง</span>`}</span></button>
   <details class="more"><summary aria-label="เมนูโฟลเดอร์ ${esc(leaf(p))}">⋮</summary><div class="menu" data-mf="${esc(p)}"><button type="button" data-a="editf">เปลี่ยนชื่อ สี และไอคอน</button><button type="button" data-a="subf">สร้างโฟลเดอร์ย่อย</button><button type="button" data-a="deckf">สร้างเด็คในโฟลเดอร์นี้</button><button type="button" class="dng" data-a="delf">ลบโฟลเดอร์<small>เด็คข้างในย้ายออกมา ไม่ถูกลบ</small></button></div></details></article>`;
 }
 function renderLib(){
