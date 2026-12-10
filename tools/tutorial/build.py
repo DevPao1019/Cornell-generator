@@ -5,7 +5,7 @@
 template.html คือแม่แบบเดิมของ skill (ภาษาจีน) สคริปต์นี้แปลป้ายเป็นไทย ใช้สีและฟอนต์ของ Study Kit
 ใส่แถบเมนูของเว็บ ซ่อนโหมดแก้ไข (เปิดได้ด้วย ?edit) และแทรกขั้นตอนจาก steps.js
 """
-import os, re
+import os, re, json, hashlib, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -51,13 +51,46 @@ header .back{display:inline-block;margin-top:8px;font-size:14px;color:var(--mute
 
 # ---------- ข้อความหัวหน้า ----------
 sub("<h1>__H1__</h1>", "<h1>วิธีใช้ Study Kit ทีละด่าน</h1>")
-sub("<p>__LEAD__</p>", "<p>กดเล่นแล้วดูทีละขั้น กดชื่อด่านด้านบนเพื่อข้ามไปด่านที่อยากดู กด F หรือปุ่มสี่เหลี่ยมเพื่อดูเต็มจอ</p>\n    <p class=\"mhint\">ดูบนมือถือ หมุนจอเป็นแนวนอนจะเห็นภาพชัดขึ้น</p>")
-sub("<p class=\"note\">__SOURCES__</p>", "<p class=\"note\">ภาพในวิดีโอวาดขึ้นใหม่ให้ดูง่าย ไม่ใช่ภาพหน้าจอจริง ปุ่มและชื่อเมนูตรงกับเว็บ ณ ตอนสร้าง</p>")
+sub("<p>__LEAD__</p>", "<p>กดเล่นแล้วดูทีละขั้น เปิดเสียงบรรยายได้ทั้งไทยและอังกฤษ กดชื่อด่านเพื่อข้ามไปดู กด F เพื่อดูเต็มจอ</p>\n    <p class=\"mhint\">ดูบนมือถือ หมุนจอเป็นแนวนอนจะเห็นภาพชัดขึ้น</p>")
+html = re.sub(r'\s*<details class="ref">.*?</details>', "", html, count=1, flags=re.S)
+assert "__SOURCES__" not in html
+
+# ---------- เสียงบรรยาย: id ของแต่ละประโยค (ข้อความเปลี่ยน id ก็เปลี่ยน) ----------
+dump = subprocess.run(["node", "-e", r"""
+const vm=require('vm'),fs=require('fs');const code=fs.readFileSync(process.argv[1],'utf8')+';JSON.stringify(STEPS.map(s=>({th:s.th.cap.map(c=>c[1]),en:s.en.cap.map(c=>c[1])})))';
+const ctx={location:{search:''},URLSearchParams,Math,JSON,String,Number,Object};process.stdout.write(vm.runInNewContext(code,ctx));
+""", os.path.join(HERE, "steps.js")], capture_output=True, text=True, check=True).stdout
+caps = json.loads(dump)
+def plain(h):
+    t = re.sub(r"<[^>]+>", "", h).replace("📎", "").replace("→", ", ")
+    return re.sub(r"\s+", " ", t).strip()
+LINES, VO = {}, []
+for st in caps:
+    row = {}
+    for lang in ("th", "en"):
+        ids = []
+        for c in st[lang]:
+            txt = plain(c); k = hashlib.sha1((lang + "|" + txt).encode()).hexdigest()[:12]
+            LINES[k] = {"lang": lang, "text": txt}; ids.append(k)
+        row[lang] = ids
+    VO.append(row)
+json.dump(LINES, open(os.path.join(ROOT, "api", "_tts_lines.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+steps = steps.replace("/* โหมดฝังในหน้าอื่น", "const VO=" + json.dumps(VO) + "; STEPS.forEach((s,i)=>s.vo=VO[i]);\n/* โหมดฝังในหน้าอื่น", 1)
 
 # ---------- แทรกขั้นตอน ----------
 a = html.index("/* ---------- 本动画专用")
 b = html.index("/* ---------- 播放器 ---------- */")
 html = html[:a] + steps + "\n\n" + html[b:]
+
+# ---------- ความเร็วเริ่มต้น 1× ----------
+sub('value="2" style="width:110px"', 'value="1" style="width:110px"')
+sub('<span id="speedv" class="tnum" style="min-width:2.6em">2.0×</span>', '<span id="speedv" class="tnum" style="min-width:2.6em">1.0×</span>')
+
+# ---------- แถบด่านแบบใหม่ ----------
+a = html.index("function buildStepper(){"); b = html.index("edInit(); buildStepper();")
+html = html[:a] + open(os.path.join(HERE, "stepper.js"), encoding="utf-8").read() + "\n" + html[b:]
+sub("</style>\n</head>", open(os.path.join(HERE, "extra.css"), encoding="utf-8").read() + "\n</style>\n</head>")
+sub("</body>\n</html>", "<script>\n" + open(os.path.join(HERE, "voice.js"), encoding="utf-8").read() + "\n</script>\n</body>\n</html>")
 
 # ---------- โหมดแก้ไข: ซ่อนไว้ เปิดได้ด้วย ?edit ----------
 sub('const PRISTINE = ', 'var EDOK=/[?&]edit\\b/.test(location.search); if(EDOK) document.documentElement.classList.add("edok");\nconst PRISTINE = ')
