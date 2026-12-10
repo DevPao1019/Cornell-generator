@@ -19,7 +19,6 @@
 .subs .st.on{background:var(--panel);border:1.5px solid var(--det);color:var(--ink)}
 .subs .st.done{color:var(--ink)}
 .stage{border-radius:22px;box-shadow:0 10px 30px rgba(34,48,107,.08)}
-svg#svg{background:radial-gradient(var(--grid) 1px,transparent 1.3px) 0 0/22px 22px}
 .player #vo,.player #lng{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--grid);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .player #vo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .player #vo.on{background:var(--det);border-color:var(--det);color:var(--panel)}
@@ -27,9 +26,20 @@ svg#svg{background:radial-gradient(var(--grid) 1px,transparent 1.3px) 0 0/22px 2
 .vonote{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--panel);font-size:13px;padding:6px 14px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8;white-space:nowrap}
 .vonote.on{opacity:.92}
 html.sk-embed .wrap{padding:6px 2px 10px;gap:10px;max-width:none}
-html.sk-embed header,html.sk-embed .lvs{display:none}
+html.sk-embed header,html.sk-embed .lvnav{display:none}
 html.sk-embed .stage{box-shadow:none;max-width:880px;margin:0 auto;width:100%}
 html.sk-embed .lvnav{max-width:880px;margin:0 auto;width:100%}
 html.sk-embed .sfoot .hint,html.sk-embed details.more{display:none}
 html.sk-embed .shead h2{font-size:19px}
 @media (max-width:560px){.lvb .lvt{font-size:13px}.lvb{padding-right:10px}.player #vo .lbl{display:none}}
+/* ปุ่มขั้นก่อน / ถัดไป อยู่ข้างหัวคลิป ไม่อยู่ในแถบล่าง */
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:34px}
+.snav{display:inline-flex;align-items:center;gap:8px}
+.snav button{width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid var(--grid);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.snav button:hover:not(:disabled){border-color:var(--det);background:var(--detbg)}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.snav .scount{font-size:13px;color:var(--muted);white-space:nowrap}
+.snav.one{display:none}
+.stage.is-fs .snav{display:none}
+.player .tnum{white-space:nowrap}

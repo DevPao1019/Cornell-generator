@@ -48,6 +48,8 @@
     var h1 = document.querySelector("h1"); if (!h1) return;
     var at = h1, nx = h1.nextElementSibling;
     if (nx && /^(P|DIV)$/.test(nx.tagName) && nx.textContent.length < 300 && !nx.querySelector("input,button,select,textarea,canvas")) at = nx;
+    /* หัวหน้าที่จัดเป็นแถว (เช่น Planner มีแท็บทางขวา): วางการ์ดใต้หัวทั้งแถว ไม่ให้แท็บถูกดันไปลอยด้านขวา */
+    var hd = h1.closest("header"); if (hd && hd.id !== "sk-nav" && /flex|grid/.test(getComputedStyle(hd).display)) at = hd;
     var ck = "sk.tut.closed:" + path0, closed = false; try { closed = localStorage.getItem(ck) === "1"; } catch (e) {}
     var d = document.createElement("details"); d.className = "sk-tut"; if (!closed) d.open = true;
     d.innerHTML = '<summary><span class="sk-tut-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19.5 12z" fill="currentColor"/></svg></span><b>ดูวิธีใช้หน้านี้</b><small>ภาพเคลื่อนไหว มีเสียงบรรยาย ไทย / English</small><span class="sk-tut-x">ซ่อน</span></summary><div class="sk-tut-box"></div>';

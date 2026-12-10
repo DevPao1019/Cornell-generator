@@ -36,9 +36,18 @@
       a.onerror=()=>{ if(aud!==a) return; aud=null; api=false; speakBrowser(text); };
       a.play().catch(e=>{ if(aud!==a) return; if(e&&e.name==="NotAllowedError"){ busy=false; pend=true; note(lang==="en"?"Tap anywhere to turn on sound":"แตะหน้าจอหนึ่งครั้งเพื่อเปิดเสียง"); } }); }
     else speakBrowser(text); }
+  // ปุ่มขั้นก่อน / ถัดไป: ย้ายจากแถบล่างมาไว้ข้างหัวคลิป ถ้ามีขั้นเดียว (เช่นที่ฝังในหน้า Planner) ไม่ต้องแสดง
+  const ix=$("idx"), row=document.createElement("div"), sn=document.createElement("div"), cnt=document.createElement("span");
+  row.className="srow"; sn.className="snav"; cnt.className="scount"; ix.parentNode.insertBefore(row,ix); row.appendChild(ix); row.appendChild(sn);
+  const pv=$("prev"), nx=$("next"); pv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'; nx.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  sn.append(pv,cnt,nx);
+  function head(){ const s=STEPS[cur], n=STEPS.length; sn.classList.toggle("one",n<2);
+    pv.setAttribute("aria-label",lang==="en"?"Previous step":"ขั้นก่อน"); nx.setAttribute("aria-label",lang==="en"?"Next step":"ขั้นถัดไป");
+    cnt.textContent=(lang==="en"?"Step ":"ขั้นที่ ")+(cur+1)+" / "+n;
+    if(!stage.classList.contains("is-fs")) ix.textContent=s.g+(s.hidden?(lang==="en"?" (hidden)":" (ซ่อนอยู่)"):""); }
   const _r=render; render=function(){
     if(voOn&&busy&&playing&&spokenStep===cur&&holdAt!=null&&t>holdAt-.05) t=Math.max(0,holdAt-.05);   // รอเสียงพูดจบก่อน
-    _r(); paintLevels(); if(lang==="en"){ const ix=$("idx"); if(ix.textContent.includes("ขั้นที่")) ix.textContent=ix.textContent.replace("ขั้นที่","Step"); }
+    _r(); paintLevels(); head();
     if(aud){ if(!playing&&!aud.paused) aud.pause(); else if(playing&&aud.paused&&busy&&!pend) aud.play().catch(()=>{}); }
     if(utt&&window.speechSynthesis){ if(!playing&&!speechSynthesis.paused) speechSynthesis.pause(); else if(playing&&speechSynthesis.paused) speechSynthesis.resume(); }
     if(voOn&&playing&&!pend){ const ci=capIdx(); if(spokenStep!==cur||ci!==spoken){ spoken=ci; spokenStep=cur; speak(cur,ci); } }
