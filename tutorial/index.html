@@ -265,7 +265,7 @@ function pat(){ if(document.getElementById("pdot")) return;
   const p1=el("pattern",{id:"pdot",width:10,height:10,patternUnits:"userSpaceOnUse"},defs); el("circle",{cx:5,cy:5,r:.9,fill:"var(--off)"},p1);
   const p2=el("pattern",{id:"pline",width:10,height:11,patternUnits:"userSpaceOnUse"},defs); el("line",{x1:0,y1:10.5,x2:10,y2:10.5,stroke:"var(--optbg)","stroke-width":1},p2);
   const p3=el("pattern",{id:"pgrid",width:11,height:11,patternUnits:"userSpaceOnUse"},defs); el("path",{d:"M11 0H0V11",fill:"none",stroke:"var(--grid)","stroke-width":.8},p3); }
-const PAPERS=[["creamdot","ครีมจุด","var(--paper)","pdot"],["cream","ครีมเรียบ","var(--paper)",null],["whitedot","ขาวจุด","var(--panel)","pdot"],["lines","เส้นบรรทัด","var(--panel)","pline"],["grid","ตาราง","var(--panel)","pgrid"],["plain","ขาวเรียบ","var(--panel)",null]];
+const PAPERS=[["creamdot","ครีมจุด","var(--paper)","pdot"],["cream","ครีมเรียบ","var(--paper)",null],["creamgrid","ครีมตาราง","var(--paper)","pgrid"],["whitedot","ขาวจุด","var(--panel)","pdot"],["lines","เส้นบรรทัด","var(--panel)","pline"],["grid","ขาวตาราง","var(--panel)","pgrid"],["plain","ขาวเรียบ","var(--panel)",null]];
 function paper(x,y,w,h,k,a){ pat(); const P=PAPERS.find(p=>p[0]===(k||"creamdot"));
   const g=el("g",a||{}); el("rect",{x,y,width:w,height:h,rx:4,fill:P[2],stroke:"var(--off)","stroke-width":1},g);
   if(P[3]) el("rect",{x:x+1,y:y+1,width:w-2,height:h-2,rx:3,fill:`url(#${P[3]})`},g); return g; }
@@ -338,8 +338,8 @@ const STEPS = [
 
 /* ===== 3 ===== */
 {g:"ด่าน 1 สรุปสไลด์", nm:"เลือกแบบ", title:"หน้า Prompt: เลือกแบบสรุป เลือกลายกระดาษ แล้วกดคัดลอก", key:"ชื่อวิชาและเลคเชอร์ไม่ต้องใส่ก็ได้ Claude อ่านจากสไลด์เอง", dur:15,
- cap:[[0,"เมนู <b>สร้าง</b> → <b>Prompt</b> มีให้เลือก 7 แบบ ใต้แต่ละแบบมีตัวอย่างหน้าตาให้ดูก่อน"],[4,"ชอบแบบไหนกดเลือก เช่น <b>สองสไลด์ต่อหน้า</b>"],[7,"เลือก<b>ลายกระดาษ</b>ได้ 6 แบบ ตัวอย่างเปลี่ยนตามทันที"],[11,"เสร็จแล้วกด <b>คัดลอก prompt</b> ไปใช้ในด่านถัดไป"]],
- note:"ชื่อแบบทั้ง 7 และลายกระดาษ 6 แบบตรงกับหน้า /prompts ตอนนี้ แบบ “ข้อสอบเก่า” “สรุปด่วนในแชท” และ “Flashcard” ไม่มีตัวเลือกลายกระดาษ เพราะไม่ได้ออกมาเป็นหน้ากระดาษ",
+ cap:[[0,"เมนู <b>สร้าง</b> → <b>Prompt</b> มีให้เลือก 7 แบบ ใต้แต่ละแบบมีตัวอย่างหน้าตาให้ดูก่อน"],[4,"ชอบแบบไหนกดเลือก เช่น <b>สองสไลด์ต่อหน้า</b>"],[7,"เลือก<b>ลายกระดาษ</b>ได้ 7 แบบ รวมครีมตาราง ตัวอย่างเปลี่ยนตามทันที"],[11,"เสร็จแล้วกด <b>คัดลอก prompt</b> ไปใช้ในด่านถัดไป"]],
+ note:"ชื่อแบบทั้ง 7 และลายกระดาษ 7 แบบตรงกับหน้า /prompts ตอนนี้ แบบ “ข้อสอบเก่า” “สรุปด่วนในแชท” และ “Flashcard” ไม่มีตัวเลือกลายกระดาษ เพราะไม่ได้ออกมาเป็นหน้ากระดาษ",
  draw(t){ drect(40,40,880,410,E(t,0,1.2),{r:14,"stroke-width":1.6}); if(t<.8) return;
    const o=E(t,.8,1.6); const g=el("g",{opacity:o}); el("line",{x1:40,y1:76,x2:920,y2:76,stroke:INK,"stroke-width":1.2},g); [0,1,2].forEach(i=>el("circle",{cx:62+i*16,cy:58,r:4.5,fill:"none",stroke:MU},g)); tx(130,63,"studykit / prompts",{"font-size":13,fill:MU,class:"mono"},g);
    const names=["สองสไลด์ต่อหน้า","แผนที่ Physiology","หนึ่งหัวข้อต่อหน้า","สรุปโรคหน้าเดียว","ข้อสอบเก่า","สรุปด่วนในแชท","Flashcard"];
@@ -347,15 +347,15 @@ const STEPS = [
    names.forEach((n,i)=>{ const k=E(t,1+i*.35,1.6+i*.35); if(k<=0) return; const x=64+(i%4)*136,y=98+Math.floor(i/4)*70;
      el("rect",{x,y:y+(1-k)*10,width:124,height:56,rx:10,fill:sel&&i===0?"var(--detbg)":"var(--panel)",stroke:sel&&i===0?PK:INK,"stroke-width":sel&&i===0?2.2:1.3,opacity:k}); tx(x+10,y+24+(1-k)*10,n,{"font-size":12,"font-weight":700,opacity:k}); el("line",{x1:x+10,y1:y+38,x2:x+90,y2:y+38,stroke:"var(--grid)","stroke-width":3,"stroke-linecap":"round",opacity:k}); });
    /* ตัวอย่างหน้า */
-   const pk=t<7.6?"creamdot":t<8.8?"lines":t<10?"grid":"lines"; const pv=E(t,1.6,2.6);
+   const pk=t<8.4?"creamdot":t<9.6?"lines":t<10.6?"grid":"creamgrid"; const pv=E(t,1.6,2.6);
    if(pv>0){ const pg=paper(640,98,250,176,pk,{opacity:pv}); const sl=slide(652,112,104); fg.lastChild.setAttribute("opacity",pv); slide(652,186,104); fg.lastChild.setAttribute("opacity",pv);
      [0,1].forEach(r=>{ el("line",{x1:790,y1:112+r*74,x2:790,y2:170+r*74,stroke:PK,"stroke-width":1,opacity:pv}); for(let j=0;j<4;j++) el("line",{x1:796,y1:120+r*74+j*12,x2:876-j*9,y2:120+r*74+j*12,stroke:INK,"stroke-width":1.2,opacity:pv*.7}); el("line",{x1:762,y1:118+r*74,x2:784,y2:118+r*74,stroke:PK,"stroke-width":1.2,opacity:pv}); });
      tx(765,292,"ตัวอย่างหน้าตา",{"text-anchor":"middle","font-size":12,fill:MU,opacity:pv}); }
    /* ลายกระดาษ */
-   const sw=E(t,6.5,7.3); if(sw>0){ tx(64,282,"ลายกระดาษของไฟล์",{"font-size":13,fill:MU,opacity:sw}); PAPERS.forEach((p,i)=>{ const x=64+i*92,on=p[0]===pk; paper(x,294,80,40,p[0],{opacity:sw}); if(on) el("rect",{x:x-3,y:291,width:86,height:46,rx:6,fill:"none",stroke:PK,"stroke-width":2.4,opacity:sw}); tx(x+40,352,p[1],{"text-anchor":"middle","font-size":12,opacity:sw,fill:on?PK:INK,"font-weight":on?700:400}); }); }
+   const sw=E(t,6.5,7.3); if(sw>0){ tx(64,282,"ลายกระดาษของไฟล์",{"font-size":13,fill:MU,opacity:sw}); PAPERS.forEach((p,i)=>{ const x=64+i*88,on=p[0]===pk; paper(x,294,76,40,p[0],{opacity:sw}); if(on) el("rect",{x:x-3,y:291,width:82,height:46,rx:6,fill:"none",stroke:PK,"stroke-width":2.4,opacity:sw}); tx(x+38,352,p[1],{"text-anchor":"middle","font-size":11.5,opacity:sw,fill:on?PK:INK,"font-weight":on?700:400}); }); }
    const cb=E(t,10.6,11.2); if(cb>0) btn(64,384,150,t>12.4?"คัดลอกแล้ว ✓":"คัดลอก prompt",t>12.2,{opacity:cb});
-   const [cx,cy]=mv(t,[[3,500,420],[4.6,140,128],[7.4,340,318],[8.4,340,318],[9.2,432,318],[10.2,432,318],[11.4,330,318],[12.1,140,398]]);
-   if(t>3) cursor(cx,cy,pulse(t,4.6)||pulse(t,8.4)||pulse(t,9.6)||pulse(t,11.0)||pulse(t,12.1)); }},
+   const [cx,cy]=mv(t,[[3,500,420],[4.6,140,128],[7.6,454,318],[8.4,454,318],[9.2,542,318],[9.6,542,318],[10.2,278,318],[10.6,278,318],[11.4,330,318],[12.1,140,398]]);
+   if(t>3) cursor(cx,cy,pulse(t,4.6)||pulse(t,8.4)||pulse(t,9.6)||pulse(t,10.6)||pulse(t,12.1)); }},
 
 /* ===== 4 ===== */
 {g:"ด่าน 1 สรุปสไลด์", nm:"วางใน Claude", title:"วาง prompt ใน Claude แนบ PDF สไลด์ แล้วรอรับไฟล์", key:"ผลที่ได้เป็นไฟล์ PDF จัดหน้าแล้ว เปิดอ่านได้เลย หรือโหลดไปจดต่อ", dur:14,
@@ -385,17 +385,17 @@ const STEPS = [
 
 /* ===== 6 ===== */
 {g:"ด่าน 2 ชีทจด", nm:"Generator", title:"Cornell Generator: ใส่ PDF แล้วได้ชีทที่มีช่องจดทุกสไลด์", key:"เลือกแบบหน้า ลายพื้น ขนาดกระดาษ แล้วดาวน์โหลด ไฟล์ไม่ถูกอัปโหลดไปไหน", dur:15,
- cap:[[0,"เมนู <b>สร้าง</b> → <b>ชีท Cornell</b> แล้วลาก PDF มาวาง"],[3.5,"แต่ละสไลด์ได้ช่อง <b>คำถาม</b> ซ้าย ช่อง <b>จด</b> ขวา และ <b>สรุป</b> ท้าย"],[7.5,"เปลี่ยนลายพื้นได้ 6 แบบ ภาพตัวอย่างเปลี่ยนตาม"],[11,"Brainstem 77 สไลด์ ได้ <b>39 หน้า</b> ทั้งหมดทำในเบราว์เซอร์ ไม่ส่งไฟล์ออก"]],
+ cap:[[0,"เมนู <b>สร้าง</b> → <b>ชีท Cornell</b> แล้วลาก PDF มาวาง"],[3.5,"แต่ละสไลด์ได้ช่อง <b>คำถาม</b> ซ้าย ช่อง <b>จด</b> ขวา และ <b>สรุป</b> ท้าย"],[7.5,"เปลี่ยนลายพื้นได้ 7 แบบ ภาพตัวอย่างเปลี่ยนตาม"],[11,"Brainstem 77 สไลด์ ได้ <b>39 หน้า</b> ทั้งหมดทำในเบราว์เซอร์ ไม่ส่งไฟล์ออก"]],
  note:"77 สไลด์ → 39 หน้า มาจากการทดสอบส่งออกจริงด้วยแบบ “2 สไลด์ + Cornell” หัวกระดาษ (วิชา / Lecture / วันที่) ปิดไว้เป็นค่าเริ่มต้น ติ๊กเปิดได้ถ้าอยากใส่",
  draw(t){ const dz=E(t,0,.8); el("rect",{x:50,y:70,width:220,height:150,rx:14,fill:"none",stroke:MU,"stroke-width":1.6,"stroke-dasharray":"6 6",opacity:dz}); tx(160,200,"ลากไฟล์มาวาง",{"text-anchor":"middle","font-size":13,fill:MU,opacity:dz});
    const fy=lerp(-60,110,E(t,.8,2.2)); if(t>.8) pdfIcon(140,fy,1,t>2.2?"77 สไลด์":"");
    if(t>2.2){ el("path",{d:"M290,150 C330,150 340,150 370,150",stroke:MU,"stroke-width":1.6,fill:"none","marker-end":"url(#ah)",opacity:E(t,2.2,2.8)}); }
-   const pk=t<8?"creamdot":t<9?"lines":t<10?"grid":"creamdot"; const pg=E(t,2.6,3.4);
+   const pk=t<8?"creamdot":t<9?"lines":t<10?"grid":"creamgrid"; const pg=E(t,2.6,3.4);
    if(pg>0){ paper(390,50,520,368,pk,{opacity:pg});
      [0,1].forEach(r=>{ const y=66+r*176; slide(406,y,250,E(t,3+r*.4,4.2+r*.4));
        const u=E(t,4+r*.6,6+r*.6); dpath(`M672,${y} V${y+150}`,u,{stroke:PK,"stroke-width":1.4}); dpath(`M672,${y+14} H896`,u,{stroke:PK,"stroke-width":1.4}); dpath(`M672,${y+150} H896`,u,{stroke:PK,"stroke-width":1.4});
        const lb=E(t,5+r*.6,6+r*.6); tx(678,y+10,"หัวข้อ",{"font-size":9,fill:PK,opacity:lb}); tx(678,y+28,"คำถาม",{"font-size":9,fill:MU,opacity:lb}); tx(740,y+28,"โน้ต",{"font-size":9,fill:MU,opacity:lb}); tx(678,y+164,"สรุป",{"font-size":9,fill:PK,"font-weight":700,opacity:lb}); dpath(`M732,${y+14} V${y+150}`,u,{stroke:PK,"stroke-width":1}); }); }
-   const sw=E(t,7.2,7.8); if(sw>0){ PAPERS.forEach((p,i)=>{ const x=50+(i%3)*74,y=250+Math.floor(i/3)*62; paper(x,y,64,40,p[0],{opacity:sw}); if(p[0]===pk) el("rect",{x:x-3,y:y-3,width:70,height:46,rx:6,fill:"none",stroke:PK,"stroke-width":2.2,opacity:sw}); tx(x+32,y+54,p[1],{"text-anchor":"middle","font-size":11,opacity:sw}); }); }
+   const sw=E(t,7.2,7.8); if(sw>0){ PAPERS.forEach((p,i)=>{ const x=50+(i%4)*56,y=240+Math.floor(i/4)*62; paper(x,y,48,36,p[0],{opacity:sw}); if(p[0]===pk) el("rect",{x:x-3,y:y-3,width:54,height:42,rx:6,fill:"none",stroke:PK,"stroke-width":2.2,opacity:sw}); tx(x+24,y+50,p[1],{"text-anchor":"middle","font-size":9.5,opacity:sw}); }); }
    const k=E(t,11,13); if(k>0){ tx(650,452,"หน้า",{"text-anchor":"end","font-size":14,fill:MU}); count(686,456,1+38*k,{"font-size":26}); tx(720,452,"/ 39",{"font-size":14,fill:MU,class:"mono"});
      btn(770,432,140,"ดาวน์โหลด PDF",t>13.2,{}); const lk=el("g",{opacity:E(t,12,12.8)}); el("rect",{x:56,y:420,width:14,height:12,rx:2,fill:"none",stroke:GN,"stroke-width":1.6},lk); el("path",{d:"M59,420 v-4 a4,4 0 0 1 8,0 v4",fill:"none",stroke:GN,"stroke-width":1.6},lk); tx(78,431,"ทำในเครื่อง ไม่อัปโหลด",{"font-size":13,fill:GN},lk); } }},
 

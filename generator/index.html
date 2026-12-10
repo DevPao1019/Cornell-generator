@@ -86,6 +86,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="row">
 <label class="opt"><input type="radio" name="bg" value="creamdot" checked>ครีมจุด</label>
 <label class="opt"><input type="radio" name="bg" value="cream">ครีมเรียบ</label>
+<label class="opt"><input type="radio" name="bg" value="creamgrid">ครีมตาราง</label>
 <label class="opt"><input type="radio" name="bg" value="whitedot">ขาวจุด</label>
 <label class="opt"><input type="radio" name="bg" value="lines">ขาวเส้นบรรทัด</label>
 <label class="opt"><input type="radio" name="bg" value="grid">ขาวตาราง</label>
@@ -173,13 +174,13 @@ function draw(cv, o, list, idx, total, slots) {
   // slots: when given (PDF export), slides are not painted into this canvas; their positions are pushed here in mm
   const W = cv.width, H = cv.height, u = mm => mm * W / o.pw, x = cv.getContext('2d');
   const [acc, soft, mid] = ACC[o.acc], F = o.font;
-  const cream = o.bg === 'creamdot' || o.bg === 'cream';
+  const cream = o.bg === 'creamdot' || o.bg === 'cream' || o.bg === 'creamgrid';
   x.fillStyle = cream ? '#fffdf6' : '#ffffff'; x.fillRect(0, 0, W, H);
   if (o.bg === 'creamdot' || o.bg === 'whitedot') {
     x.fillStyle = cream ? '#d9d3c4' : '#d6d6d6';
     for (let yy = u(4); yy < H; yy += u(6)) for (let xx = u(4); xx < W; xx += u(6)) { x.beginPath(); x.arc(xx, yy, u(.32), 0, 7); x.fill(); }
-  } else if (o.bg === 'grid') {
-    x.strokeStyle = '#ececf0'; x.lineWidth = u(.2); x.beginPath();
+  } else if (o.bg === 'grid' || o.bg === 'creamgrid') {
+    x.strokeStyle = cream ? '#e6dfcb' : '#ececf0'; x.lineWidth = u(.2); x.beginPath();
     for (let xx = u(5); xx < W; xx += u(5)) { x.moveTo(xx, 0); x.lineTo(xx, H); }
     for (let yy = u(5); yy < H; yy += u(5)) { x.moveTo(0, yy); x.lineTo(W, yy); }
     x.stroke();

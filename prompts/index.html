@@ -42,7 +42,9 @@ ul.rules{margin:6px 0 0;padding-left:1.3em;font-size:14px}ul.rules li{margin:4px
 .sh .r{display:flex;gap:6px;flex:1;min-height:0}
 .sh .sl{flex:none;width:44%;aspect-ratio:16/9;align-self:flex-start;border-radius:3px;background:linear-gradient(135deg,#d9e2f5,#eef1fa);position:relative;box-shadow:0 0 0 .7px #d6d0c2}
 .sh .sl b{position:absolute;left:2px;top:2px;background:#22306b;color:#fff;font:600 6px system-ui;padding:0 3px;border-radius:2px}
-.sh .sl i{position:absolute;left:12%;top:30%;width:76%;height:52%;border-radius:40% 40% 30% 30%;background:radial-gradient(circle at 50% 35%,#efcf9f 0 35%,#e3b97f 36% 60%,transparent 61%)}
+.sh .sl i{display:none}.sh .sl,.sh .ph{background:var(--fig-stem) center/contain no-repeat,#eaf0fb}.sh .ph{background:var(--fig-brain) center/contain no-repeat,#eaf0fb}.sh .nd{background:#e3e9f7;border-left:2px solid #22306b;border-radius:2px;padding:1px 4px;margin:0 0 1px}.sh .nd.hi{background:#ffe3ec;border-color:#c2185b}.sh .ar{color:#c2185b;text-align:center;line-height:.9;font-size:7px}
+.sh .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:auto}.sh .st3 div{border-radius:3px;background:#fff3c4;padding:2px 3px;text-align:center;line-height:1.2}.sh .st3 b{display:block;font-size:11px;color:#d32f2f}.sh .key{color:#d32f2f;font-weight:600}
+.sh .ph.st{background:var(--fig-stem) center/contain no-repeat,#eaf0fb}.sh .ph.les{background:var(--fig-les) center 58%/cover no-repeat,#eaf0fb}
 .sh .nt{flex:1;display:flex;gap:4px;min-width:0}
 .sh .cue{flex:none;width:30%;border-right:1px solid #c2185b;padding-right:3px;color:#c2185b;font-size:6.4px}
 .sh .tx{flex:1;min-width:0}.sh .tx p{margin:0 0 2px}
@@ -57,18 +59,19 @@ ul.rules{margin:6px 0 0;padding-left:1.3em;font-size:14px}ul.rules li{margin:4px
 .sh .msg{align-self:flex-end;background:#eef1fa;border-radius:6px;padding:2px 6px;max-width:80%}
 .sh .bot{background:#fff;border-radius:6px;padding:3px 5px;box-shadow:0 0 0 .7px #e3e6ef;flex:1;min-height:0;overflow:hidden}
 .sh code{font:6.2px/1.35 ui-monospace,monospace;white-space:pre;color:#22306b;display:block}
-.sh .im{position:relative;flex:1;border-radius:4px;background:radial-gradient(circle at 60% 50%,#f3d9b1 0 28%,transparent 29%),radial-gradient(circle at 42% 58%,#efcf9f 0 24%,transparent 25%),linear-gradient(#fbf6ea,#f4ecd9)}
-.sh .bx{position:absolute;height:9%;border-radius:1px;background:#22306b}.sh .bx.ac{background:#ffe58a;outline:1.2px solid #c2185b}
+.sh .im{position:relative;flex:none;width:100%;aspect-ratio:16/9;align-self:center;border-radius:4px;background:var(--fig-bare) center/contain no-repeat,#eaf0fb}
+.sh .bx{position:absolute;height:11%;border-radius:1px;background:#22306b}.sh .bx.ac{background:#ffe58a;outline:1.2px solid #c2185b}
 .sum2{background:var(--tint2);border-radius:14px;padding:12px 14px;font-size:14px}
 .sum2 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px}.sum2 dt{color:var(--soft);font-size:13px}.sum2 dd{margin:0;color:var(--dark)}
 .sum2 ul{margin:8px 0 0;padding-left:1.1em}.sum2 li{margin:3px 0}
-.pap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}@media(max-width:420px){.pap{grid-template-columns:repeat(2,1fr)}}
+.pap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}@media(max-width:480px){.pap{grid-template-columns:repeat(2,1fr)}}
 .pap label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;cursor:pointer;padding:6px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card,#fff)}
 .pap label:has(input:checked){border-color:var(--pink);background:var(--pk);color:var(--dark)}
 .pap input{position:absolute;opacity:0;pointer-events:none}.pap label:has(input:focus-visible){outline:2px solid var(--pink);outline-offset:2px}
 .pap i{display:block;width:100%;height:30px;border-radius:5px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .p-creamdot{background:#fffef9 radial-gradient(#d9d2c0 .8px,transparent .9px) 0 0/7px 7px!important}
 .p-cream{background:#fffaee!important}
+.p-creamgrid{background:linear-gradient(#e6dfcb .6px,transparent .7px) 0 0/8px 8px,linear-gradient(90deg,#e6dfcb .6px,transparent .7px) 0 0/8px 8px,#fffdf6!important}
 .p-whitedot{background:#fff radial-gradient(#cfd3dc .8px,transparent .9px) 0 0/7px 7px!important}
 .p-lines{background:#fff repeating-linear-gradient(transparent 0 8px,#dde4f0 8px 8.7px)!important}
 .p-grid{background:linear-gradient(#e3e8f1 .6px,transparent .7px) 0 0/8px 8px,linear-gradient(90deg,#e3e8f1 .6px,transparent .7px) 0 0/8px 8px,#fff!important}
@@ -104,9 +107,10 @@ details.opt{margin-top:10px;border:1.5px dashed var(--line);border-radius:12px;p
       <div class="pap" role="radiogroup" aria-label="ลายกระดาษ">
         <label><input type="radio" name="pap" value="creamdot" checked><i class="p-creamdot"></i>ครีมจุด</label>
         <label><input type="radio" name="pap" value="cream"><i class="p-cream"></i>ครีมเรียบ</label>
+        <label><input type="radio" name="pap" value="creamgrid"><i class="p-creamgrid"></i>ครีมตาราง</label>
         <label><input type="radio" name="pap" value="whitedot"><i class="p-whitedot"></i>ขาวจุด</label>
         <label><input type="radio" name="pap" value="lines"><i class="p-lines"></i>เส้นบรรทัด</label>
-        <label><input type="radio" name="pap" value="grid"><i class="p-grid"></i>ตาราง</label>
+        <label><input type="radio" name="pap" value="grid"><i class="p-grid"></i>ขาวตาราง</label>
         <label><input type="radio" name="pap" value="plain"><i class="p-plain"></i>ขาวเรียบ</label>
       </div><div class="sub" style="margin-top:4px;font-size:13px">ตัวอย่างด้านบนเปลี่ยนตาม และ prompt จะบอก Claude ให้ใช้ลายนี้</div></div>
     <details class="opt" id="names"><summary>ใส่ชื่อวิชา / เลคเชอร์ (ไม่บังคับ)</summary>
@@ -167,7 +171,7 @@ const HUMAN=`วิธีเขียน (ต้องอ่านแล้ว�
 
 ตัวอย่างที่ไม่ดี: "โดยสรุป ADH มีบทบาทสำคัญอย่างยิ่งในการควบคุมสมดุลน้ำของร่างกาย ซึ่งช่วยให้ไตสามารถดูดกลับน้ำได้อย่างมีประสิทธิภาพ"
 ตัวอย่างที่ดี: "ADH ทำให้ collecting duct ดูดน้ำกลับเยอะขึ้น เพราะมันสั่งให้ aquaporin-2 ไปอยู่ที่ผิวเซลล์ ปัสสาวะเลยเข้มข้นขึ้น"`;
-const PAPER={creamdot:"กระดาษสีครีม (#fffdf6) มีจุดสีเทาอ่อนเป็นตารางจุด",cream:"กระดาษสีครีมเรียบ (#fffaee) ไม่มีลาย",whitedot:"กระดาษขาวมีจุดสีเทาอ่อนเป็นตารางจุด",lines:"กระดาษขาวมีเส้นบรรทัดสีฟ้าจางๆ",grid:"กระดาษขาวมีตารางสี่เหลี่ยมเส้นจางๆ",plain:"กระดาษขาวเรียบ ไม่มีลาย"};
+const PAPER={creamdot:"กระดาษสีครีม (#fffdf6) มีจุดสีเทาอ่อนเป็นตารางจุด",cream:"กระดาษสีครีมเรียบ (#fffaee) ไม่มีลาย",creamgrid:"กระดาษสีครีม (#fffdf6) มีตารางสี่เหลี่ยมเส้นสีครีมเข้มจางๆ ช่องละ 5 มม.",whitedot:"กระดาษขาวมีจุดสีเทาอ่อนเป็นตารางจุด",lines:"กระดาษขาวมีเส้นบรรทัดสีฟ้าจางๆ",grid:"กระดาษขาวมีตารางสี่เหลี่ยมเส้นจางๆ",plain:"กระดาษขาวเรียบ ไม่มีลาย"};
 const paper=o=>PAPER[o.pap]||PAPER.creamdot;
 const LOOK=o=>`หน้าตาของไฟล์
 - ฟอนต์ลายมือ Mali (ถ้ายังไม่มีให้ติดตั้งด้วย npm install @fontsource/mali) บน${paper(o)} หมึกสีน้ำเงินเข้ม
@@ -328,22 +332,58 @@ ${HUMAN}
 ];
 
 /* ---------- ตัวอย่างหน้าตา (วาดด้วย HTML ไม่ใช่ผลจริง) ---------- */
+/* ภาพสมองลายเส้นสีสำหรับตัวอย่าง: วาดเป็น SVG แล้วใส่เป็นพื้นหลังของกล่องสไลด์จำลอง */
+(function(){
+  const pill=(x,y,w,t,right)=>`<rect x="${x}" y="${y-4.5}" width="${w}" height="9" rx="4.5" fill="#fff" stroke="#22306b" stroke-width=".6"/><text x="${x+w/2}" y="${y+2.2}" font-size="5.6" font-weight="700" text-anchor="middle" fill="#22306b" font-family="sans-serif">${t}</text>`;
+  const ld=(x1,y1,x2,y2)=>`<path d="M${x1},${y1} L${x2},${y2}" stroke="#22306b" stroke-width=".6" fill="none"/><circle cx="${x1}" cy="${y1}" r="1.1" fill="#c2185b"/>`;
+  const stem=(m)=>{
+    let g=`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6edfb"/><stop offset="1" stop-color="#f4f7fd"/></linearGradient></defs><rect width="160" height="90" fill="url(#bg)"/>`;
+    g+=`<path d="M62,6 Q80,0 98,6 L96,26 Q80,30 64,26Z" fill="#f0c9a8" stroke="#cf9b78" stroke-width=".6"/><path d="M80,8 V26" stroke="#cf9b78" stroke-width=".6"/>`;
+    g+=`<path d="M56,26 Q80,20 104,26 Q113,40 104,55 Q80,61 56,55 Q47,40 56,26Z" fill="#e8a58c" stroke="#c97a62" stroke-width=".7"/>`;
+    for(let i=0;i<5;i++) g+=`<path d="M${53+i*2},${32+i*5} Q80,${28+i*5} ${107-i*2},${32+i*5}" fill="none" stroke="#d98c72" stroke-width=".6"/>`;
+    g+=`<path d="M80,29 V52" stroke="#c97a62" stroke-width=".9"/>`;
+    g+=`<path d="M64,57 Q80,61 96,57 L92,88 L68,88Z" fill="#f2c6b0" stroke="#cf9b78" stroke-width=".6"/>`;
+    g+=`<path d="M74.5,60 L77.5,88 L80,88 L80,60Z M85.5,60 L82.5,88 L80,88 L80,60Z" fill="#f9e0cf" stroke="#d9a08a" stroke-width=".5"/>`;
+    g+=`<ellipse cx="68.5" cy="72" rx="3.4" ry="6.4" fill="#e2a891" stroke="#c98a74" stroke-width=".5"/><ellipse cx="91.5" cy="72" rx="3.4" ry="6.4" fill="#e2a891" stroke="#c98a74" stroke-width=".5"/>`;
+    g+=`<path d="M105,50 Q112,52 118,56 M55,50 Q48,52 42,56 M104,54 Q110,58 116,62 M56,54 Q50,58 44,62" fill="none" stroke="#e0b100" stroke-width="1.6" stroke-linecap="round"/>`;
+    g+=`<path d="M80,27 L84,33 M80,27 L76,33" stroke="#e0b100" stroke-width="1.4" stroke-linecap="round"/>`;
+    if(m==="les") g+=`<path d="M73,58 Q80,64 87,58 L86,88 L74,88Z" fill="#d32f2f" opacity=".55"/><ellipse cx="68.5" cy="72" rx="4" ry="7" fill="none" stroke="#d32f2f" stroke-width="1" stroke-dasharray="2 1.4"/>`;
+    if(m==="lab"||m==="bare"){
+      const L=m==="lab";
+      g+=ld(62,16,36,16)+ld(57,40,36,40)+ld(66,72,36,74)+ld(108,52,124,52)+ld(82,80,124,80);
+      if(L) g+=pill(6,16,30,"Midbrain")+pill(6,40,30,"Pons")+pill(6,74,30,"Olive")+pill(124,52,32,"CN VII–VIII")+pill(124,80,30,"Pyramid");
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
+  };
+  const brain=()=>{
+    let g=`<rect width="160" height="90" fill="#f1f5fc"/><clipPath id="c"><path d="M30,48 C22,30 40,10 75,8 C112,6 138,22 136,48 C134,60 120,64 108,62 L98,62 C92,70 70,68 62,62 C48,66 34,60 30,48Z"/></clipPath>`;
+    g+=`<g clip-path="url(#c)"><rect width="160" height="90" fill="#bfe3c6"/><polygon points="0,0 78,0 86,34 62,46 0,46" fill="#f7c9c0"/><polygon points="78,0 112,0 112,34 86,34" fill="#f7e1a8"/><polygon points="112,0 160,0 160,70 112,50" fill="#b9d9f2"/><path d="M76,8 L86,34 M62,46 L104,38" stroke="#fff" stroke-width="1.4" fill="none"/>`;
+    for(let i=0;i<7;i++) g+=`<path d="M${40+i*14},${14+(i%3)*6} q6,6 12,0" stroke="#fff" stroke-opacity=".6" fill="none" stroke-width=".8"/>`;
+    g+=`</g><path d="M30,48 C22,30 40,10 75,8 C112,6 138,22 136,48 C134,60 120,64 108,62 L98,62 C92,70 70,68 62,62 C48,66 34,60 30,48Z" fill="none" stroke="#a9826a" stroke-width=".9"/>`;
+    g+=`<ellipse cx="118" cy="68" rx="17" ry="9" fill="#d9c4ee" stroke="#a58ac6" stroke-width=".7"/><path d="M104,66 q14,5 28,0 M106,70 q12,5 24,0" fill="none" stroke="#a58ac6" stroke-width=".5"/>`;
+    g+=`<path d="M86,60 L98,62 L102,86 L90,88Z" fill="#e8a58c" stroke="#c97a62" stroke-width=".7"/>`;
+    [[48,28,"1"],[84,50,"2"],[96,76,"3"]].forEach(([x,y,n])=>g+=`<circle cx="${x}" cy="${y}" r="5" fill="#c2185b" stroke="#fff" stroke-width="1"/><text x="${x}" y="${y+2.2}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#fff" font-family="sans-serif">${n}</text>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
+  };
+  const u=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`, st=document.documentElement.style;
+  st.setProperty("--fig-stem",u(stem("lab")));st.setProperty("--fig-bare",u(stem("bare")));st.setProperty("--fig-les",u(stem("les")));st.setProperty("--fig-brain",u(brain()));
+})();
 const slideBox=n=>`<div class="sl"><b>S${n}</b><i></i></div>`;
 const noteRow=(o,n,cue,body,sum)=>`<div class="r">${slideBox(n)}<div class="nt">${o.cornell?`<div class="cue">${cue.map(q=>`<div>${q}</div>`).join("")}</div>`:""}<div class="tx">${body}${sum?`<div class="sum">${sum}</div>`:""}</div></div></div>`;
 const SHOW={
 two:{pages:o=>[[`<h5><span>ผิวด้านหน้า (Anterior surface)</span></h5>
 ${noteRow(o,8,["ร่องไหนแบ่ง pons กับ medulla?","CN ไหนออกจากร่องนี้?"],`<p><span class="lb">จำ</span> <em>Pontomedullary sulcus</em> เป็นเส้นแบ่ง pons กับ medulla</p><p>CN VI, VII, VIII ออกตรงร่องนี้ เรียงจากในไปนอก</p>`,"ร่องเดียว ออก 3 เส้น")}
 ${noteRow(o,9,["Pyramid อยู่ตรงไหน?","Olive ติดกับร่องอะไร?"],`<p>Pyramid อยู่ข้าง anterior median fissure</p><p><span class="lb">สังเกต</span> Olive อยู่ระหว่าง preolivary กับ postolivary sulcus</p>`,"")}`,"หน้าโน้ต: สองสไลด์ต่อหน้า"],
-[`<h5><span>Atlas: รูปที่ต้องดูให้ออก</span></h5><div class="grid" style="grid-template-columns:repeat(3,1fr)">${["Anterior view","Rhomboid fossa","Section: open medulla"].map((t,i)=>`<div class="cell"><div class="ph" style="height:52%"></div><b>${t}</b><div>ดูตรง label หลัก 3 จุด</div><div style="color:#5b6488">S${[8,21,60][i]}</div></div>`).join("")}</div><table><tr><th>สับสนง่าย</th><th>ต่างกันตรง</th></tr><tr><td>Medial lemniscus</td><td>สัมผัสละเอียด ข้ามที่ medulla</td></tr><tr><td>Spinothalamic tr.</td><td>ปวด อุณหภูมิ ข้ามที่ไขสันหลัง</td></tr></table>`,"ท้ายเล่ม: Atlas และตารางเทียบ"]],
+[`<h5><span>Atlas: รูปที่ต้องดูให้ออก</span></h5><div class="grid" style="grid-template-columns:repeat(3,1fr)">${["Anterior view","Rhomboid fossa","Section: open medulla"].map((t,i)=>`<div class="cell"><div class="ph${i?"":" st"}" style="height:52%"></div><b>${t}</b><div>ดูตรง label หลัก 3 จุด</div><div style="color:#5b6488">S${[8,21,60][i]}</div></div>`).join("")}</div><table><tr><th>สับสนง่าย</th><th>ต่างกันตรง</th></tr><tr><td>Medial lemniscus</td><td>สัมผัสละเอียด ข้ามที่ medulla</td></tr><tr><td>Spinothalamic tr.</td><td>ปวด อุณหภูมิ ข้ามที่ไขสันหลัง</td></tr></table>`,"ท้ายเล่ม: Atlas และตารางเทียบ"]],
  sum:{file:"PDF แนวนอน A4",len:"ประมาณครึ่งหนึ่งของจำนวนสไลด์ + ท้ายเล่ม 2–4 หน้า",best:"อ่านทวนทั้งเลคเชอร์ เห็นสไลด์คู่กับโน้ต",pts:["เห็นรูปสไลด์จริงข้างโน้ตทุกหน้า","ท้ายเล่มมีรูปใหญ่ ตารางเทียบ และโจทย์เคส","ติ๊ก Cornell แล้วมีคอลัมน์คำถามไว้ปิดทวน"]}},
-physio:{pages:()=>[[`<h5><span>ภาพรวม: Brainstem ทำอะไรบ้าง</span></h5><div class="r"><div class="sl" style="width:52%"><i></i></div><div class="tx"><div class="box"><b>สมการ/หลักใหญ่</b><br>ทางขึ้น ↑ sensory<br>ทางลง ↓ motor</div><p>① Corticospinal ลงผ่าน pyramid</p><p>② Medial lemniscus ข้ามที่ medulla</p><p>③ CN III–XII มี nucleus ใน brainstem</p><p><span class="num">10</span> คู่ CN ออกจาก brainstem</p></div></div>`,"หน้า 1: ภาพรวมระบบ"],
-[`<h5><span>กลไก: Sensory decussation</span></h5><div class="r"><div class="sl" style="width:42%"><i></i></div><div class="tx"><p>Dorsal column</p><p>↓</p><p>Gracile/Cuneate nucleus</p><p>↓ internal arcuate fiber</p><p>Medial lemniscus (ข้ามฝั่ง)</p><div class="box"><b>ทำไม</b> รอยโรคเหนือจุดข้าม เสียฝั่งตรงข้าม</div><div class="box"><b>ระวัง</b> อย่าสลับกับ pyramidal decussation</div></div></div>`,"หน้ากลไก: แผนภาพ + สายเหตุผล"]],
+physio:{pages:()=>[[`<h5><span>ภาพรวม: Brainstem ทำอะไรบ้าง</span></h5><div class="r"><div class="sl" style="width:52%"><i></i></div><div class="tx"><div class="box"><b>สมการ/หลักใหญ่</b><br>ทางขึ้น ↑ sensory<br>ทางลง ↓ motor</div><p>① Corticospinal ลงผ่าน pyramid</p><p>② Medial lemniscus ข้ามที่ medulla</p><p>③ CN III–XII มี nucleus ใน brainstem</p></div></div><div class="st3"><div><b>10</b>คู่ CN ออกจาก brainstem</div><div><b>3</b>ส่วน Midbrain, Pons, Medulla</div><div><b>2</b>ทางหลัก ขึ้น sensory ลง motor</div></div>`,"หน้า 1: ภาพรวมระบบ"],
+[`<h5><span>กลไก: Sensory decussation</span></h5><div class="r"><div class="sl" style="width:42%"><i></i></div><div class="tx"><div class="nd">Dorsal column</div><div class="ar">▼</div><div class="nd">Gracile/Cuneate nucleus</div><div class="ar">▼ internal arcuate fiber</div><div class="nd hi">Medial lemniscus (ข้ามฝั่ง)</div><div class="box"><b>ทำไม</b> รอยโรคเหนือจุดข้าม เสียฝั่งตรงข้าม</div><div class="box"><b>ระวัง</b> อย่าสลับกับ pyramidal decussation</div></div></div>`,"หน้ากลไก: แผนภาพ + สายเหตุผล"]],
  sum:{file:"PDF แนวนอน A4",len:"หนึ่งหน้าต่อหนึ่งกลไก + หน้าทดสอบ + เฉลย",best:"วิชา physiology ที่มีกลไก สมการ และตัวเลข",pts:["ภาพรวมระบบหน้าเดียว มีตัวเลขสำคัญ","ทุกกลไกมีช่อง ทำไม และ ระวัง","มีโจทย์ 15–20 ข้อ และแผนทวนวันที่ 1, 3, 7, 21"]}},
 topic:{pages:o=>[[`<h5><span>สารบัญหัวข้อ</span></h5><table><tr><th>#</th><th>หัวข้อ</th><th>สไลด์</th></tr>${[["1","Topography","S6–S9"],["2","Anterior surface","S10–S14"],["3","Posterior surface / Rhomboid fossa","S15–S27"],["4","Sections: medulla","S54–S61"],["5","Sections: pons","S62–S66"],["6","Sections: midbrain","S67–S72"]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`,"หน้าแรก: สารบัญ"],
 [`<h5><span>3. Posterior surface</span></h5><div class="r"><div class="grid" style="grid-template-columns:repeat(3,1fr);width:46%;flex:none">${[15,17,21,24,25,27].map(n=>`<div class="sl" style="width:auto;min-height:14px">${`<b>S${n}</b>`}</div>`).join("")}</div><div class="nt">${o.cornell?`<div class="cue"><div>Facial colliculus เกิดจากอะไร?</div><div>Obex อยู่ตรงไหน?</div></div>`:""}<div class="tx"><p>Rhomboid fossa คือพื้น 4th ventricle</p><p>Medial eminence, Facial colliculus, Hypoglossal/Vagal trigone เรียงลงมา</p><p class="lb">★ ต้องรู้</p><p>Facial colliculus นูนเพราะ CN VII วนรอบ abducens nucleus</p></div></div></div>`,"หน้าหัวข้อ: สไลด์ทั้งกลุ่ม + โน้ตรวม"]],
  sum:{file:"PDF แนวนอน A4",len:"ประมาณ 1 หน้าต่อ 2–9 สไลด์",best:"เลคเชอร์ยาว อยากเห็นเป็นก้อนหัวข้อ",pts:["หน้าแรกเป็นสารบัญ บอกช่วงสไลด์","ซ้ายเห็นสไลด์ทั้งหัวข้อพร้อมกัน","ทุกหัวข้อปิดด้วย ★ ต้องรู้"]}},
-disease:{pages:()=>[[`<h5><span>Clinical: Brainstem lesions</span> <span style="font-weight:400;color:#5b6488">* = อาจารย์เน้น</span></h5><div class="grid" style="grid-template-columns:repeat(3,1fr)">${["*Medial medullary syndrome","*Lateral medullary (Wallenberg)","Weber syndrome","Benedikt syndrome","Locked-in","Millard-Gubler"].map((t,i)=>`<div class="cell ${t[0]==="*"?"red":""}"><div class="ph"></div><b>${t}</b><div>สาเหตุ: อุดตัน ${["ASA","PICA","PCA","PCA","Basilar","AICA"][i]}</div></div>`).join("")}</div>`,"ทั้งหมดอยู่ในหน้าเดียว"],
-[`<h5><span>ขยายหนึ่งช่อง</span></h5><div class="cell red" style="flex:1"><div class="ph" style="height:30%"></div><b>*Lateral medullary syndrome (Wallenberg)</b><p style="margin:0">สาเหตุ: PICA หรือ vertebral a. อุดตัน</p><p style="margin:0">เสีย: spinal trigeminal ↓ ปวดหน้าฝั่งเดียวกัน</p><p style="margin:0">spinothalamic ↓ ปวดตัวฝั่งตรงข้าม</p><p style="margin:0"><em>Horner</em> ฝั่งเดียวกัน, กลืนลำบาก</p></div>`,"แต่ละช่อง: รูป + สาเหตุ + กลไกสั้น"]],
+disease:{pages:()=>[[`<h5><span>Clinical: Brainstem lesions</span> <span style="font-weight:400;color:#5b6488">* = อาจารย์เน้น</span></h5><div class="grid" style="grid-template-columns:repeat(3,1fr)">${["*Medial medullary syndrome","*Lateral medullary (Wallenberg)","Weber syndrome","Benedikt syndrome","Locked-in","Millard-Gubler"].map((t,i)=>`<div class="cell ${t[0]==="*"?"red":""}"><div class="ph les"></div><b>${t}</b><div>สาเหตุ: อุดตัน ${["ASA","PICA","PCA","PCA","Basilar","Basilar"][i]}</div><div class="key">${["ลิ้นเบี้ยวฝั่งเดียวกัน","Horner และกลืนลำบาก","CN III เสีย แขนขาอ่อนแรงฝั่งตรงข้าม","CN III เสีย สั่นฝั่งตรงข้าม","ขยับได้แต่ตา","CN VI, VII เสีย แขนขาอ่อนแรงฝั่งตรงข้าม"][i]}</div></div>`).join("")}</div>`,"ทั้งหมดอยู่ในหน้าเดียว"],
+[`<h5><span>ขยายหนึ่งช่อง</span></h5><div class="cell red" style="flex:1"><div class="ph les" style="height:50%;background-size:contain;background-position:center"></div><b>*Lateral medullary syndrome (Wallenberg)</b><p style="margin:0">สาเหตุ: PICA หรือ vertebral a. อุดตัน</p><p style="margin:0">เสีย: spinal trigeminal ↓ ปวดหน้าฝั่งเดียวกัน</p><p style="margin:0">spinothalamic ↓ ปวดตัวฝั่งตรงข้าม</p><p style="margin:0"><em>Horner</em> ฝั่งเดียวกัน, กลืนลำบาก</p></div>`,"แต่ละช่อง: รูป + สาเหตุ + กลไกสั้น"]],
  sum:{file:"PDF A4 แนวนอน 1 หน้า",len:"1 หน้า",best:"ทวนส่วน clinical ก่อนสอบ ดูทุกโรคในครั้งเดียว",pts:["ช่องละโรค มีรูปจากสไลด์","โรคที่อาจารย์เน้นมีกรอบแดงและ *","ตัวเลขสีแดง ไฮไลต์คำสำคัญ"]}},
 codex:{pages:()=>[[`<div class="msg">หาข้อสอบเก่าที่ออกจาก Brainstem</div><div class="bot"><table><tr><th>ข้อ</th><th>โจทย์ย่อ</th><th>ตอบ</th><th>สไลด์</th><th>มั่นใจ</th></tr><tr><td>12</td><td>รอยโรค medial medulla เสียอะไร</td><td>C. ลิ้นเบี้ยวฝั่งเดียวกัน</td><td>S60</td><td>แน่ใจ</td></tr><tr><td>27</td><td>Facial colliculus เกิดจาก</td><td>A. CN VII วนรอบ VI</td><td>S24</td><td>แน่ใจ</td></tr><tr><td>41</td><td>Obex อยู่ระดับ</td><td>B. closed/open medulla</td><td>S30</td><td>ไม่แน่ใจ</td></tr></table></div>`,"ตารางในแชท"],
 [`<div class="bot"><b>สไลด์ที่ออกบ่อย</b><p>S60 Caudal open medulla (4 ข้อ)</p><p>S24 Rhomboid fossa (3 ข้อ)</p><p>S71 Rostral midbrain (2 ข้อ)</p><b>ข้อที่ต้องเช็กเพิ่ม</b><p>ข้อ 41 ไม่มีเฉลย เดาจาก S30</p></div>`,"ท้ายคำตอบ: สไลด์ที่ออกบ่อย"]],
@@ -364,7 +404,7 @@ deck:{pages:()=>[[`<div class="bot"><code>{
    "hide":[2],"src":"S57"}
  ]
 }</code></div>`,"ไฟล์ .deck.json จาก Claude"],
-[`<div class="im"><span class="bx" style="left:58%;top:20%;width:30%"></span><span class="bx ac" style="left:58%;top:42%;width:26%"></span><span class="bx" style="left:6%;top:62%;width:28%"></span></div><div class="box"><b>Q</b> ทำไม Facial colliculus นูน <span style="float:right;color:#c2185b">S24</span></div>`,"วางในหน้า Flashcards แล้วทวนได้เลย"]],
+[`<div class="im"><span class="bx" style="left:3%;top:34.5%;width:22%"></span><span class="bx ac" style="left:77%;top:54%;width:22%"></span><span class="bx" style="left:3%;top:77%;width:22%"></span></div><div class="box"><b>Q</b> ทำไม Facial colliculus นูน <span style="float:right;color:#c2185b">S24</span></div>`,"วางในหน้า Flashcards แล้วทวนได้เลย"]],
  sum:{file:".deck.json (ข้อความ JSON)",len:"15–40 การ์ด",best:"ทำการ์ดทวนแบบเว้นระยะในหน้า Flashcards",pts:["การ์ดถามทำไม และการ์ดลำดับขั้น","ทุกการ์ดมีเลขสไลด์","การ์ดรูปทำในหน้า Flashcards ด้วยปุ่มสร้าง prompt การ์ดรูป"]}}
 };
 function renderShow(t,o){
