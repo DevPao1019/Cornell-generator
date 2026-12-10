@@ -128,6 +128,8 @@ input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 1
 .etb .seg{margin:0}.seg button{display:inline-flex;align-items:center;gap:6px}.seg svg{width:18px;height:18px}
 .eg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}@media(max-width:960px){.eg{grid-template-columns:1fr}}
 .ecol .hint{margin-bottom:6px;min-height:22px}
+.zw{overflow:auto;max-height:78vh;border-radius:10px;overscroll-behavior:contain}.zw .fig.ed{border-radius:0;box-shadow:none}.zw.z .fig.ed{touch-action:pan-x pan-y pinch-zoom}.zc{display:inline-flex;align-items:center;gap:4px}.zc button{min-width:34px}.zc output{min-width:44px;text-align:center;font-size:13px;font-weight:600;color:var(--soft)}
+.psz{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}.psz input{width:140px;accent-color:var(--pink)}
 .fig.ed{max-width:none;margin:0;cursor:crosshair}.fig.ed.m-pin{cursor:copy}
 .eb{position:absolute;border:2px solid var(--pink);background:rgba(194,24,91,.14);border-radius:3px;cursor:move;touch-action:none}
 .eb.fix{border-color:var(--ink);background:repeating-linear-gradient(45deg,rgba(34,48,107,.5) 0 6px,rgba(34,48,107,.28) 6px 12px)}
@@ -612,10 +614,11 @@ function renderEdit(){
     ed=`<div class="etb">
       <div class="seg" role="group" aria-label="เครื่องมือ">${tools.map(([k,t,key,svg])=>`<button type="button" data-mode="${k}" class="${md===k?"on":""}" aria-pressed="${md===k}" title="${t} (${key})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${svg}</svg>${t}</button>`).join("")}</div>
       <span class="sp"></span>
+      <span class="zc" role="group" aria-label="ย่อขยายรูป"><button class="btn alt sm" id="zOut" type="button" aria-label="ย่อ">−</button><output id="zV">${Math.round((st.ed.zoom||1)*100)}%</output><button class="btn alt sm" id="zIn" type="button" aria-label="ขยาย">+</button><button class="btn alt sm" id="zRst" type="button">พอดี</button></span>
       ${pdfImg?`<button class="btn alt sm" id="autoB" type="button">หาคำบนสไลด์</button>`:""}<button class="btn alt sm" id="pinB" type="button">หาหมุดสี</button>
       <button class="btn alt sm" id="undoB" type="button" ${hist.length?"":"disabled"} title="เลิกทำ (Ctrl+Z)">↶ เลิกทำ</button>
       <button class="btn alt sm dng" id="clrB" type="button" ${c.boxes.length?"":"disabled"}>ลบทั้งหมด</button></div>
-    <div class="eg"><div class="ecol"><div class="hint">${md==="pin"?`<span class="pst" style="--c:${pinT>=0?esc(c.boxes[pinT].col||"#999"):"var(--soft)"}">${pinT>=0?`<i></i>กำลังปักในกลุ่ม ${pinT+1}`:`<i class="nw"></i>หมุดถัดไปจะเป็นกลุ่มใหม่`}</span>${pinT>=0?`<button type="button" class="btn alt sm" id="newPin">+ กลุ่มหมุดใหม่</button>`:""}`:""}<span class="sub">${MH[md]}</span></div><div class="fig ed m-${md}" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${ov}</div></div>
+    <div class="eg"><div class="ecol"><div class="hint">${md==="pin"?`<span class="pst" style="--c:${pinT>=0?esc(c.boxes[pinT].col||"#999"):"var(--soft)"}">${pinT>=0?`<i></i>กำลังปักในกลุ่ม ${pinT+1}`:`<i class="nw"></i>หมุดถัดไปจะเป็นกลุ่มใหม่`}</span>${pinT>=0?`<button type="button" class="btn alt sm" id="newPin">+ กลุ่มหมุดใหม่</button>`:""}<label class="psz">ขนาดหมุด<input type="range" id="pinR" min="0.004" max="0.06" step="0.001" value="${pinT>=0?(c.boxes[pinT].r||.02):(st.ed.pr||c.boxes.find(b=>b.k==="pin")?.r||.018)}"><output id="pinRv"></output></label><button type="button" class="btn alt sm" id="pinRall" title="ใช้ขนาดนี้กับทุกกลุ่มในรูปนี้">ใช้กับทุกกลุ่ม</button>`:""}<span class="sub">${MH[md]}</span></div><div class="zw ${(st.ed.zoom||1)>1?"z":""}"><div class="fig ed m-${md}" id="draw" data-c="${esc(c.id)}" style="width:${(st.ed.zoom||1)*100}%"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${ov}</div></div></div>
     <aside class="ep" aria-label="รายการกล่อง"><div class="eph"><b>รายการ</b><span class="cnt"><span>ถาม ${nq}</span>${nf?`<span>ปิดถาวร ${nf}</span>`:""}${np?`<span>หมุด ${np} สี</span>`:""}</span></div>
       <div class="epl" id="epl">${rows||`<div class="sub" style="padding:16px 12px">ยังไม่มีกล่อง ลากบนรูปเพื่อวาด${pdfImg?" หรือกด หาคำบนสไลด์":""}</div>`}</div>
       ${np&&!nf&&nq?`<div class="epf"><button class="btn alt sm" id="allFix" type="button">ปิดรายชื่อทั้งหมดถาวร</button><span class="sub">ถามเฉพาะหมุด</span></div>`:""}
@@ -697,7 +700,7 @@ function pinTap(c,f,p){
   if(t&&t.k==="pin"){t.pts.push(P);pinBox(t)}
   else{const used=new Set(c.boxes.filter(b=>b.k==="pin").map(b=>String(b.col).toLowerCase()));
     const col=PINPAL.find(x=>!used.has(x))||PINPAL[c.boxes.length%PINPAL.length];
-    const r=c.boxes.find(b=>b.k==="pin")?.r||.018;
+    const r=st.ed.pr||c.boxes.find(b=>b.k==="pin")?.r||.018;
     c.boxes.push(pinBox({k:"pin",col,r,pts:[P],ans:"",why:""}));st.ed.sel=c.boxes.length-1}
   saveDecks();render();
   const ip=document.querySelector(`[data-row="${st.ed.sel}"] [data-f="ans"]`);if(ip&&!ip.value){const l=$("#epl"),r=ip.closest("[data-row]");l.scrollTop=r.offsetTop-l.clientHeight/3}
@@ -732,7 +735,22 @@ function bindEdit(){
     const H=(st.ed.hist||(st.ed.hist={}));const hist=H[c.id]||(H[c.id]=[]);
     const snap=()=>{hist.push(JSON.stringify(c.boxes));if(hist.length>40)hist.shift();const u=$("#undoB");if(u)u.disabled=false};
     const undo=()=>{if(!hist.length)return;c.boxes=JSON.parse(hist.pop());st.ed.sel=-1;saveDecks();render()};
-    const f=$("#draw"),epl=$("#epl");
+    const f=$("#draw"),epl=$("#epl"),zw=$(".zw"),zim=f.querySelector("img");
+    {let hold=true;const back=()=>{zw.scrollLeft=st.ed.sx||0;zw.scrollTop=st.ed.sy||0;hold=false};
+      if(zim.complete&&zim.naturalWidth)back();else{zim.addEventListener("load",back,{once:true});setTimeout(()=>{hold=false},1500)}
+      zw.onscroll=()=>{if(!hold){st.ed.sx=zw.scrollLeft;st.ed.sy=zw.scrollTop}};
+      const setZ=(z,ev)=>{z=Math.min(5,Math.max(1,Math.round(z*100)/100));const o=st.ed.zoom||1;if(z===o)return;
+        const r=zw.getBoundingClientRect(),px=ev?ev.clientX-r.left:zw.clientWidth/2,py=ev?ev.clientY-r.top:zw.clientHeight/2,fx=(zw.scrollLeft+px)/f.offsetWidth,fy=(zw.scrollTop+py)/f.offsetHeight;
+        st.ed.zoom=z;f.style.width=z*100+"%";zw.classList.toggle("z",z>1);$("#zV").textContent=Math.round(z*100)+"%";
+        zw.scrollLeft=fx*f.offsetWidth-px;zw.scrollTop=fy*f.offsetHeight-py;st.ed.sx=zw.scrollLeft;st.ed.sy=zw.scrollTop;
+        document.querySelectorAll("#draw .edrg").length}; // วงหมุดใช้ % ของรูป จึงขยายตามเอง
+      $("#zIn").onclick=()=>setZ((st.ed.zoom||1)*1.4);$("#zOut").onclick=()=>setZ((st.ed.zoom||1)/1.4);$("#zRst").onclick=()=>{setZ(1);zw.scrollLeft=0;zw.scrollTop=0};
+      zw.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();setZ((st.ed.zoom||1)*(e.deltaY<0?1.15:1/1.15),e)},{passive:false});
+      const pr=$("#pinR");if(pr){const ov=$("#pinRv"),show=()=>{ov.textContent=Math.round(+pr.value*1000)/10+"%"};show();
+        let first=true;pr.oninput=()=>{const v=+pr.value;show();st.ed.pr=v;const b=c.boxes[st.ed.sel];
+          if(b&&b.k==="pin"){if(first){snap();first=false}b.r=v;pinBox(b);f.querySelectorAll(`.edrg[data-i="${st.ed.sel}"]`).forEach(e=>e.style.width=pc(2*v))}};
+        pr.onchange=()=>{first=true;saveDecks()};
+        $("#pinRall").onclick=()=>{const v=+pr.value;snap();c.boxes.forEach(b=>{if(b.k==="pin"){b.r=v;pinBox(b)}});st.ed.pr=v;saveDecks();render()}}}
     const selB=(i,o={})=>{st.ed.sel=i;
       f.querySelectorAll("[data-i]").forEach(e=>e.classList.toggle("sel",+e.dataset.i===i));
       epl.querySelectorAll("[data-row]").forEach(e=>e.classList.toggle("sel",+e.dataset.row===i));
@@ -770,12 +788,12 @@ function bindEdit(){
       ip.onchange=()=>{first=true;render()}});
     // วาด / เลือก / ย้าย / ปรับขนาด
     const pt=e=>{const r=f.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
-    let a=null,rb=null,dg=null;
+    let a=null,rb=null,dg=null,tapS=null;
     f.onpointerdown=e=>{
       if(e.button>0)return;const md=st.ed.mode||"box";
       if(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))document.activeElement.blur();
       const pb=e.target.closest(".pb");if(pb){e.preventDefault();selB(+pb.dataset.i,{row:true,focus:true});return}
-      if(md==="pin"){e.preventDefault();snap();pinTap(c,f,pt(e));return}
+      if(md==="pin"){if(e.pointerType==="touch"&&(st.ed.zoom||1)>1){tapS={x:e.clientX,y:e.clientY};return}e.preventDefault();snap();pinTap(c,f,pt(e));return}
       const eb=e.target.closest(".eb");
       if(eb){e.preventDefault();const i=+eb.dataset.i;selB(i,{row:true});dg={i,el:eb,h:e.target.dataset.h||"",p0:pt(e),o:{...c.boxes[i]},mv:false};f.setPointerCapture(e.pointerId);return}
       selB(-1);a=pt(e);f.setPointerCapture(e.pointerId);rb=document.createElement("div");rb.className="eb draft"+(md==="fix"?" fix":"");f.appendChild(rb)};
@@ -790,7 +808,9 @@ function bindEdit(){
           b.x=x0;b.y=y0;b.w=x1-x0;b.h=y1-y0}
         Object.assign(dg.el.style,{left:pc(b.x),top:pc(b.y),width:pc(b.w),height:pc(b.h)});return}
       if(!a)return;const p=pt(e);Object.assign(rb.style,{left:pc(Math.min(a[0],p[0])),top:pc(Math.min(a[1],p[1])),width:pc(Math.abs(p[0]-a[0])),height:pc(Math.abs(p[1]-a[1]))})};
+    f.onpointercancel=()=>{tapS=null};
     f.onpointerup=f.onpointercancel=e=>{
+      if(tapS){const t=tapS;tapS=null;if(e.type==="pointerup"&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<8){snap();pinTap(c,f,pt(e))}return}
       if(dg){if(dg.mv)saveDecks();dg=null;return}
       if(!a)return;const p=pt(e),x=Math.min(a[0],p[0]),y=Math.min(a[1],p[1]),w=Math.abs(p[0]-a[0]),h=Math.abs(p[1]-a[1]);a=null;rb&&rb.remove();rb=null;
       if(w>.01&&h>.01){snap();c.boxes.push(st.ed.mode==="fix"?{k:"fix",x,y,w,h,ans:"",why:""}:{x,y,w,h,ans:"",why:""});st.ed.sel=c.boxes.length-1;saveDecks();render();
