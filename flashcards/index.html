@@ -120,6 +120,75 @@ input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 1
 .lib-top input[type=search]{flex:1 1 180px;max-width:320px}@media(max-width:600px){.lib-top .crumb{flex:1 1 100%}.lib-top input[type=search]{max-width:none}}
 .toast.act{pointer-events:auto;display:flex;gap:12px;align-items:center}.toast button{border:0;background:var(--pk);color:var(--pink);font-weight:600;border-radius:8px;padding:4px 12px;cursor:pointer;min-height:32px}
 #nd form{display:flex;flex-direction:column;gap:6px}#nd label{font-weight:600;font-size:14px;margin-top:6px}#nd input{width:100%}
+/* ---------- ตัวแก้การ์ดรูป ---------- */
+.layout.solo{grid-template-columns:1fr}.layout.solo>.tree{display:none}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}.btn.alt.dng{color:var(--red)}
+.etb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.etb .sp{flex:1}
+.etb .seg{margin:0}.seg button{display:inline-flex;align-items:center;gap:6px}.seg svg{width:18px;height:18px}
+.eg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}@media(max-width:960px){.eg{grid-template-columns:1fr}}
+.ecol .hint{margin-bottom:6px;min-height:22px}
+.fig.ed{max-width:none;margin:0;cursor:crosshair}.fig.ed.m-pin{cursor:copy}
+.eb{position:absolute;border:2px solid var(--pink);background:rgba(194,24,91,.14);border-radius:3px;cursor:move;touch-action:none}
+.eb.fix{border-color:var(--ink);background:repeating-linear-gradient(45deg,rgba(34,48,107,.5) 0 6px,rgba(34,48,107,.28) 6px 12px)}
+.eb.draft{pointer-events:none;border-style:dashed}
+.eb.hov{background:rgba(255,229,138,.5)}
+.eb.sel{border-color:#e65100;background:rgba(255,229,138,.4);box-shadow:0 0 0 2px #fff,0 0 0 4px #e65100;z-index:3}
+.eb .bn{position:absolute;left:0;top:0;transform:translate(-45%,-55%);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--pink);color:#fff;font:700 11px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.eb.fix .bn{background:var(--ink)}.eb.sel .bn{background:#e65100}
+.hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #e65100;border-radius:3px;display:none}
+.eb.sel .hd{display:block}
+.hd.nw{left:-7px;top:-7px;cursor:nwse-resize}.hd.ne{right:-7px;top:-7px;cursor:nesw-resize}.hd.sw{left:-7px;bottom:-7px;cursor:nesw-resize}.hd.se{right:-7px;bottom:-7px;cursor:nwse-resize}
+@media(pointer:coarse){.hd{width:22px;height:22px}.hd.nw{left:-12px;top:-12px}.hd.ne{right:-12px;top:-12px}.hd.sw{left:-12px;bottom:-12px}.hd.se{right:-12px;bottom:-12px}}
+.edrg.hov{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--yl)}
+.pb{position:absolute;transform:translate(-20%,-50%);min-width:22px;height:22px;padding:0 6px;border:0;border-radius:11px;color:#fff;font:700 11px/22px system-ui,sans-serif;text-shadow:0 0 2px #000;box-shadow:0 0 0 2px #fff;cursor:pointer;z-index:2}
+.pb.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #e65100}
+.ep{position:sticky;top:76px;background:var(--card);border-radius:16px;box-shadow:0 0 0 1.5px var(--line);display:flex;flex-direction:column;max-height:calc(100vh - 96px);min-height:220px}
+@media(max-width:960px){.ep{position:static;max-height:none}}
+.eph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.epl{overflow:auto;padding:6px;flex:1}
+.epf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+.epf.keys{font-size:12px}@media(pointer:coarse){.epf.keys{display:none}}
+.er2{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px;border-radius:12px;border:1.5px solid transparent}
+.er2:hover{background:var(--tint)}.er2.sel{border-color:#e65100;background:var(--tint)}
+.er2 .num{width:28px;height:28px;margin-top:4px;border-radius:50%;border:0;background:var(--pk);color:var(--pink);font-weight:700;cursor:pointer;font-size:12px}
+.er2 .num.fix{background:var(--ink);color:#fff}.er2 .num.pin{color:#fff;text-shadow:0 0 2px #000;box-shadow:0 0 0 1.5px var(--bd)}
+.er2.sel .num{box-shadow:0 0 0 2px #fff,0 0 0 4px #e65100}
+.er2 .fl{display:flex;flex-direction:column;gap:4px;min-width:0}.er2 input{width:100%;min-height:36px;padding:5px 9px}
+.er2 .why{font-size:13px;min-height:30px;border-color:transparent;background:transparent;color:var(--soft)}.er2 .why:hover,.er2 .why:focus{border-color:var(--bd);background:var(--card);color:var(--ink)}
+.er2.fix input{color:var(--soft)}
+.er2 .ac{display:flex;gap:4px;margin-top:2px}.er2 .ix{width:34px;display:grid;place-items:center;color:var(--soft)}.er2 .ix:hover{color:var(--ink)}.ix svg{width:16px;height:16px}
+.cstrip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.cstrip button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;color:var(--ink);font-weight:600;font-size:13px;min-width:86px}
+.cstrip button small{font-weight:400;color:var(--soft);font-size:11px}
+.cstrip button.on{border-color:var(--pink);background:var(--tint)}
+/* ---------- คลังเด็ค v2: สี/ไอคอน/โฟลเดอร์ย่อย ---------- */
+.ic.f{background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c)}
+.ic.f.big{width:52px;height:52px;border-radius:15px}.ic.f.big svg{width:28px;height:28px}
+.tile.dk .ic.d{background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--c)}
+.tile.fo2{box-shadow:0 0 0 1.5px var(--line),0 6px 18px rgba(34,48,107,.06);border-top:4px solid var(--c)}
+.tile.fo2:hover,.tile.fo2:focus-within{box-shadow:0 0 0 2px var(--c),0 8px 22px rgba(34,48,107,.1)}
+.tile.dk:hover,.tile.dk:focus-within{box-shadow:0 0 0 2px var(--c),0 6px 18px rgba(34,48,107,.1)}
+.tile[draggable=true]{cursor:grab}.tile.dragging{opacity:.45}
+.dropon{outline:3px dashed var(--pink)!important;outline-offset:3px;background:var(--tint)!important}
+.crumb .cf{display:inline-flex;align-items:center;gap:6px}.crumb .cf .ic{width:24px;height:24px;border-radius:7px;flex:none}.crumb .cf .ic svg{width:15px;height:15px}
+.crumb button.cur{color:var(--dark);cursor:default}
+.lsum{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
+.lsum span{background:var(--card);border-radius:12px;box-shadow:0 0 0 1.5px var(--line);padding:8px 14px;font-size:14px;color:var(--soft)}
+.lsum b{color:var(--dark);font-size:18px;margin-right:4px}
+.lemp .ic.f.big{margin:0 auto 10px}
+#nd select{width:100%}
+#fd{max-width:480px}#fd form{display:flex;flex-direction:column;gap:8px}#fd label{font-weight:600;font-size:14px}#fd input{width:100%}
+.fdpv{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--tint)}.fdpv b{color:var(--dark);font-size:17px;overflow-wrap:anywhere}
+.cgrid{display:flex;flex-wrap:wrap;gap:8px}
+.cdot{width:34px;height:34px;border-radius:50%;border:0;background:var(--c);cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px transparent}
+.cdot.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}
+.igrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ico{aspect-ratio:1;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--soft);display:grid;place-items:center;cursor:pointer;padding:0}
+.ico svg{width:24px;height:24px}.ico:hover{color:var(--c)}
+.ico.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+@media(max-width:420px){.igrid{grid-template-columns:repeat(5,1fr)}}
+.addp>summary{list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;cursor:pointer}.addp>summary::-webkit-details-marker{display:none}
+.addp>summary .chev{margin-left:auto;color:var(--soft);transition:transform .15s}.addp[open]>summary .chev{transform:rotate(180deg)}
 </style>
 </head><body><div class="wrap">
 <h1>Flashcards <span class="mk">จากสไลด์</span></h1>
@@ -128,10 +197,10 @@ input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 1
 <section id="libView" hidden>
   <div class="top lib-top">
     <nav class="crumb" id="libCrumb" aria-label="ตำแหน่ง"></nav>
-    <input type="search" id="libQ" placeholder="ค้นหาเด็คหรือวิชา" aria-label="ค้นหาเด็ค">
+    <input type="search" id="libQ" placeholder="ค้นหาเด็คหรือโฟลเดอร์" aria-label="ค้นหาเด็ค">
     <details class="more" id="mk"><summary class="btn" role="button">+ สร้าง ▾</summary><div class="menu" style="min-width:250px">
       <button type="button" data-mk="deck">เด็คใหม่<small>เด็คเปล่า ใส่ชื่อก่อนสร้าง</small></button>
-      <button type="button" data-mk="folder">โฟลเดอร์วิชาใหม่<small>ไว้จัดกลุ่มเด็คของวิชานั้น</small></button>
+      <button type="button" data-mk="folder">โฟลเดอร์ใหม่<small>เลือกสีและไอคอนได้</small></button>
       <button type="button" data-mk="import">นำเข้าการ์ด<small>จากไฟล์ หรือจากคำตอบของ AI</small></button></div></details>
   </div>
   <div id="libBody"></div>
@@ -154,8 +223,14 @@ input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 1
 </div>
 <dialog id="nd"><form id="ndF"><div class="dh"><b id="ndT"></b><button class="x" id="ndX" type="button" aria-label="ปิด">✕</button></div>
   <label for="ndName" id="ndNL">ชื่อ</label><input type="text" id="ndName" maxlength="80" autocomplete="off" required>
-  <div id="ndCW"><label for="ndCourse" style="display:block;margin-top:6px">วิชา (โฟลเดอร์) <span class="sub">ไม่ใส่ก็ได้</span></label><input type="text" id="ndCourse" list="courseList" maxlength="60" autocomplete="off"><datalist id="courseList"></datalist></div>
+  <label for="ndCourse" style="display:block;margin-top:6px">โฟลเดอร์</label><select id="ndCourse"></select>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn alt" id="ndCancel">ยกเลิก</button><button class="btn" id="ndOk" type="submit">ตกลง</button></div></form></dialog>
+<dialog id="fd"><form id="fdF"><div class="dh"><b id="fdT"></b><button class="x" id="fdX" type="button" aria-label="ปิด">✕</button></div>
+  <div class="fdpv" id="fdPv"></div><span class="sub" id="fdIn"></span>
+  <label for="fdName">ชื่อโฟลเดอร์</label><input type="text" id="fdName" maxlength="60" autocomplete="off" placeholder="เช่น Neuroanatomy" required>
+  <label>สี</label><div class="cgrid" id="fdCol" role="group" aria-label="สีโฟลเดอร์"></div>
+  <label>ไอคอน</label><div class="igrid" id="fdIco" role="group" aria-label="ไอคอนโฟลเดอร์"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn alt" id="fdCancel">ยกเลิก</button><button class="btn" id="fdOk" type="submit">สร้างโฟลเดอร์</button></div></form></dialog>
 <dialog id="dlg">
   <div class="dh"><b>นำเข้าการ์ด</b><button class="x" id="pCancel" type="button" aria-label="ปิด">✕</button></div>
   <div id="stepA">
@@ -286,7 +361,10 @@ const pc=v=>(v*100).toFixed(3)+"%";
 const isRef=s=>typeof s==="string"&&/^(idb|pdf):/.test(s);
 const URLS=new Map(),DOCS=new Map();
 const BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACw=";
-const imgAttr=(ref,alt)=>isRef(ref)?`src="${BLANK}" data-ref="${esc(ref)}" alt="${esc(alt)}"`:`src="${esc(ref)}" alt="${esc(alt)}"`;
+const ASP=new Map(); // อัตราส่วนรูปที่เคยโหลด กันหน้ากระโดดตอน render ใหม่
+const imgAttr=(ref,alt)=>{const a=ASP.get(ref),st=a?` style="aspect-ratio:${a}"`:"",on=` onload="this.naturalWidth>1&&window.__asp&&__asp(this,'${esc(ref)}')"`;
+  return isRef(ref)?(URLS.get(ref)?`src="${URLS.get(ref)}" alt="${esc(alt)}"${st}${on}`:`src="${BLANK}" data-ref="${esc(ref)}" alt="${esc(alt)}"${st}${on}`):`src="${esc(ref)}" alt="${esc(alt)}"${st}${on}`};
+window.__asp=(im,ref)=>{if(!ASP.has(ref))ASP.set(ref,im.naturalWidth+"/"+im.naturalHeight)};
 async function lib(){if(!window.pdfjsLib)await new Promise((r,j)=>{const s=document.createElement("script");s.src="/generator/pdf.min.js";s.onload=r;s.onerror=j;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc="/generator/pdf.worker.min.js";return pdfjsLib}
 async function openPdf(fp){if(DOCS.has(fp))return DOCS.get(fp);const rec=await DB.get("pdfs",fp).catch(()=>null);if(!rec)return null;const L=await lib();const doc=await L.getDocument({data:new Uint8Array(rec.data.slice(0))}).promise;DOCS.set(fp,doc);return doc}
 async function addPdf(file){
@@ -494,25 +572,44 @@ function renderEdit(){
   const ci=Math.min(st.ed.card,d.cards.length-1),c=d.cards[ci];
   const TL={occlusion:"รูป",flow:"ลำดับขั้น",basic:"ถามตอบ"};
   const list=`<div class="card" style="margin-bottom:14px">
-  <div class="row" style="justify-content:space-between"><b>1. เพิ่มการ์ดรูปจากสไลด์</b><span class="sub">ระบบหากล่องปิดชื่อให้เองจากข้อความในหน้านั้น</span></div>
+  <details class="addp" id="addp" ${!d.cards.length||st.ed.addOpen?"open":""}><summary><b>1. เพิ่มการ์ด</b><span class="sub">จาก PDF (หาคำบนรูปให้อัตโนมัติ) · อัปโหลดรูปเอง · การ์ดข้อความ</span><span class="chev" aria-hidden="true">▾</span></summary>
   <div class="row" style="margin-top:8px">${d.pdf?`<span class="chip">${esc(d.pdf.name)}${d.pdf.pages?" · "+d.pdf.pages+" หน้า":""}</span><label class="btn alt" style="cursor:pointer">เปลี่ยนไฟล์ PDF<input type="file" id="addPdf" accept="application/pdf" hidden></label>`:`<label class="btn" style="cursor:pointer">เลือกไฟล์ PDF สไลด์<input type="file" id="addPdf" accept="application/pdf" hidden></label><span class="sub">ไฟล์อยู่ในเครื่องคุณเท่านั้น ไม่ถูกอัปโหลด</span>`}</div>
   ${d.pdf?`<div class="row" style="margin-top:8px"><label class="sub" for="pgNo">หน้าที่</label><input type="text" id="pgNo" value="${esc(st.ed.pg||"1")}" placeholder="เช่น 8 หรือ 11-14, 22" aria-label="เลขหน้า" style="width:190px"><input type="text" id="fold" placeholder="โฟลเดอร์ เช่น Brainstem" value="${esc(st.ed.fold||"")}" style="flex:1;min-width:160px"><button class="btn" id="addPg" type="button">+ เพิ่มเป็นการ์ด</button></div><div class="sub" style="margin-top:4px">ใส่หลายหน้าพร้อมกันได้ คั่นด้วยจุลภาค หรือใช้ขีดสำหรับช่วงหน้า</div>`:`<input type="hidden" id="fold" value="${esc(st.ed.fold||"")}">`}
   <div class="row" style="margin-top:10px"><label class="btn alt" style="cursor:pointer">+ อัปโหลดรูปเอง<input type="file" id="addImg" accept="image/*" hidden></label>
   <details class="more"><summary class="btn alt" role="button">+ การ์ดข้อความ (เสริม) ▾</summary><div class="menu"><button type="button" id="addQA">การ์ดถาม–ตอบ</button><button type="button" id="addFlow">การ์ดลำดับขั้น (flow)</button></div></details></div>
-  ${d.cards.length?`<div class="row" style="margin-top:12px"><b>2. การ์ดในเด็ค</b>${d.cards.map((x,i)=>`<button class="btn ${i===ci?"":"alt"}" data-card="${i}" type="button" style="padding:4px 12px;min-height:34px">${i+1}. ${TL[x.type]||x.type}${x.src?" "+esc(x.src):""}</button>`).join("")}</div>`:""}</div>`;
+  </details>
+  ${d.cards.length?`<div style="margin-top:14px"><b>2. การ์ดในเด็ค</b> <span class="sub">${d.cards.length} ใบ</span><div class="cstrip" role="tablist" aria-label="เลือกการ์ดที่จะแก้">${d.cards.map((x,i)=>`<button class="${i===ci?"on":""}" data-card="${i}" type="button" role="tab" aria-selected="${i===ci}">${i+1}. ${TL[x.type]||x.type}${x.src?" · "+esc(x.src):""}<small>${x.type==="occlusion"?(x.boxes||[]).filter(b=>b.k!=="fix").length+" ข้อ":x.type==="flow"?(x.steps||[]).length+" ขั้น":"ถาม–ตอบ"}</small></button>`).join("")}</div></div>`:""}</div>`;
   if(!c)return list+`<div class="card empty">ยังไม่มีการ์ด เริ่มจากเลือกไฟล์ PDF แล้วใส่เลขหน้าที่อยากทำ</div>`;
   let ed="";
   if(c.type==="occlusion"){
-    const md=st.ed.mode||"box",MH={box:"ลากบนรูปเพื่อสร้างกล่องปิดชื่อ จากนั้นพิมพ์คำตอบข้างล่าง",fix:"ลากคลุมรายชื่อหรือคำใบ้บนสไลด์ กล่องนี้ปิดตลอด ไม่ถูกถาม",pin:"แตะหมุดที่ระบบหาไม่เจอเพื่อเพิ่ม (เข้ากลุ่มที่เลือกไว้ หรือกลุ่มที่สีใกล้กัน) แตะวงเดิมเพื่อลบ"};
+    const md=st.ed.mode||"box",sel=st.ed.sel,hist=(st.ed.hist&&st.ed.hist[c.id])||[];
+    const MH={box:"ลากบนที่ว่างเพื่อวาดกล่องใหม่ · แตะกล่องเพื่อเลือก ลากเพื่อย้าย ลากมุมเพื่อปรับขนาด · ดับเบิลคลิกเพื่อแก้คำตอบ",fix:"ลากคลุมรายชื่อหรือคำใบ้ กล่องนี้ปิดตลอดและไม่ถูกถาม · แตะกล่องเดิมเพื่อเลือก/ย้าย",pin:"แตะหมุดที่ระบบหาไม่เจอเพื่อเพิ่ม · แตะวงเดิมเพื่อลบ · เลือกกลุ่มทางขวาก่อนถ้าจะเพิ่มเข้ากลุ่มนั้น"};
     const names=[...new Set(c.boxes.filter(b=>b.k!=="pin"&&b.ans).map(b=>b.ans.trim()))];
-    ed=`<div class="row" style="margin:6px 0">${String(c.img).startsWith("pdf:")?`<button class="btn" id="autoB" type="button">หากล่องจากข้อความในสไลด์</button>`:""}<button class="btn" id="pinB" type="button">หาหมุดสีอัตโนมัติ</button><button class="btn alt" id="clrB" type="button" ${c.boxes.length?"":"disabled"}>ลบทั้งหมด</button></div>
-    <div class="seg" role="group" aria-label="โหมดแก้รูป">${[["box","กล่องปิดชื่อ"],["fix","กล่องปิดถาวร"],["pin","เพิ่ม/ลบหมุด"]].map(([k,t])=>`<button type="button" data-mode="${k}" class="${md===k?"on":""}" aria-pressed="${md===k}">${t}</button>`).join("")}</div>
-    <div class="sub">${MH[md]}</div><div class="fig" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${c.boxes.map((b,i)=>b.k==="pin"?(b.pts||[]).map(p=>`<div class="edrg ${i===st.ed.sel?"sel":""}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))};border-color:${esc(b.col||"#999")}"></div>`).join(""):`<div class="edbox ${b.k==="fix"?"fix":""} ${i===st.ed.sel?"sel":""}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"></div>`).join("")}</div>
-    <datalist id="nmList">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`+
-    c.boxes.map((b,i)=>b.k==="pin"
-      ?`<div class="er"><button type="button" class="sw ${i===st.ed.sel?"sel":""}" data-sel="${i}" style="background:${esc(b.col||"#999")}" aria-label="เลือกกลุ่มหมุด ${i+1} เพื่อเพิ่มหมุด">${(b.pts||[]).length}</button><input type="text" data-f="ans" data-i="${i}" value="${esc(b.ans)}" list="nmList" placeholder="หมุดสีนี้คืออะไร" aria-label="ชื่อของหมุดกลุ่ม ${i+1}"><input type="text" data-f="why" data-i="${i}" value="${esc(b.why||"")}" placeholder="จุดสังเกต (ไม่บังคับ)" aria-label="หมายเหตุหมุดกลุ่ม ${i+1}"><button class="ix" data-del="${i}" type="button" aria-label="ลบหมุดกลุ่ม ${i+1}">✕</button></div>`
-      :`<div class="er"><span>${b.k==="fix"?"🔒":i+1}</span><input type="text" data-f="ans" data-i="${i}" value="${esc(b.ans)}" placeholder="${b.k==="fix"?"ข้อความที่ปิดไว้ (ไม่ถูกถาม)":"คำตอบ"}" aria-label="คำตอบกล่อง ${i+1}"><button type="button" class="btn alt" data-fixt="${i}" style="min-height:36px;padding:4px 10px">${b.k==="fix"?"ปิดถาวรอยู่ · เปลี่ยนเป็นข้อถาม":"เปลี่ยนเป็นปิดถาวร"}</button><button class="ix" data-del="${i}" type="button" aria-label="ลบกล่อง ${i+1}">✕</button></div>`).join("")+
-    (c.boxes.some(b=>b.k==="pin")&&!c.boxes.some(b=>b.k==="fix")&&c.boxes.some(b=>!b.k)?`<div class="row" style="margin-top:8px"><button class="btn alt" id="allFix" type="button">ปิดรายชื่อทั้งหมดถาวร</button><span class="sub">ถามเฉพาะหมุด ไม่ถามกล่องชื่อ</span></div>`:"");
+    const nq=c.boxes.filter(b=>!b.k).length,nf=c.boxes.filter(b=>b.k==="fix").length,np=c.boxes.filter(b=>b.k==="pin").length;
+    const tools=[["box","กล่องถาม","B",'<rect x="4" y="6" width="16" height="12" rx="2"/>'],["fix","ปิดถาวร","F",'<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 14l8-8M8 18l10-10M14 18l6-6"/>'],["pin","หมุด","P",'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>']];
+    const ov=c.boxes.map((b,i)=>{
+      if(b.k==="pin"){const p0=(b.pts||[])[0];return (b.pts||[]).map(p=>`<div class="edrg ${i===sel?"sel":""}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))};border-color:${esc(b.col||"#999")}"></div>`).join("")+(p0?`<button type="button" class="pb ${i===sel?"sel":""}" data-i="${i}" style="left:${pc(p0[0]+(b.r||.02))};top:${pc(Math.max(0,p0[1]-(b.r||.02)*1.6))};background:${esc(b.col||"#999")}" aria-label="เลือกหมุดกลุ่ม ${i+1}">${i+1}</button>`:"")}
+      return `<div class="eb ${b.k==="fix"?"fix":""} ${i===sel?"sel":""}" data-i="${i}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"><span class="bn">${i+1}</span><i class="hd nw" data-h="nw"></i><i class="hd ne" data-h="ne"></i><i class="hd sw" data-h="sw"></i><i class="hd se" data-h="se"></i></div>`}).join("");
+    const LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const ULK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
+    const rows=c.boxes.map((b,i)=>`<div class="er2 ${b.k||""} ${i===sel?"sel":""}" data-row="${i}">
+      <button type="button" class="num ${b.k||""}" data-pick="${i}" ${b.k==="pin"?`style="background:${esc(b.col||"#999")}"`:""} aria-label="เลือกข้อ ${i+1}">${i+1}</button>
+      <div class="fl"><input type="text" data-f="ans" data-i="${i}" value="${esc(b.ans)}" ${b.k==="pin"?'list="nmList"':""} placeholder="${b.k==="pin"?"หมุดสีนี้คืออะไร ("+(b.pts||[]).length+" อัน)":b.k==="fix"?"ข้อความที่ปิดไว้ (ไม่ถูกถาม)":"คำตอบ"}" aria-label="คำตอบข้อ ${i+1}">
+      ${b.k==="fix"?"":`<input type="text" class="why" data-f="why" data-i="${i}" value="${esc(b.why||"")}" placeholder="ทำไม / จุดสังเกต (ไม่บังคับ)" aria-label="หมายเหตุข้อ ${i+1}">`}</div>
+      <div class="ac">${b.k==="pin"?"":`<button class="ix" type="button" data-fixt="${i}" title="${b.k==="fix"?"เปลี่ยนเป็นกล่องถาม":"เปลี่ยนเป็นปิดถาวร (ไม่ถาม)"}" aria-label="${b.k==="fix"?"เปลี่ยนข้อ "+(i+1)+" เป็นกล่องถาม":"เปลี่ยนข้อ "+(i+1)+" เป็นปิดถาวร"}">${b.k==="fix"?LK:ULK}</button>`}<button class="ix" type="button" data-del="${i}" aria-label="ลบข้อ ${i+1}">✕</button></div></div>`).join("");
+    const pdfImg=String(c.img).startsWith("pdf:");
+    ed=`<div class="etb">
+      <div class="seg" role="group" aria-label="เครื่องมือ">${tools.map(([k,t,key,svg])=>`<button type="button" data-mode="${k}" class="${md===k?"on":""}" aria-pressed="${md===k}" title="${t} (${key})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${svg}</svg>${t}</button>`).join("")}</div>
+      <span class="sp"></span>
+      ${pdfImg?`<button class="btn alt sm" id="autoB" type="button">หาคำบนสไลด์</button>`:""}<button class="btn alt sm" id="pinB" type="button">หาหมุดสี</button>
+      <button class="btn alt sm" id="undoB" type="button" ${hist.length?"":"disabled"} title="เลิกทำ (Ctrl+Z)">↶ เลิกทำ</button>
+      <button class="btn alt sm dng" id="clrB" type="button" ${c.boxes.length?"":"disabled"}>ลบทั้งหมด</button></div>
+    <div class="eg"><div class="ecol"><div class="sub hint">${MH[md]}</div><div class="fig ed m-${md}" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${ov}</div></div>
+    <aside class="ep" aria-label="รายการกล่อง"><div class="eph"><b>รายการ</b><span class="sub">ถาม ${nq}${nf?" · ปิดถาวร "+nf:""}${np?" · หมุด "+np+" สี":""}</span></div>
+      <div class="epl" id="epl">${rows||`<div class="sub" style="padding:16px 12px">ยังไม่มีกล่อง ลากบนรูปเพื่อวาด${pdfImg?" หรือกด หาคำบนสไลด์":""}</div>`}</div>
+      ${np&&!nf&&nq?`<div class="epf"><button class="btn alt sm" id="allFix" type="button">ปิดรายชื่อทั้งหมดถาวร</button><span class="sub">ถามเฉพาะหมุด</span></div>`:""}
+      <div class="epf keys sub">ลาก = ย้าย · มุม = ขนาด · Delete = ลบ · ลูกศร = ขยับ · Ctrl+Z = เลิกทำ</div></aside></div>
+    <datalist id="nmList">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
   }else if(c.type==="flow"){
     ed=`<div class="sub">ขั้นละหนึ่งบรรทัด ช่องข้างล่างใส่เลขขั้นที่จะซ่อน คั่นด้วยจุลภาค เช่น 3,4 ถ้าเว้นว่างจะซ่อนทุกขั้น</div><textarea id="steps" style="width:100%;min-height:140px">${esc((c.steps||[]).join("\n"))}</textarea><input type="text" id="hide" value="${esc((c.hide||[]).map(n=>n+1).join(","))}" placeholder="ขั้นที่ซ่อน" style="margin-top:6px">`;
   }else{
@@ -591,7 +688,8 @@ function bindEdit(){
   const d=cur();
   if(d.demo){$("#cp")&&($("#cp").onclick=()=>{const n=JSON.parse(JSON.stringify(d));n.id="d"+Date.now();n.demo=false;n.name=d.name+" (สำเนา)";decks.push(n);ui.deck=n.id;ui.view="deck";saveDecks(n);saveUi();render()});return}
   const c=d.cards[Math.min(st.ed.card,d.cards.length-1)];
-  document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{st.ed.card=+b.dataset.card;render()});
+  document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{st.ed.card=+b.dataset.card;st.ed.sel=-1;render()});
+  $("#addp")&&($("#addp").ontoggle=e=>{st.ed.addOpen=e.target.open});
   $("#fold")&&($("#fold").oninput=e=>st.ed.fold=e.target.value);
   const nf=()=>(st.ed.fold||"").split(">").map(s=>s.trim()).filter(Boolean);
   const push=card=>{d.cards.push(card);st.ed.card=d.cards.length-1;saveDecks();render()};
@@ -613,29 +711,81 @@ function bindEdit(){
   $("#delCard").onclick=()=>{d.cards.splice(d.cards.indexOf(c),1);st.ed.card=0;saveDecks();render()};
   $("#cfold").oninput=e=>{c.folder=e.target.value.split(">").map(s=>s.trim()).filter(Boolean);saveDecks()};
   if(c.type==="occlusion"){
-    $("#autoB")&&($("#autoB").onclick=()=>fillAuto(c,false));
-    $("#clrB")&&($("#clrB").onclick=()=>{const old=c.boxes;c.boxes=[];saveDecks();render();toast("ลบทั้งหมดแล้ว","เลิกทำ",()=>{c.boxes=old;saveDecks();render()})});
+    const H=(st.ed.hist||(st.ed.hist={}));const hist=H[c.id]||(H[c.id]=[]);
+    const snap=()=>{hist.push(JSON.stringify(c.boxes));if(hist.length>40)hist.shift();const u=$("#undoB");if(u)u.disabled=false};
+    const undo=()=>{if(!hist.length)return;c.boxes=JSON.parse(hist.pop());st.ed.sel=-1;saveDecks();render()};
+    const f=$("#draw"),epl=$("#epl");
+    const selB=(i,o={})=>{st.ed.sel=i;
+      f.querySelectorAll("[data-i]").forEach(e=>e.classList.toggle("sel",+e.dataset.i===i));
+      epl.querySelectorAll("[data-row]").forEach(e=>e.classList.toggle("sel",+e.dataset.row===i));
+      const r=epl.querySelector(`[data-row="${i}"]`);
+      if(r&&o.row){const pr=epl.getBoundingClientRect(),rr=r.getBoundingClientRect();if(rr.top<pr.top||rr.bottom>pr.bottom)epl.scrollTop+=rr.top-pr.top-pr.height/3;if(o.focus){const ip=r.querySelector('[data-f="ans"]');ip&&ip.focus({preventScroll:true})}}};
+    const hov=(i,on)=>f.querySelectorAll(`[data-i="${i}"]`).forEach(e=>e.classList.toggle("hov",on));
+    const delB=i=>{if(i<0||!c.boxes[i])return;snap();const b=c.boxes[i];c.boxes.splice(i,1);st.ed.sel=-1;saveDecks();render();toast("ลบข้อ "+(i+1)+(b.ans?" ("+b.ans+")":"")+" แล้ว","เลิกทำ",undo)};
+    $("#autoB")&&($("#autoB").onclick=()=>{snap();fillAuto(c,false)});
+    $("#undoB").onclick=undo;
+    $("#clrB").onclick=()=>{snap();c.boxes=[];st.ed.sel=-1;saveDecks();render();toast("ลบทั้งหมดแล้ว","เลิกทำ",undo)};
     document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{st.ed.mode=b.dataset.mode;render()});
-    document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{st.ed.sel=+b.dataset.sel;st.ed.mode="pin";render()});
-    document.querySelectorAll("[data-fixt]").forEach(b=>b.onclick=()=>{const x=c.boxes[+b.dataset.fixt];if(x.k==="fix")delete x.k;else x.k="fix";saveDecks();render()});
-    $("#allFix")&&($("#allFix").onclick=()=>{c.boxes.forEach(b=>{if(!b.k)b.k="fix"});saveDecks();render();toast("ปิดรายชื่อถาวรแล้ว ตอนทวนจะถามเฉพาะหมุด")});
+    document.querySelectorAll("[data-fixt]").forEach(b=>b.onclick=()=>{snap();const x=c.boxes[+b.dataset.fixt];if(x.k==="fix")delete x.k;else x.k="fix";saveDecks();render()});
+    $("#allFix")&&($("#allFix").onclick=()=>{snap();c.boxes.forEach(b=>{if(!b.k)b.k="fix"});saveDecks();render();toast("ปิดรายชื่อถาวรแล้ว ตอนทวนจะถามเฉพาะหมุด","เลิกทำ",undo)});
     $("#pinB").onclick=()=>{const im=$("#draw img");if(!im||!im.complete||!im.naturalWidth){toast("รอให้รูปโหลดก่อน");return}
       let gs;try{gs=detectPins(im)}catch(e){toast("อ่านรูปนี้ไม่ได้");return}
       const have=c.boxes.filter(b=>b.k==="pin").flatMap(b=>b.pts||[]);
       gs=gs.map(g=>({...g,pts:g.pts.filter(p=>!have.some(h=>Math.hypot(h[0]-p[0],(h[1]-p[1])*.6)<g.r))})).filter(g=>g.pts.length);
-      if(!gs.length){toast(have.length?"ไม่เจอหมุดใหม่":"ไม่เจอหมุดสีในรูปนี้ ใช้โหมด เพิ่ม/ลบหมุด แตะเองได้");return}
-      gs.forEach(g=>c.boxes.push(pinBox({k:"pin",col:g.col,r:g.r,pts:g.pts,ans:"",why:""})));
-      st.ed.mode="pin";saveDecks();render();toast(`เจอหมุด ${gs.reduce((a,g)=>a+g.pts.length,0)} อัน ${gs.length} สี ตรวจดู ลบอันที่ผิด แล้วใส่ชื่อแต่ละสี`)};
-    document.querySelectorAll("[data-f]").forEach(i=>i.oninput=()=>{c.boxes[+i.dataset.i][i.dataset.f]=i.value;saveDecks()});
-    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{c.boxes.splice(+b.dataset.del,1);saveDecks();render()});
-    const f=$("#draw");let a=null,rb=null;
+      if(!gs.length){toast(have.length?"ไม่เจอหมุดใหม่":"ไม่เจอหมุดสีในรูปนี้ ใช้เครื่องมือ หมุด แตะเองได้");return}
+      snap();gs.forEach(g=>c.boxes.push(pinBox({k:"pin",col:g.col,r:g.r,pts:g.pts,ans:"",why:""})));
+      st.ed.mode="pin";saveDecks();render();toast(`เจอหมุด ${gs.reduce((a,g)=>a+g.pts.length,0)} อัน ${gs.length} สี ตรวจดู ลบอันที่ผิด แล้วใส่ชื่อแต่ละสี`,"เลิกทำ",undo)};
+    // รายการ ↔ รูป
+    epl.querySelectorAll("[data-row]").forEach(r=>{const i=+r.dataset.row;
+      r.addEventListener("focusin",()=>selB(i));r.addEventListener("pointerdown",()=>selB(i));
+      r.onmouseenter=()=>hov(i,true);r.onmouseleave=()=>hov(i,false)});
+    epl.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pick;selB(i,{row:true,focus:true});if(c.boxes[i].k==="pin"&&st.ed.mode!=="pin"){st.ed.mode="pin";render()}});
+    let pend=false;
+    epl.querySelectorAll("[data-f]").forEach(ip=>{ip.onfocus=()=>{pend=true};ip.oninput=()=>{if(pend){snap();pend=false}c.boxes[+ip.dataset.i][ip.dataset.f]=ip.value;saveDecks()};
+      ip.onkeydown=e=>{if(e.key==="Enter"&&ip.dataset.f==="ans"){e.preventDefault();const nx=epl.querySelector(`[data-row="${+ip.dataset.i+1}"] [data-f="ans"]`);if(nx){nx.focus();selB(+ip.dataset.i+1,{row:true})}else ip.blur()}}});
+    epl.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delB(+b.dataset.del));
+    // วาด / เลือก / ย้าย / ปรับขนาด
     const pt=e=>{const r=f.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+    let a=null,rb=null,dg=null;
     f.onpointerdown=e=>{
-      if((st.ed.mode||"box")==="pin"){e.preventDefault();pinTap(c,f,pt(e));return}
-      a=pt(e);f.setPointerCapture(e.pointerId);rb=document.createElement("div");rb.className="edbox"+(st.ed.mode==="fix"?" fix":"");f.appendChild(rb)};
-    f.onpointermove=e=>{if(!a)return;const p=pt(e);rb.style.left=pc(Math.min(a[0],p[0]));rb.style.top=pc(Math.min(a[1],p[1]));rb.style.width=pc(Math.abs(p[0]-a[0]));rb.style.height=pc(Math.abs(p[1]-a[1]))};
-    f.onpointerup=e=>{if(!a)return;const p=pt(e),x=Math.min(a[0],p[0]),y=Math.min(a[1],p[1]),w=Math.abs(p[0]-a[0]),h=Math.abs(p[1]-a[1]);a=null;rb&&rb.remove();
-      if(w>.01&&h>.01){c.boxes.push(st.ed.mode==="fix"?{k:"fix",x,y,w,h,ans:"",why:""}:{x,y,w,h,ans:"",why:""});st.ed.sel=c.boxes.length-1;saveDecks();render();const ins=document.querySelectorAll('[data-f="ans"]');ins[ins.length-1]&&ins[ins.length-1].focus()}};
+      if(e.button>0)return;const md=st.ed.mode||"box";
+      if(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))document.activeElement.blur();
+      const pb=e.target.closest(".pb");if(pb){e.preventDefault();selB(+pb.dataset.i,{row:true,focus:true});return}
+      if(md==="pin"){e.preventDefault();snap();pinTap(c,f,pt(e));return}
+      const eb=e.target.closest(".eb");
+      if(eb){e.preventDefault();const i=+eb.dataset.i;selB(i,{row:true});dg={i,el:eb,h:e.target.dataset.h||"",p0:pt(e),o:{...c.boxes[i]},mv:false};f.setPointerCapture(e.pointerId);return}
+      selB(-1);a=pt(e);f.setPointerCapture(e.pointerId);rb=document.createElement("div");rb.className="eb draft"+(md==="fix"?" fix":"");f.appendChild(rb)};
+    f.ondblclick=e=>{const eb=e.target.closest(".eb");if(eb)selB(+eb.dataset.i,{row:true,focus:true})};
+    f.onpointermove=e=>{
+      if(dg){const p=pt(e),dx=p[0]-dg.p0[0],dy=p[1]-dg.p0[1];if(!dg.mv&&Math.hypot(dx,dy)<.004)return;if(!dg.mv){snap();dg.mv=true}
+        const o=dg.o,b=c.boxes[dg.i],M=.008,cl=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+        if(!dg.h){b.x=cl(o.x+dx,0,1-o.w);b.y=cl(o.y+dy,0,1-o.h)}
+        else{let x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h;
+          if(dg.h.includes("w"))x0=cl(o.x+dx,0,x1-M);if(dg.h.includes("e"))x1=cl(x1+dx,x0+M,1);
+          if(dg.h.includes("n"))y0=cl(o.y+dy,0,y1-M);if(dg.h.includes("s"))y1=cl(y1+dy,y0+M,1);
+          b.x=x0;b.y=y0;b.w=x1-x0;b.h=y1-y0}
+        Object.assign(dg.el.style,{left:pc(b.x),top:pc(b.y),width:pc(b.w),height:pc(b.h)});return}
+      if(!a)return;const p=pt(e);Object.assign(rb.style,{left:pc(Math.min(a[0],p[0])),top:pc(Math.min(a[1],p[1])),width:pc(Math.abs(p[0]-a[0])),height:pc(Math.abs(p[1]-a[1]))})};
+    f.onpointerup=f.onpointercancel=e=>{
+      if(dg){if(dg.mv)saveDecks();dg=null;return}
+      if(!a)return;const p=pt(e),x=Math.min(a[0],p[0]),y=Math.min(a[1],p[1]),w=Math.abs(p[0]-a[0]),h=Math.abs(p[1]-a[1]);a=null;rb&&rb.remove();rb=null;
+      if(w>.01&&h>.01){snap();c.boxes.push(st.ed.mode==="fix"?{k:"fix",x,y,w,h,ans:"",why:""}:{x,y,w,h,ans:"",why:""});st.ed.sel=c.boxes.length-1;saveDecks();render();
+        const l=$("#epl"),r=l&&l.querySelector(`[data-row="${c.boxes.length-1}"]`);if(r){l.scrollTop=r.offsetTop-l.clientHeight/3;r.querySelector('[data-f="ans"]').focus({preventScroll:true})}}};
+    // คีย์ลัด
+    if(window.__edKey)removeEventListener("keydown",window.__edKey);
+    window.__edKey=e=>{
+      if(ui.view!=="deck"||ui.tab!=="edit"||!document.getElementById("draw")||document.querySelector("dialog[open]"))return;
+      const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName),mod=e.ctrlKey||e.metaKey;
+      if(mod&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();undo();return}
+      if(e.key==="Escape"){if(typing)e.target.blur();selB(-1);return}
+      if(typing||mod||e.altKey)return;
+      const i=st.ed.sel,b=c.boxes[i];
+      if((e.key==="Delete"||e.key==="Backspace")&&b){e.preventDefault();delB(i);return}
+      const k={b:"box",f:"fix",p:"pin"}[e.key.toLowerCase()];if(k){st.ed.mode=k;render();return}
+      const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(mv&&b&&b.k!=="pin"){e.preventDefault();if(!e.repeat)snap();const s=e.shiftKey?.01:.002;b.x=Math.min(1-b.w,Math.max(0,b.x+mv[0]*s));b.y=Math.min(1-b.h,Math.max(0,b.y+mv[1]*s));
+        const el=f.querySelector(`.eb[data-i="${i}"]`);if(el)Object.assign(el.style,{left:pc(b.x),top:pc(b.y)});saveDecks()}};
+    addEventListener("keydown",window.__edKey);
   }else if(c.type==="flow"){
     $("#steps").oninput=e=>{c.steps=e.target.value.split("\n").map(s=>s.trim()).filter(Boolean);saveDecks()};
     $("#hide").oninput=e=>{c.hide=e.target.value.split(",").map(s=>parseInt(s,10)-1).filter(n=>n>=0);saveDecks()};
@@ -808,60 +958,119 @@ async function attachPdf(f){
   }catch(e){toast("เปิด PDF ไม่ได้")}
 }
 $("#bExp").onclick=async()=>{const d=cur();const cs=JSON.parse(JSON.stringify(d.cards));for(const c of cs)if(typeof c.img==="string"&&c.img.startsWith("idb:")){const b=await DB.get("imgs",c.img).catch(()=>null);c.img=b?await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}):""}const o={deck:d.name,course:d.course,pdf:d.pdf,cards:cs};try{toast("เตรียมรูปแนบ…");const r=await packPics(d);const pm={};for(const[k,b]of Object.entries(r.pics))pm[k]=await blobToUrl(b);if(Object.keys(pm).length)o.pics=pm}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download=(d.name.replace(/[^\wก-๙ .-]/g,"")||"deck")+".deck.json";a.click();URL.revokeObjectURL(a.href)};
-/* ---------- คลังเด็ค: โฟลเดอร์วิชา + สร้าง/ย้าย/ทำสำเนา/ลบ (ลบแล้วเลิกทำได้) ---------- */
-const FOLD_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
-const DECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="11" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/></svg>';
-const crs=d=>(d.course||"").trim();
+/* ---------- คลังเด็ค: โฟลเดอร์ (ซ้อนได้ ใช้ "/" ในช่อง course) + สี/ไอคอน + สร้าง/ย้าย/ทำสำเนา/ลบ (เลิกทำได้) ---------- */
+const FCOL={yellow:"#c99a00",pink:"#d81b60",blue:"#3f5bd6",green:"#2e9d4a",purple:"#7e57c2",orange:"#e07000",teal:"#00897b",gray:"#7a8094"};
+const FCOLN={yellow:"เหลือง",pink:"ชมพู",blue:"น้ำเงิน",green:"เขียว",purple:"ม่วง",orange:"ส้ม",teal:"เขียวอมฟ้า",gray:"เทา"};
+const sv=(p,n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const FICO={
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h13v-3M8 7h7"/>',
+ brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h0V4z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z"/><path d="M9 9h-2M17 9h-2M9 14H7M17 14h-2"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
+ lungs:'<path d="M12 4v8M12 12l-3 2M12 12l3 2"/><path d="M9 8c-3 0-5 4-5 8a3 3 0 0 0 3 3c2 0 3-1 3-3V9a1 1 0 0 0-1-1zM15 8c3 0 5 4 5 8a3 3 0 0 1-3 3c-2 0-3-1-3-3V9a1 1 0 0 1 1-1z"/>',
+ kidney:'<path d="M14 4c-4 0-8 3-8 8s4 8 8 8c3 0 5-2 5-4 0-2-2-3-3-4 1-1 3-2 3-4 0-2-2-4-5-4z"/><path d="M13 12h-4"/>',
+ bone:'<path d="M7 17l10-10"/><path d="M6.5 13.5a2.5 2.5 0 1 1-3 3 2.5 2.5 0 1 1 3-3zM17.5 10.5a2.5 2.5 0 1 1 3-3 2.5 2.5 0 1 1-3 3z"/>',
+ pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10 9.5l4 6"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+ dna:'<path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12s10 3 10 6"/><path d="M8.5 7h7M8.5 17h7"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ micro:'<path d="M10 3l4 2-3 6-4-2zM9 10l-2 4h6"/><path d="M5 21h14M12 21a6 6 0 0 0 5-9"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ steth:'<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>'};
+const FICON={folder:"โฟลเดอร์",book:"หนังสือ",brain:"สมอง",heart:"หัวใจ",lungs:"ปอด",kidney:"ไต",bone:"กระดูก",pill:"ยา",flask:"แล็บ",dna:"DNA",eye:"ตา",micro:"กล้องจุลทรรศน์",star:"ดาว",steth:"หูฟังแพทย์"};
+const DECK_SVG=sv('<rect x="3" y="7" width="14" height="11" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/>');
+const np=s=>String(s||"").split("/").map(t=>t.trim()).filter(Boolean).join("/");
+const crs=d=>np(d.course);
+const leaf=p=>p.split("/").pop();
+const parentOf=p=>p.includes("/")?p.slice(0,p.lastIndexOf("/")):"";
 const mine=()=>decks.filter(d=>!d.demo);
-const courseList=()=>[...new Set([...mine().map(crs).filter(Boolean),...(ui.folders||[])])].sort((a,b)=>a.localeCompare(b,"th"));
+const inTree=(x,p)=>x===p||x.startsWith(p+"/");
+function allPaths(){const s=new Set();const add=p=>{p=np(p);while(p){s.add(p);p=parentOf(p)}};mine().forEach(d=>add(crs(d)));(ui.folders||[]).forEach(add);return[...s].sort((a,b)=>a.localeCompare(b,"th"))}
+const courseList=allPaths;
+const kids=p=>allPaths().filter(x=>parentOf(x)===(p||""));
+const fm=p=>{const m=(ui.fmeta||{})[p]||{};let h=0;for(const ch of leaf(p))h=(h*31+ch.charCodeAt(0))>>>0;const ks=Object.keys(FCOL);return{c:FCOL[m.c]?m.c:ks[h%ks.length],i:FICO[m.i]?m.i:"folder"}};
 const dueOf=d=>d.cards.flatMap(units).filter(isDue).length;
-function askND({title,nameLabel,name="",course="",withCourse=true,ok="ตกลง"}){
+const icoBox=(p,big)=>{const m=fm(p);return `<span class="ic f${big?" big":""}" style="--c:${FCOL[m.c]}">${sv(FICO[m.i])}</span>`};
+/* ซิงก์โฟลเดอร์ว่าง/สี/ไอคอนกับบัญชี */
+let fsT=null;
+function saveFolders(){saveUi();clearTimeout(fsT);fsT=setTimeout(()=>{if(window.SK&&SK.user)SK.save("flash-folders",{folders:ui.folders||[],fmeta:ui.fmeta||{}}).catch(()=>{})},1200)}
+if(window.SK)SK.onUser(async u=>{if(!u)return;try{const r=await SK.load("flash-folders");if(r){ui.folders=[...new Set([...(ui.folders||[]),...(r.folders||[])])];ui.fmeta=Object.assign({},r.fmeta||{},ui.fmeta||{});saveUi();if(ui.view!=="deck")render()}saveFolders()}catch(e){}});
+/* กล่องถามชื่อเด็ค */
+function folderOpts(sel){return `<option value="">ไม่จัดโฟลเดอร์</option>`+allPaths().map(p=>`<option value="${esc(p)}" ${p===sel?"selected":""}>${" ".repeat(p.split("/").length-1)}${esc(leaf(p))}</option>`).join("")}
+function askND({title,nameLabel,name="",course="",ok="ตกลง"}){
   return new Promise(res=>{
-    const dg=$("#nd");$("#ndT").textContent=title;$("#ndNL").textContent=nameLabel;$("#ndName").value=name;$("#ndCourse").value=course;
-    $("#ndCW").hidden=!withCourse;$("#ndOk").textContent=ok;
-    $("#courseList").innerHTML=courseList().map(c=>`<option value="${esc(c)}">`).join("");
+    const dg=$("#nd");$("#ndT").textContent=title;$("#ndNL").textContent=nameLabel;$("#ndName").value=name;$("#ndOk").textContent=ok;
+    $("#ndCourse").innerHTML=folderOpts(np(course));
     let done=false;const fin=v=>{if(done)return;done=true;dg.close();res(v)};
-    $("#ndF").onsubmit=e=>{e.preventDefault();const n=$("#ndName").value.trim();if(!n){$("#ndName").focus();return}fin({name:n,course:$("#ndCourse").value.trim()})};
-    $("#ndCancel").onclick=$("#ndX").onclick=()=>fin(null);
-    dg.oncancel=e=>{e.preventDefault();fin(null)};
+    $("#ndF").onsubmit=e=>{e.preventDefault();const n=$("#ndName").value.trim();if(!n){$("#ndName").focus();return}fin({name:n,course:$("#ndCourse").value})};
+    $("#ndCancel").onclick=$("#ndX").onclick=()=>fin(null);dg.oncancel=e=>{e.preventDefault();fin(null)};
     dg.showModal();$("#ndName").focus();$("#ndName").select();
   });
 }
-function openDeck(id,tab){ui.deck=id;ui.view="deck";if(tab)ui.tab=tab;st.quiz=null;st.ed.card=0;saveUi();history.pushState({sk:"deck"},"");render();scrollTo(0,0)}
+/* กล่องสร้าง/แก้โฟลเดอร์: ชื่อ + สี + ไอคอน + ตัวอย่าง */
+function askFolder({title,name="",parent="",c,i,ok="สร้างโฟลเดอร์"}){
+  return new Promise(res=>{
+    const dg=$("#fd");let col=c||"yellow",ic=i||"folder";
+    $("#fdT").textContent=title;$("#fdName").value=name;$("#fdOk").textContent=ok;
+    $("#fdIn").textContent=parent?"อยู่ใน: "+parent.split("/").join(" › "):"อยู่ที่: เด็คของฉัน";
+    const draw=()=>{
+      $("#fdCol").innerHTML=Object.keys(FCOL).map(k=>`<button type="button" class="cdot ${k===col?"on":""}" data-c="${k}" style="--c:${FCOL[k]}" aria-label="สี${FCOLN[k]}" aria-pressed="${k===col}"></button>`).join("");
+      $("#fdIco").innerHTML=Object.keys(FICO).map(k=>`<button type="button" class="ico ${k===ic?"on":""}" data-i="${k}" style="--c:${FCOL[col]}" aria-label="ไอคอน${FICON[k]}" aria-pressed="${k===ic}">${sv(FICO[k])}</button>`).join("");
+      $("#fdPv").innerHTML=`<span class="ic f big" style="--c:${FCOL[col]}">${sv(FICO[ic])}</span><b>${esc($("#fdName").value.trim()||"ชื่อโฟลเดอร์")}</b>`};
+    draw();$("#fdName").oninput=draw;
+    $("#fdCol").onclick=e=>{const b=e.target.closest("[data-c]");if(b){col=b.dataset.c;draw()}};
+    $("#fdIco").onclick=e=>{const b=e.target.closest("[data-i]");if(b){ic=b.dataset.i;draw()}};
+    let done=false;const fin=v=>{if(done)return;done=true;dg.close();res(v)};
+    $("#fdF").onsubmit=e=>{e.preventDefault();const n=$("#fdName").value.replace(/\//g," ").trim();if(!n){$("#fdName").focus();return}fin({name:n,c:col,i:ic})};
+    $("#fdCancel").onclick=$("#fdX").onclick=()=>fin(null);dg.oncancel=e=>{e.preventDefault();fin(null)};
+    dg.showModal();$("#fdName").focus();$("#fdName").select();
+  });
+}
+function openDeck(id,tab){ui.deck=id;ui.view="deck";if(tab)ui.tab=tab;st.quiz=null;st.ed.card=0;st.ed.sel=-1;saveUi();history.pushState({sk:"deck"},"");render();scrollTo(0,0)}
 const back=fold=>{ui.fold=fold||null;if(history.state&&history.state.sk==="deck")history.back();else{ui.view="lib";saveUi();render();scrollTo(0,0)}};
 addEventListener("popstate",()=>{if(ui.view==="deck"){ui.view="lib";saveUi();render();scrollTo(0,0)}});
+const goFold=p=>{ui.fold=p||null;$("#libQ").value="";saveUi();render();scrollTo({top:0})};
 async function mkDeck(){
   const r=await askND({title:"สร้างเด็คใหม่",nameLabel:"ชื่อเด็ค เช่น Lec 2 Brainstem",course:ui.fold||"",ok:"สร้างเด็ค"});
-  if(!r)return;
-  const d={id:"d"+Date.now(),name:r.name,course:r.course,demo:false,cards:[]};
+  if(!r)return;const d={id:"d"+Date.now(),name:r.name,course:r.course,demo:false,cards:[]};
   decks.push(d);saveDecks(d);openDeck(d.id,"edit");
 }
-async function mkFolder(){
-  const r=await askND({title:"โฟลเดอร์วิชาใหม่",nameLabel:"ชื่อวิชา เช่น Neuroanatomy",withCourse:false,ok:"สร้างโฟลเดอร์"});
-  if(!r)return;
-  if(!courseList().includes(r.name))ui.folders=[...(ui.folders||[]),r.name];
-  ui.fold=r.name;saveUi();render();
+async function mkFolder(parent){
+  parent=np(parent??ui.fold??"");
+  const r=await askFolder({title:parent?"โฟลเดอร์ย่อยใหม่":"โฟลเดอร์ใหม่",parent});
+  if(!r)return;const p=np((parent?parent+"/":"")+r.name);
+  if(!allPaths().includes(p))ui.folders=[...(ui.folders||[]),p];
+  ui.fmeta={...(ui.fmeta||{}),[p]:{c:r.c,i:r.i}};saveFolders();goFold(p);
 }
+async function editFolder(p){
+  const m=fm(p),r=await askFolder({title:"แก้โฟลเดอร์",name:leaf(p),parent:parentOf(p),c:m.c,i:m.i,ok:"บันทึก"});
+  if(!r)return;const q=np((parentOf(p)?parentOf(p)+"/":"")+r.name);
+  if(q!==p){
+    if(allPaths().includes(q)){toast("มีโฟลเดอร์ชื่อนี้อยู่แล้ว");return}
+    const mv=x=>inTree(x,p)?q+x.slice(p.length):x;
+    mine().forEach(d=>{const c=crs(d);if(c&&inTree(c,p)){d.course=mv(c);saveDecks(d)}});
+    ui.folders=(ui.folders||[]).map(x=>mv(np(x)));const fmn={};for(const[k,v]of Object.entries(ui.fmeta||{}))fmn[mv(k)]=v;ui.fmeta=fmn;
+    if(ui.fold&&inTree(ui.fold,p))ui.fold=mv(ui.fold);
+  }
+  ui.fmeta={...(ui.fmeta||{}),[q]:{c:r.c,i:r.i}};saveFolders();render();
+}
+function delFolder(p){
+  const par=parentOf(p),ds=mine().filter(d=>{const c=crs(d);return c&&inTree(c,p)}),snap={c:ds.map(d=>[d,d.course]),f:[...(ui.folders||[])],m:{...(ui.fmeta||{})},o:ui.fold};
+  ds.forEach(d=>{d.course=par;saveDecks(d)});ui.folders=(ui.folders||[]).filter(x=>!inTree(np(x),p));
+  const fmn={};for(const[k,v]of Object.entries(ui.fmeta||{}))if(!inTree(k,p))fmn[k]=v;ui.fmeta=fmn;
+  if(ui.fold&&inTree(ui.fold,p))ui.fold=par||null;saveFolders();render();
+  toast(`ลบโฟลเดอร์ ${leaf(p)} แล้ว`+(ds.length?` ย้าย ${ds.length} เด็คออกมาไว้ที่${par?" "+leaf(par):"เด็คของฉัน"}`:""),"เลิกทำ",()=>{
+    snap.c.forEach(([d,c])=>{d.course=c;saveDecks(d)});ui.folders=snap.f;ui.fmeta=snap.m;ui.fold=snap.o;saveFolders();render()});
+}
+function moveDeck(d,p){if(d.demo)return;const old=d.course;d.course=np(p);saveDecks(d);render();toast(`ย้าย ${d.name} ไป${p?" "+leaf(p):"เด็คของฉัน"} แล้ว`,"เลิกทำ",()=>{d.course=old;saveDecks(d);render()})}
 async function editDeck(d){
   if(d.demo){toast("เด็คตัวอย่างแก้ไม่ได้ กด ทำสำเนา เพื่อเอาไปเป็นของคุณ");return}
-  const r=await askND({title:"เปลี่ยนชื่อ / ย้ายวิชา",nameLabel:"ชื่อเด็ค",name:d.name,course:crs(d),ok:"บันทึก"});
+  const r=await askND({title:"เปลี่ยนชื่อ / ย้ายโฟลเดอร์",nameLabel:"ชื่อเด็ค",name:d.name,course:crs(d),ok:"บันทึก"});
   if(!r)return;d.name=r.name;d.course=r.course;saveDecks(d);render();
 }
-async function renFolder(c){
-  const r=await askND({title:"เปลี่ยนชื่อวิชา",nameLabel:"ชื่อวิชา",name:c,withCourse:false,ok:"บันทึก"});
-  if(!r||r.name===c)return;
-  mine().forEach(d=>{if(crs(d)===c){d.course=r.name;saveDecks(d)}});
-  ui.folders=(ui.folders||[]).map(x=>x===c?r.name:x);if(ui.fold===c)ui.fold=r.name;saveUi();render();
-}
-function delFolder(c){
-  const ds=mine().filter(d=>crs(d)===c),wasF=(ui.folders||[]).includes(c),wasOpen=ui.fold===c;
-  ds.forEach(d=>{d.course="";saveDecks(d)});ui.folders=(ui.folders||[]).filter(x=>x!==c);if(wasOpen)ui.fold=null;saveUi();render();
-  toast(`ลบโฟลเดอร์ ${c} แล้ว`+(ds.length?" เด็คข้างในยังอยู่ที่ ยังไม่จัดวิชา":""),"เลิกทำ",()=>{
-    ds.forEach(d=>{d.course=c;saveDecks(d)});if(wasF)ui.folders=[...(ui.folders||[]),c];if(wasOpen)ui.fold=c;saveUi();render()});
-}
 function dupDeck(d){
-  const n=JSON.parse(JSON.stringify(d)),t=Date.now();n.id="d"+t;n.demo=false;n.name=d.name+" (สำเนา)";n.cards.forEach((c,i)=>c.id="c"+t+"_"+i);
-  decks.push(n);saveDecks(n);render();toast("ทำสำเนาแล้ว อยู่ในเด็คของฉัน");
+  const n=JSON.parse(JSON.stringify(d)),t=Date.now();n.id="d"+t;n.demo=false;n.name=d.name+" (สำเนา)";n.cards.forEach((c,i)=>c.id="c"+t+"_"+i);if(d.demo)n.course=ui.fold||"";
+  decks.push(n);saveDecks(n);render();toast("ทำสำเนาแล้ว");
 }
 function delDeck(d){
   if(d.demo){toast("เด็คตัวอย่างลบไม่ได้");return}
@@ -869,55 +1078,70 @@ function delDeck(d){
   if(ui.deck===d.id)ui.deck="demo";ui.view="lib";saveUi();render();
   toast(`ลบเด็ค ${d.name} แล้ว`,"เลิกทำ",()=>{decks.push(d);saveDecks(d);render()});
 }
+const crumbHtml=(p,tail)=>{const seg=p?p.split("/"):[];
+  return `<button type="button" data-go="" ${tail||seg.length?"":"aria-current=\"page\""} class="${tail||seg.length?"":"cur"}">เด็คของฉัน</button>`+seg.map((s,i)=>{const q=seg.slice(0,i+1).join("/"),last=i===seg.length-1&&!tail;return `<i>›</i>`+(last?`<b class="cf">${icoBox(q)}${esc(s)}</b>`:`<button type="button" data-go="${esc(q)}" class="cf">${icoBox(q)}${esc(s)}</button>`)}).join("")+(tail?`<i>›</i><b>${esc(tail)}</b>`:"")};
 function renderCrumb(){
-  const d=cur(),c=crs(d);
-  $("#crumb").innerHTML=`<button type="button" data-g="root">‹ เด็คของฉัน</button>${c?`<i>›</i><button type="button" data-g="fold">${esc(c)}</button>`:""}<i>›</i><b>${esc(d.name)}</b>`;
-  $("#crumb").onclick=e=>{const b=e.target.closest("button");if(b)back(b.dataset.g==="fold"?c:null)};
+  const d=cur(),c=d.demo?"":crs(d);
+  $("#crumb").innerHTML=crumbHtml(c,d.name).replace('data-go=""','data-go="" aria-label="กลับไปเด็คของฉัน"');
+  $("#crumb").onclick=e=>{const b=e.target.closest("[data-go]");if(b)back(b.dataset.go)};
 }
-function tileDeck(d,showCourse){
-  const n=d.cards.length,due=dueOf(d),c=crs(d);
+function tileDeck(d,showPath){
+  const n=d.cards.length,due=dueOf(d),c=d.demo?"":crs(d),col=c?FCOL[fm(c).c]:"var(--soft)";
   const menu=d.demo?`<button type="button" data-a="dup">ทำสำเนาไปเป็นของฉัน</button>`
-    :`<button type="button" data-a="edit">เปลี่ยนชื่อ / ย้ายวิชา</button><button type="button" data-a="dup">ทำสำเนา</button><button type="button" data-a="share">แชร์เข้ากลุ่ม</button><button type="button" data-a="exp">บันทึกเป็นไฟล์</button><button type="button" class="dng" data-a="del">ลบเด็คนี้<small>กดเลิกทำได้ภายใน 7 วินาที</small></button>`;
-  return `<article class="tile"><button class="main" type="button" data-open="${esc(d.id)}"><span class="ic dk">${DECK_SVG}</span><span class="tt"><b>${esc(d.name)}</b><span>${n} การ์ด${showCourse&&c?" · "+esc(c):""}${d.pdf?" · ผูก PDF":""}</span>${n?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ยังไม่มีการ์ด</span>`}</span></button>
+    :`<button type="button" data-a="edit">เปลี่ยนชื่อ / ย้ายโฟลเดอร์</button><button type="button" data-a="dup">ทำสำเนา</button><button type="button" data-a="share">แชร์เข้ากลุ่ม</button><button type="button" data-a="exp">บันทึกเป็นไฟล์</button><button type="button" class="dng" data-a="del">ลบเด็คนี้<small>กดเลิกทำได้ภายใน 7 วินาที</small></button>`;
+  const img=n?d.cards.filter(x=>x.type==="occlusion").length:0;
+  return `<article class="tile dk" ${d.demo?"":`draggable="true" data-drag="${esc(d.id)}"`} style="--c:${col}"><button class="main" type="button" data-open="${esc(d.id)}"><span class="ic d">${DECK_SVG}</span><span class="tt"><b>${esc(d.name)}</b><span>${n} การ์ด${img?" · รูป "+img:""}${showPath&&c?" · "+esc(c.split("/").join(" › ")):""}</span>${n?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ยังไม่มีการ์ด</span>`}</span></button>
   <details class="more"><summary aria-label="เมนูเด็ค ${esc(d.name)}">⋮</summary><div class="menu" data-m="${esc(d.id)}">${menu}</div></details></article>`;
 }
-function tileFold(c){
-  const ds=mine().filter(d=>crs(d)===c),due=ds.reduce((a,d)=>a+dueOf(d),0);
-  return `<article class="tile"><button class="main" type="button" data-fold="${esc(c)}"><span class="ic">${FOLD_SVG}</span><span class="tt"><b>${esc(c)}</b><span>${ds.length} เด็ค</span>${ds.length?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:""}</span></button>
-  <details class="more"><summary aria-label="เมนูโฟลเดอร์ ${esc(c)}">⋮</summary><div class="menu" data-mf="${esc(c)}"><button type="button" data-a="renf">เปลี่ยนชื่อวิชา</button><button type="button" class="dng" data-a="delf">ลบโฟลเดอร์<small>เด็คข้างในไม่ถูกลบ</small></button></div></details></article>`;
+function tileFold(p){
+  const ds=mine().filter(d=>{const c=crs(d);return c&&inTree(c,p)}),due=ds.reduce((a,d)=>a+dueOf(d),0),sub=kids(p).length,m=fm(p);
+  return `<article class="tile fo2" data-drop="${esc(p)}" style="--c:${FCOL[m.c]}"><button class="main" type="button" data-fold="${esc(p)}">${icoBox(p,true)}<span class="tt"><b>${esc(leaf(p))}</b><span>${ds.length} เด็ค${sub?" · "+sub+" โฟลเดอร์ย่อย":""}</span>${ds.length?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ว่าง</span>`}</span></button>
+  <details class="more"><summary aria-label="เมนูโฟลเดอร์ ${esc(leaf(p))}">⋮</summary><div class="menu" data-mf="${esc(p)}"><button type="button" data-a="editf">เปลี่ยนชื่อ สี และไอคอน</button><button type="button" data-a="subf">สร้างโฟลเดอร์ย่อย</button><button type="button" data-a="deckf">สร้างเด็คในโฟลเดอร์นี้</button><button type="button" class="dng" data-a="delf">ลบโฟลเดอร์<small>เด็คข้างในย้ายออกมา ไม่ถูกลบ</small></button></div></details></article>`;
 }
 function renderLib(){
-  const q=$("#libQ").value.trim().toLowerCase(),ms=mine(),cl=courseList(),demo=decks.find(d=>d.demo);
-  $("#libCrumb").innerHTML=ui.fold&&!q?`<button type="button">เด็คของฉัน</button><i>›</i><b>${esc(ui.fold)}</b>`:`<b>${q?"ผลการค้นหา":"เด็คของฉัน"}</b>`;
-  $("#libCrumb").onclick=e=>{if(e.target.closest("button")){ui.fold=null;saveUi();render()}};
+  const q=$("#libQ").value.trim().toLowerCase(),ms=mine(),demo=decks.find(d=>d.demo);
+  if(ui.fold&&!allPaths().includes(ui.fold))ui.fold=null;
+  const P=ui.fold||"";
+  $("#libCrumb").innerHTML=q?`<b>ผลการค้นหา "${esc(q)}"</b>`:crumbHtml(P);
+  $("#libCrumb").onclick=e=>{const b=e.target.closest("[data-go]");if(b)goFold(b.dataset.go)};
+  $("#mk [data-mk=folder]").innerHTML=P?`โฟลเดอร์ย่อยใหม่<small>อยู่ใน ${esc(leaf(P))}</small>`:`โฟลเดอร์ใหม่<small>เลือกสีและไอคอนได้</small>`;
+  $("#mk [data-mk=deck] small").textContent=P?"อยู่ใน "+leaf(P):"เด็คเปล่า ใส่ชื่อก่อนสร้าง";
+  const totDue=ms.reduce((a,d)=>a+dueOf(d),0),dueDecks=ms.filter(d=>dueOf(d)).length;
   let h="";
-  if(q){const hit=decks.filter(d=>(d.name+" "+crs(d)).toLowerCase().includes(q));
-    h=hit.length?`<div class="lg">${hit.map(d=>tileDeck(d,true)).join("")}</div>`:`<div class="card lemp"><b>ไม่พบ "${esc(q)}"</b>ลองคำอื่น หรือสร้างเด็คใหม่</div>`}
-  else if(ui.fold){const ds=ms.filter(d=>crs(d)===ui.fold);
-    h=ds.length?`<div class="lg">${ds.map(d=>tileDeck(d,false)).join("")}</div>`
-      :`<div class="card lemp"><b>โฟลเดอร์นี้ยังว่าง</b>สร้างเด็คแรกของวิชา ${esc(ui.fold)}<div class="row"><button class="btn" data-mk="deck" type="button">+ เด็คใหม่ในวิชานี้</button><button class="btn alt" data-mk="import" type="button">นำเข้าการ์ด</button></div></div>`}
+  if(q){const hitF=allPaths().filter(p=>leaf(p).toLowerCase().includes(q)),hit=decks.filter(d=>(d.name+" "+crs(d)).toLowerCase().includes(q));
+    h=(hitF.length?`<div class="lh">โฟลเดอร์</div><div class="lg">${hitF.map(tileFold).join("")}</div>`:"")+(hit.length?`<div class="lh">เด็ค</div><div class="lg">${hit.map(d=>tileDeck(d,true)).join("")}</div>`:"");
+    if(!h)h=`<div class="card lemp"><b>ไม่พบ "${esc(q)}"</b>ลองคำอื่น หรือสร้างเด็คใหม่</div>`}
   else{
-    const loose=ms.filter(d=>!crs(d));
-    if(!ms.length&&!cl.length)h=`<div class="card lemp"><b>ยังไม่มีเด็คของคุณ</b>เริ่มจากสร้างเด็คเปล่า หรือนำเข้าการ์ดที่ทำจากสไลด์<div class="row"><button class="btn" data-mk="deck" type="button">+ เด็คใหม่</button><button class="btn alt" data-mk="import" type="button">นำเข้าการ์ด</button></div></div>`;
+    const fs=kids(P),ds=ms.filter(d=>crs(d)===P);
+    if(!P&&!ms.length&&!fs.length)h=`<div class="card lemp"><b>ยังไม่มีเด็คของคุณ</b>เริ่มจากสร้างโฟลเดอร์วิชา สร้างเด็คเปล่า หรือนำเข้าการ์ดที่ทำจากสไลด์<div class="row"><button class="btn" data-mk="deck" type="button">+ เด็คใหม่</button><button class="btn alt" data-mk="folder" type="button">+ โฟลเดอร์</button><button class="btn alt" data-mk="import" type="button">นำเข้าการ์ด</button></div></div>`;
     else{
-      if(cl.length)h+=`<div class="lh">วิชา</div><div class="lg">${cl.map(tileFold).join("")}</div>`;
-      if(loose.length)h+=`<div class="lh">${cl.length?"ยังไม่จัดวิชา":"เด็คของฉัน"}</div><div class="lg">${loose.map(d=>tileDeck(d,false)).join("")}</div>`;
+      if(!P&&ms.length)h+=`<div class="lsum"><span><b>${totDue}</b> ข้อถึงรอบทวน${dueDecks?` ใน ${dueDecks} เด็ค`:""}</span><span><b>${ms.length}</b> เด็ค</span><span><b>${ms.reduce((a,d)=>a+d.cards.length,0)}</b> การ์ด</span></div>`;
+      if(fs.length)h+=`<div class="lh">${P?"โฟลเดอร์ย่อย":"โฟลเดอร์"}</div><div class="lg">${fs.map(tileFold).join("")}</div>`;
+      if(ds.length)h+=`<div class="lh">${P?"เด็คในโฟลเดอร์นี้":fs.length?"ยังไม่จัดโฟลเดอร์":"เด็คของฉัน"}</div><div class="lg">${ds.map(d=>tileDeck(d,false)).join("")}</div>`;
+      if(P&&!fs.length&&!ds.length)h+=`<div class="card lemp">${icoBox(P,true)}<b>${esc(leaf(P))} ยังว่าง</b>สร้างเด็คหรือโฟลเดอร์ย่อย หรือลากเด็คมาวางที่ชื่อโฟลเดอร์ด้านบน<div class="row"><button class="btn" data-mk="deck" type="button">+ เด็คใหม่ที่นี่</button><button class="btn alt" data-mk="folder" type="button">+ โฟลเดอร์ย่อย</button></div></div>`;
     }
-    if(demo)h+=`<div class="lh">ตัวอย่าง</div><div class="lg">${tileDeck(demo,false)}</div>`;
+    if(!P&&demo)h+=`<div class="lh">ตัวอย่าง</div><div class="lg">${tileDeck(demo,false)}</div>`;
   }
   $("#libBody").innerHTML=h;
 }
 $("#libQ").oninput=renderLib;
 $("#libView").onclick=e=>{
   const o=e.target.closest("[data-open]");if(o){openDeck(o.dataset.open);return}
-  const f=e.target.closest("[data-fold]");if(f){ui.fold=f.dataset.fold;$("#libQ").value="";saveUi();render();return}
-  const mk=e.target.closest("[data-mk]");if(mk){$("#mk").open=false;({deck:mkDeck,folder:mkFolder,import:()=>$("#bImp").click()})[mk.dataset.mk]();return}
+  const f=e.target.closest("[data-fold]");if(f){goFold(f.dataset.fold);return}
+  const mk=e.target.closest("[data-mk]");if(mk){$("#mk").open=false;({deck:mkDeck,folder:()=>mkFolder(),import:()=>$("#bImp").click()})[mk.dataset.mk]();return}
   const a=e.target.closest("[data-a]");if(!a)return;
   a.closest("details").open=false;const m=a.closest("[data-m],[data-mf]");
-  if(m.dataset.mf!==undefined){a.dataset.a==="renf"?renFolder(m.dataset.mf):delFolder(m.dataset.mf);return}
+  if(m.dataset.mf!==undefined){const p=m.dataset.mf;({editf:()=>editFolder(p),subf:()=>mkFolder(p),deckf:()=>{ui.fold=p;mkDeck()},delf:()=>delFolder(p)})[a.dataset.a]();return}
   const d=decks.find(x=>x.id===m.dataset.m);if(!d)return;
   ({edit:()=>editDeck(d),dup:()=>dupDeck(d),share:()=>{ui.deck=d.id;$("#bShare").click()},exp:()=>{ui.deck=d.id;$("#bExp").click()},del:()=>delDeck(d)})[a.dataset.a]();
 };
+/* ลากเด็คไปวางบนโฟลเดอร์หรือ breadcrumb */
+$("#libView").addEventListener("dragstart",e=>{const t=e.target.closest("[data-drag]");if(!t)return;e.dataTransfer.setData("text/sk-deck",t.dataset.drag);e.dataTransfer.effectAllowed="move";t.classList.add("dragging")});
+$("#libView").addEventListener("dragend",e=>{document.querySelectorAll(".dragging,.dropon").forEach(x=>x.classList.remove("dragging","dropon"))});
+const dropT=e=>e.target.closest("[data-drop],#libCrumb [data-go]");
+$("#libView").addEventListener("dragover",e=>{const t=dropT(e);if(!t||!e.dataTransfer.types.includes("text/sk-deck"))return;e.preventDefault();document.querySelectorAll(".dropon").forEach(x=>x!==t&&x.classList.remove("dropon"));t.classList.add("dropon")});
+$("#libView").addEventListener("dragleave",e=>{const t=dropT(e);if(t&&!t.contains(e.relatedTarget))t.classList.remove("dropon")});
+$("#libView").addEventListener("drop",e=>{const t=dropT(e);if(!t)return;e.preventDefault();t.classList.remove("dropon");const d=decks.find(x=>x.id===e.dataTransfer.getData("text/sk-deck"));if(!d)return;const p=t.dataset.drop??t.dataset.go;if(crs(d)!==np(p))moveDeck(d,p)});
 $("#bEdit").onclick=()=>editDeck(cur());$("#bDup").onclick=()=>dupDeck(cur());$("#bDel").onclick=()=>delDeck(cur());
 document.addEventListener("click",e=>document.querySelectorAll("details.more[open]").forEach(x=>{if(!x.contains(e.target))x.open=false}));
 $("#bShare").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างแชร์ไม่ได้");return}await flushDecks();
@@ -930,6 +1154,7 @@ function render(){
   $("#libView").hidden=inDeck;$("#deckView").hidden=!inDeck;
   if(!inDeck){renderLib();return}
   renderCrumb();
+  document.querySelector(".layout").classList.toggle("solo",ui.tab==="edit");
   document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.t===ui.tab;t.classList.toggle("on",on);t.setAttribute("aria-selected",on)});
   renderTree();
   const m=$("#main");
