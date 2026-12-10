@@ -62,6 +62,18 @@ ul.rules{margin:6px 0 0;padding-left:1.3em;font-size:14px}ul.rules li{margin:4px
 .sum2{background:var(--tint2);border-radius:14px;padding:12px 14px;font-size:14px}
 .sum2 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px}.sum2 dt{color:var(--soft);font-size:13px}.sum2 dd{margin:0;color:var(--dark)}
 .sum2 ul{margin:8px 0 0;padding-left:1.1em}.sum2 li{margin:3px 0}
+.pap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}@media(max-width:420px){.pap{grid-template-columns:repeat(2,1fr)}}
+.pap label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;cursor:pointer;padding:6px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card,#fff)}
+.pap label:has(input:checked){border-color:var(--pink);background:var(--pk);color:var(--dark)}
+.pap input{position:absolute;opacity:0;pointer-events:none}.pap label:has(input:focus-visible){outline:2px solid var(--pink);outline-offset:2px}
+.pap i{display:block;width:100%;height:30px;border-radius:5px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.p-creamdot{background:#fffef9 radial-gradient(#d9d2c0 .8px,transparent .9px) 0 0/7px 7px!important}
+.p-cream{background:#fffaee!important}
+.p-whitedot{background:#fff radial-gradient(#cfd3dc .8px,transparent .9px) 0 0/7px 7px!important}
+.p-lines{background:#fff repeating-linear-gradient(transparent 0 8px,#dde4f0 8px 8.7px)!important}
+.p-grid{background:linear-gradient(#e3e8f1 .6px,transparent .7px) 0 0/8px 8px,linear-gradient(90deg,#e3e8f1 .6px,transparent .7px) 0 0/8px 8px,#fff!important}
+.p-plain{background:#fff!important}
+.sh.chat{background:#fff!important}
 details.opt{margin-top:10px;border:1.5px dashed var(--line);border-radius:12px;padding:6px 10px}details.opt summary{cursor:pointer;font-size:14px;color:var(--soft)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dark);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.on{opacity:1}
 </style>
@@ -88,6 +100,15 @@ details.opt{margin-top:10px;border:1.5px dashed var(--line);border-radius:12px;p
       <label class="ck"><input type="checkbox" id="codex"><span>มีข้อสอบเก่า (CodeX)</span></label>
       <label class="ck"><input type="checkbox" id="outside"><span>ให้เติมความรู้นอกสไลด์ได้ (ต้องติดเครื่องหมาย †)</span></label>
     </div>
+    <div id="papBox" style="margin-top:12px"><label class="f" style="margin:0">ลายกระดาษของไฟล์</label>
+      <div class="pap" role="radiogroup" aria-label="ลายกระดาษ">
+        <label><input type="radio" name="pap" value="creamdot" checked><i class="p-creamdot"></i>ครีมจุด</label>
+        <label><input type="radio" name="pap" value="cream"><i class="p-cream"></i>ครีมเรียบ</label>
+        <label><input type="radio" name="pap" value="whitedot"><i class="p-whitedot"></i>ขาวจุด</label>
+        <label><input type="radio" name="pap" value="lines"><i class="p-lines"></i>เส้นบรรทัด</label>
+        <label><input type="radio" name="pap" value="grid"><i class="p-grid"></i>ตาราง</label>
+        <label><input type="radio" name="pap" value="plain"><i class="p-plain"></i>ขาวเรียบ</label>
+      </div><div class="sub" style="margin-top:4px;font-size:13px">ตัวอย่างด้านบนเปลี่ยนตาม และ prompt จะบอก Claude ให้ใช้ลายนี้</div></div>
     <details class="opt" id="names"><summary>ใส่ชื่อวิชา / เลคเชอร์ (ไม่บังคับ)</summary>
       <label class="f" for="course">วิชา</label><input type="text" id="course" placeholder="เช่น HNS">
       <label class="f" for="lec">เลคเชอร์</label><input type="text" id="lec" placeholder="เช่น Lecture 3 Spinal cord">
@@ -146,8 +167,10 @@ const HUMAN=`วิธีเขียน (ต้องอ่านแล้ว�
 
 ตัวอย่างที่ไม่ดี: "โดยสรุป ADH มีบทบาทสำคัญอย่างยิ่งในการควบคุมสมดุลน้ำของร่างกาย ซึ่งช่วยให้ไตสามารถดูดกลับน้ำได้อย่างมีประสิทธิภาพ"
 ตัวอย่างที่ดี: "ADH ทำให้ collecting duct ดูดน้ำกลับเยอะขึ้น เพราะมันสั่งให้ aquaporin-2 ไปอยู่ที่ผิวเซลล์ ปัสสาวะเลยเข้มข้นขึ้น"`;
-const LOOK=`หน้าตาของไฟล์
-- ฟอนต์ลายมือ Mali (ถ้ายังไม่มีให้ติดตั้งด้วย npm install @fontsource/mali) บนกระดาษสีครีมมีจุด หมึกสีน้ำเงินเข้ม
+const PAPER={creamdot:"กระดาษสีครีม (#fffdf6) มีจุดสีเทาอ่อนเป็นตารางจุด",cream:"กระดาษสีครีมเรียบ (#fffaee) ไม่มีลาย",whitedot:"กระดาษขาวมีจุดสีเทาอ่อนเป็นตารางจุด",lines:"กระดาษขาวมีเส้นบรรทัดสีฟ้าจางๆ",grid:"กระดาษขาวมีตารางสี่เหลี่ยมเส้นจางๆ",plain:"กระดาษขาวเรียบ ไม่มีลาย"};
+const paper=o=>PAPER[o.pap]||PAPER.creamdot;
+const LOOK=o=>`หน้าตาของไฟล์
+- ฟอนต์ลายมือ Mali (ถ้ายังไม่มีให้ติดตั้งด้วย npm install @fontsource/mali) บน${paper(o)} หมึกสีน้ำเงินเข้ม
 - หัวข้อสไลด์สีดำ มีแถบไฮไลต์สีชมพูใต้ตัวอักษร
 - ไฮไลต์สีเหลืองใต้คำสำคัญไม่เกิน 3 คำต่อสไลด์ ตัวเลขที่ต้องจำเป็นสีแดง นอกนั้นเป็นหมึกปกติ
 - ไม่ใช้กล่อง กรอบ แผงสี หรือตารางที่มีเส้นขอบ ถ้าต้องเทียบหลายอย่างให้ใช้ตารางไม่มีเส้นขอบ
@@ -158,7 +181,7 @@ const QC=`ก่อนส่งไฟล์ ให้เปิดดูทุก
 const esc2=v=>v.replace(/["\\]/g,"");
 const langLine=o=>o.lang==="th"?"เขียนเป็นภาษาไทยแบบภาษาพูดของนักศึกษา ส่วนศัพท์แพทย์ ชื่อโครงสร้าง เอนไซม์ ฮอร์โมน และโรค คงเป็นภาษาอังกฤษ ระดับนักศึกษาแพทย์ปี 2 ที่ทบทวนก่อนสอบ MCQ":"Write in plain, conversational English for a second-year medical student revising for the MCQ. No formal essay tone.";
 const topic=o=>{const l=o.lec.trim(),c=o.course.trim();return l?`${l}${c?` ของวิชา ${c}`:""}`:`เลคเชอร์ในสไลด์ที่แนบ${c?` ของวิชา ${c}`:""}`};
-const lookBlock=o=>`${LOOK}\n\n${o.cornell?CORNELL:PLAIN}`;
+const lookBlock=o=>`${LOOK(o)}\n\n${o.cornell?CORNELL:PLAIN}`;
 function extras(o){const x=[];
   if(o.sheet)x.push(`- เนื้อหาที่อยู่ในชีทแต่ไม่อยู่บนสไลด์ ให้ใส่ใต้สไลด์ที่เกี่ยวข้อง ขึ้นต้นด้วย "จากชีท:" ถ้าชีทกับสไลด์ขัดกัน ให้เขียนว่า "ขัดกัน" แล้วบอกว่าฝั่งไหนน่าจะถูกกว่า`);
   if(o.video)x.push(`- สิ่งที่อาจารย์พูดในคลิปแต่ไม่อยู่บนสไลด์ ให้ใส่ใต้สไลด์นั้น ขึ้นต้นด้วย "อาจารย์พูดว่า:"`);
@@ -212,7 +235,7 @@ build:o=>`คุณเป็นอาจารย์ physiology ที่เก�
 กติกา
 - ถูกต้องก่อน ใช้ตัวเลขและนิยามตามเลคเชอร์ตรงๆ
 ${extras(o)}
-- พื้นขาว หนึ่งสีต่อหนึ่งแนวคิดหลัก ไม่เกินประมาณ 40 คำต่อกล่อง ตัวอักษรไม่เล็กกว่า 8 pt ลูกศรและสีต้องมีความหมายเดียวกันทุกหน้า
+- พื้นหลังเป็น${paper(o)} หนึ่งสีต่อหนึ่งแนวคิดหลัก ไม่เกินประมาณ 40 คำต่อกล่อง ตัวอักษรไม่เล็กกว่า 8 pt ลูกศรและสีต้องมีความหมายเดียวกันทุกหน้า
 
 ${HUMAN}
 
@@ -239,6 +262,7 @@ build:o=>`ช่วยทำสรุปทางคลินิกหน้า�
 - หาสไลด์สารบัญหรือรายการ clinical correlation แล้วให้แต่ละโรค (หรือกลุ่มโรค) มี 1 ช่อง จัดเป็นตารางให้เต็มหน้า เช่น 3 คูณ 3
 - โรคที่เป็นตัวหนังสือสีแดงบนสไลด์สารบัญ ให้ใส่ * หน้าชื่อ และกรอบสีแดง อธิบาย * ไว้ที่หัวหน้า
 - แต่ละช่อง: รูป 1 ถึง 2 รูปจากสไลด์ของโรคนั้น (เอาแต่รูป ไม่เอาข้อความบนสไลด์) แล้วเขียนเป็นบรรทัดสั้น: สาเหตุ กลไกที่ผิด ตัวเลขที่ต้องจำ ลักษณะที่ต้องสังเกต และความผิดปกติที่มาด้วยกัน
+- พื้นหลังเป็น${paper(o)}
 - กลไกเขียนเป็นสายแนวตั้งสั้นๆ ตัวเลขเป็นสีแดง ไฮไลต์เหลืองใต้คำสำคัญไม่เกิน 3 คำ
 - ใส่ให้ได้มากที่สุดเท่าที่พื้นที่ให้ แต่ตัวอักษรไม่เล็กกว่าประมาณ 7 pt ไม่ใช้รูปที่ไม่เกี่ยวกับการแพทย์ เช่น มีม คนดัง
 ${extras(o)}
@@ -346,13 +370,13 @@ deck:{pages:()=>[[`<div class="bot"><code>{
 function renderShow(t,o){
   const s=SHOW[t.id];if(!s){$("#show").hidden=true;return}
   $("#show").hidden=false;$("#scName").textContent=t.title;
-  $("#scPages").innerHTML=s.pages(o).map(([h,c])=>`<figure class="pg"><div class="sh${/class="bot"/.test(h)?" chat":""}" aria-hidden="true">${h}</div><figcaption>${esc(c)}</figcaption></figure>`).join("");
+  $("#scPages").innerHTML=s.pages(o).map(([h,c])=>`<figure class="pg"><div class="sh${/class="bot"/.test(h)?" chat":" p-"+o.pap}" aria-hidden="true">${h}</div><figcaption>${esc(c)}</figcaption></figure>`).join("");
   const m=s.sum;$("#scSum").innerHTML=`<dl><dt>ได้เป็น</dt><dd>${esc(m.file)}</dd><dt>ยาว</dt><dd>${esc(m.len)}</dd><dt>เหมาะกับ</dt><dd>${esc(m.best)}</dd></dl><ul>${m.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
 }
 
 /* ---------- ฟอร์มและ prompt ---------- */
 let cur=T[0].id;
-const opts=()=>({course:$("#course").value,lec:$("#lec").value,lang:$("#lang").value,cornell:$("#cornell").checked,sheet:$("#sheet").checked,video:$("#video").checked,codex:$("#codex").checked,outside:$("#outside").checked});
+const opts=()=>({course:$("#course").value,lec:$("#lec").value,lang:$("#lang").value,cornell:$("#cornell").checked,sheet:$("#sheet").checked,video:$("#video").checked,codex:$("#codex").checked,outside:$("#outside").checked,pap:(document.querySelector("input[name=pap]:checked")||{}).value||"creamdot"});
 function renderT(){
   $("#tpls").innerHTML=T.map(t=>`<button type="button" role="radio" aria-checked="${t.id===cur}" class="tp ${t.id===cur?"on":""}" data-id="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.desc)}</span></button>`).join("");
   document.querySelectorAll(".tp").forEach(b=>b.onclick=()=>{cur=b.dataset.id;renderT();update()});
@@ -364,9 +388,12 @@ function update(){
   $("#out").value=t.build(o);
   $("#goDeck").hidden=t.id!=="deck";
   $("#cornell").closest(".ck").style.display=["codex","quick","deck"].includes(t.id)?"none":"flex";
+  $("#papBox").hidden=["codex","quick","deck"].includes(t.id);
   renderShow(t,o);
 }
 ["course","lec","lang","cornell","sheet","video","codex","outside"].forEach(id=>$("#"+id).addEventListener("input",update));
+try{const v=localStorage.getItem("sk-prompt-pap");const r=v&&document.querySelector(`input[name=pap][value="${v}"]`);if(r)r.checked=true}catch(e){}
+document.querySelectorAll("input[name=pap]").forEach(r=>r.addEventListener("change",()=>{try{localStorage.setItem("sk-prompt-pap",r.value)}catch(e){}update()}));
 $("#copy").onclick=async()=>{const v=$("#out").value;try{await navigator.clipboard.writeText(v);toast("คัดลอกแล้ว")}catch(e){$("#out").select();document.execCommand("copy");toast("คัดลอกแล้ว")}};
 renderT();update();
 

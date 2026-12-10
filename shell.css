@@ -42,6 +42,7 @@ html[data-theme=dark] #sk-nav{background:#1b2150;box-shadow:0 2px 14px rgba(0,0,
 #sk-nav .sk-gear svg{transition:transform .35s}
 #sk-nav .sk-gear:hover{background:rgba(255,255,255,.14)}#sk-nav .sk-gear:hover svg{transform:rotate(60deg)}
 #sk-nav .sk-gear:active{background:rgba(255,255,255,.22)}
+#sk-nav .sk-help{text-decoration:none}#sk-nav .sk-help:hover svg{transform:none}
 #sk-nav a:focus-visible,#sk-nav button:focus-visible{outline:2px solid #ffd6e3;outline-offset:2px}
 
 /* แผงตั้งค่า */

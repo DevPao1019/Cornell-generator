@@ -35,6 +35,10 @@
     ["แผนเรียน", "/planner", ["/planner"]],
     ["กลุ่ม", "/groups", ["/groups"]]
   ];
+  var path0 = location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "") || "/";
+  /* ปุ่ม ? ในแถบเมนู: เปิดวิดีโอวิธีใช้ที่ขั้นของหน้านี้ (เลขขั้นเริ่มที่ 0 ตาม /tutorial) */
+  var HELPMAP = { "/": 0, "/make": 1, "/prompts": 2, "/summary": 2, "/generator": 5, "/flashcards": 8, "/planner": 10, "/groups": 11, "/today": 12 };
+  var HELP = HELPMAP.hasOwnProperty(path0) ? HELPMAP[path0] : null;
   var path = location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "") || "/";
   var on = function (t) { return t[2].some(function (p) { return path === p || path.indexOf(p + "/") === 0; }); };
 
@@ -63,6 +67,7 @@
       '<div class="sk-tabs" role="navigation" aria-label="เมนูหลัก">' +
       TABS.map(function (t) { var a = on(t); return '<a class="sk-t' + (a ? " on" : "") + '" href="' + t[1] + '"' + (a ? ' aria-current="page"' : "") + ">" + t[0] + "</a>"; }).join("") +
       '</div><div class="sk-gap"></div><div class="sk-tools"><div id="auth"></div>' +
+      (HELP != null ? '<a class="sk-gear sk-help" href="/tutorial/#s=' + HELP + '" aria-label="วิธีใช้หน้านี้" title="วิธีใช้หน้านี้"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.3-2.6 3.9"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></a>' : "") +
       '<button type="button" class="sk-gear" id="sk-gear" aria-label="ตั้งค่า" aria-expanded="false" aria-controls="sk-set">' +
       '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.62.8 1.03 1.56 1.03H21a2 2 0 1 1 0 4h-.09c-.76 0-1.36.41-1.51 1z"/></svg></button></div></div>';
     document.body.insertBefore(nav, document.body.firstChild);
