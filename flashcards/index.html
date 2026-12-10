@@ -33,9 +33,10 @@ select,input[type=text],textarea{border:1.5px solid var(--bd);border-radius:10px
 .edbox{position:absolute;border:2px solid var(--pink);background:rgba(194,24,91,.18);border-radius:3px}
 .edbox.sel{background:rgba(255,229,138,.5)}
 /* การ์ดหมุด: วงรอบหมุด (ไม่ปิดหมุด) + กล่องปิดถาวร (บังรายชื่อ) */
-.rg{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;border:3px dashed var(--pink);box-shadow:0 0 0 2px #fff;padding:0;cursor:pointer}
-.rg.open{border:3px solid #2e7d32}
-.rg.act{border:4px solid var(--pink);box-shadow:0 0 0 3px var(--yl),0 0 0 5px var(--pink)}
+.rg{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;border:3px dashed var(--pc,var(--pink));box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(24,24,38,.55);padding:0;cursor:pointer}
+.rg.open{border:3px solid var(--pc,#2e7d32)}
+.rg.act{border:4px solid var(--pc,var(--pink));box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(24,24,38,.7)}
+.pq{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;color:var(--dark);margin:6px 0;font-size:17px}.pq .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(24,24,38,.6)}.pq small{font-weight:400;color:var(--soft);font-size:13px}
 .rg.dim{display:none}
 .fixc{position:absolute;background:var(--ink);border-radius:3px;pointer-events:none}
 .edbox.fix{border-color:var(--ink);background:repeating-linear-gradient(45deg,rgba(34,48,107,.55) 0 6px,rgba(34,48,107,.3) 6px 12px)}
@@ -249,6 +250,7 @@ kbd{font:600 11px system-ui,sans-serif;background:var(--card);border-radius:5px;
       <ol class="sub"><li>กด "คัดลอกคำสั่ง" แล้วไปวางใน Claude พร้อมแนบไฟล์สไลด์ PDF</li><li>Claude จะตอบกลับมาเป็นข้อความยาวๆ ให้คัดลอกทั้งหมด</li><li>กลับมาวางในช่องข้างล่าง แล้วกด "ตรวจสอบ"</li></ol>
       <fieldset class="pk"><legend>อยากได้การ์ดแบบไหน (เลือกได้หลายแบบ)</legend>
         <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="img"><span><b>การ์ดรูป ซ่อน label บนสไลด์</b><i>แบบ Lec 2 ต้องใช้แชท Claude ที่รันโค้ดได้ (เปิด code execution) เพราะพิกัดต้องอ่านจากไฟล์ PDF</i></span></label>
+        <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="pin"><span><b>การ์ดหมุดจากรูปถ่าย / ใบงานแล็บ</b><i>รูปโมเดลหรือชิ้นเนื้อที่ปักหมุดสี + ใบงานบอกว่าสีไหนคืออะไร ต้องใช้แชทที่รันโค้ดได้ (OCR + หาหมุดด้วยโค้ด) ถามว่า "หมุดสีนี้คืออะไร"</i></span></label>
         <label><input type="checkbox" name="ty" value="why" checked><span><b>ทำไม / กลไก</b><i>ทำไม X ถึงทำให้เกิด Y</i></span></label>
         <label><input type="checkbox" name="ty" value="clin" checked><span><b>ถ้าเกิด… / เคสคลินิก</b><i>รอยโรคตรงนี้ คนไข้จะมีอาการอะไร</i></span></label>
         <label><input type="checkbox" name="ty" value="cmp" checked><span><b>เปรียบเทียบ</b><i>A ต่างจาก B ยังไง</i></span></label>
@@ -493,7 +495,7 @@ function fig(c,fn){ // fn(i)=>{cls,txt}
   return `<div class="fig" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปสไลด์ "+(c.src||""))}>${(c.boxes||[]).map((b,i)=>{
     if(b.k==="fix")return `<div class="fixc" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"></div>`;
     const o=fn(i),op=o.cls.includes("open");
-    if(b.k==="pin")return (b.pts||[]).map(p=>`<button type="button" class="rg ${o.cls}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))}" aria-label="${op?esc(b.ans):"หมุดที่วงไว้ กลุ่ม "+(i+1)}"></button>`).join("");
+    if(b.k==="pin")return (b.pts||[]).map(p=>`<button type="button" class="rg ${o.cls}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))};--pc:${esc(b.col||"#999999")}" aria-label="${op?esc(b.ans):"หมุดสี"+esc(b.cn||colName(b.col))+" กลุ่ม "+(i+1)}"></button>`).join("");
     return `<button type="button" class="occ ${o.cls}" data-i="${i}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}" aria-label="${op?esc(b.ans):"ช่องที่ปิดอยู่ "+(i+1)}"></button>`}).join("")}</div>`;
 }
 /* ---------- tree ---------- */
@@ -549,7 +551,7 @@ function renderQuiz(){
   const u=q.q[q.i],c=u.c,pct=Math.round(q.i/Math.max(q.n,1)*100);
   let body="",ans="";
   if(c.type==="occlusion"){const b=c.boxes[u.i];
-    body=(b.k==="pin"?`<div style="font-weight:600;color:var(--dark);margin:6px 0">หมุดที่วงไว้คืออะไร</div>`:"")+fig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}));
+    body=(b.k==="pin"?`<div class="pq"><span>หมุดสี</span><i class="sw" style="background:${esc(b.col||"#999")}"></i><b>${esc(b.cn||colName(b.col)||"ที่วงไว้")}</b><span>ที่ปักอยู่คืออะไร</span>${b.pts&&b.pts.length>1?`<small>มี ${b.pts.length} หมุดสีนี้ วงไว้ทุกอัน</small>`:""}</div>`:"")+fig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}));
     ans=`<b>${esc(b.ans)}</b>${b.why?`<div class="sub">${esc(b.why)}</div>`:""}`}
   else if(c.type==="flow"){
     body=`<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+((c.hide&&c.hide.length?c.hide:c.steps.map((_,k)=>k)).includes(i)&&i!==u.i?`<div class="st">${esc(s)}</div>`:(i===u.i?`<div class="st q">${q.rev?esc(s):"?"}</div>`:`<div class="st">${esc(s)}</div>`))).join("")}</div>`;
@@ -668,6 +670,11 @@ function detectPins(im){
     return{col:hex(m),r:Math.max(.008,g.pts.reduce((s,p)=>s+p.r,0)/n*1.7),pts:g.pts.map(p=>[+p.x.toFixed(4),+p.y.toFixed(4)])}}).sort((a,b)=>b.pts.length-a.pts.length);
 }
 
+function colName(h){const m=/^#([0-9a-f]{6})$/i.exec(h||"");if(!m)return"";const n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,s=mx?(mx-mn)/mx:0;
+  if(s<.12)return v>.8?"ขาว":v>.4?"เทา":"ดำ";
+  let t=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;t=(t*60+360)%360;
+  if(t>=10&&t<40&&v<.55)return"น้ำตาล";
+  return t<15||t>=345?"แดง":t<40?"ส้ม":t<70?"เหลือง":t<170?"เขียว":t<205?"ฟ้า":t<255?"น้ำเงิน":t<310?"ม่วง":"ชมพู"}
 function pinBox(b){const r=b.r||.02,xs=b.pts.map(p=>p[0]),ys=b.pts.map(p=>p[1]),cl=v=>Math.min(1,Math.max(0,v));
   const x=cl(Math.min(...xs)-r),y=cl(Math.min(...ys)-r*1.5);b.x=x;b.y=y;b.w=cl(Math.max(...xs)+r)-x;b.h=cl(Math.max(...ys)+r*1.5)-y;return b}
 function pinFields(b){
@@ -675,7 +682,7 @@ function pinFields(b){
   if(b.k!=="pin"||!Array.isArray(b.pts))return{};
   const pts=b.pts.filter(p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==="number"&&v>=0&&v<=1)).slice(0,60);
   if(!pts.length)return{};
-  return{k:"pin",pts,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02,col:/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999"};
+  return{k:"pin",pts,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02,col:/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999",...(typeof b.cn==="string"&&b.cn.trim()?{cn:b.cn.trim().slice(0,16)}:{})};
 }
 function pickCol(im,p){const cv=document.createElement("canvas");cv.width=cv.height=7;const g=cv.getContext("2d",{willReadFrequently:true});
   const X=p[0]*im.naturalWidth,Y=p[1]*im.naturalHeight;g.drawImage(im,X-3,Y-3,7,7,0,0,7,7);const d=g.getImageData(0,0,7,7).data;let r=0,gg=0,b=0;
@@ -815,7 +822,7 @@ function normDeck(o){
   o.cards.forEach((c,k)=>{
     const base={id:String(c.id||"i"+Date.now()+"_"+k),type:c.type,folder:Array.isArray(c.folder)?c.folder.map(String):(Array.isArray(o.folder)?o.folder.map(String):[]),src:c.src?String(c.src):""};
     if(c.type==="occlusion"){if(!safeImg(c.img)||!Array.isArray(c.boxes))return;
-      base.img=c.img;base.boxes=c.boxes.filter(b=>[b.x,b.y,b.w,b.h].every(v=>typeof v==="number"&&v>=0&&v<=1)).map(b=>({...pinFields(b),x:b.x,y:b.y,w:b.w,h:b.h,ans:String(b.ans||""),why:String(b.why||"")}))}
+      base.img=c.img;base.boxes=c.boxes.map(b=>b&&b.k==="pin"&&Array.isArray(b.pts)&&b.pts.length&&b.pts.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>typeof v==="number"))?pinBox({...b,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02}):b).filter(b=>[b.x,b.y,b.w,b.h].every(v=>typeof v==="number"&&v>=0&&v<=1)).map(b=>({...pinFields(b),x:b.x,y:b.y,w:b.w,h:b.h,ans:String(b.ans||""),why:String(b.why||"")}))}
     else if(c.type==="flow"){if(!Array.isArray(c.steps)||c.steps.length<2)return;base.steps=c.steps.map(String);base.hide=Array.isArray(c.hide)?c.hide.filter(Number.isInteger):[]}
     else if(c.type==="basic"){if(!c.q||!c.a)return;base.q=String(c.q);base.a=String(c.a)}
     else return;
@@ -836,11 +843,34 @@ const PT={
 };
 function buildPrompt(){
   const all=[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value);
-  const img=all.includes("img"),ty=all.filter(k=>k!=="img");
+  const img=all.includes("img"),pin=all.includes("pin"),ty=all.filter(k=>k!=="img"&&k!=="pin");
   const n=$("#pN").value,en=$("#pL").value==="en";
   const list=ty.map(k=>"- "+PT[k].n+": "+PT[k].r).join("\n");
-  const ex=[...(img?['    {"id":"p8","type":"occlusion","folder":["Brainstem","ผิวด้านหน้า"],"src":"S8","img":"pdf:lec#8","boxes":[{"x":0.1234,"y":0.2345,"w":0.15,"h":0.03,"ans":"Basilar sulcus","why":""}]}']:[]),...ty.map(k=>"    "+PT[k].ex)].join(",\n");
+  const ex=[...(pin?['    {"id":"p4743","type":"occlusion","folder":["Lab 2 Brain stem"],"src":"IMG_4743","img":"data:image/jpeg;base64,…","boxes":[{"k":"pin","col":"#d32f2f","cn":"แดง","r":0.021,"pts":[[0.4123,0.3345],[0.5871,0.3302]],"ans":"Cerebral peduncle","why":""}]}']:[]),...(img?['    {"id":"p8","type":"occlusion","folder":["Brainstem","ผิวด้านหน้า"],"src":"S8","img":"pdf:lec#8","boxes":[{"x":0.1234,"y":0.2345,"w":0.15,"h":0.03,"ans":"Basilar sulcus","why":""}]}']:[]),...ty.map(k=>"    "+PT[k].ex)].join(",\n");
   const mix=ty.length>1?`- กระจายการ์ดให้ครบทุกแบบที่เลือก แต่ให้น้ำหนักตามเนื้อหาของสไลด์ (เช่น สไลด์ที่เป็นเส้นทางเหมาะกับ flow)`:"";
+  const PINP=pin?`
+การ์ดหมุดจากรูปถ่าย (type "occlusion" กล่อง k:"pin") ใช้กับรูปถ่ายโมเดล/ชิ้นเนื้อที่ปักหมุดสี และใบงานที่บอกว่าหมุดสีไหน = โครงสร้างอะไร ต้องทำด้วยโค้ดทั้งหมด ห้ามกะตำแหน่งหรือเดาสีจากการดูรูป
+1. แปลงรูปให้เปิดได้ (HEIC: pip install pillow-heif แล้ว ImageOps.exif_transpose เพื่อหมุนรูปให้ตรง) ถ้าเป็น PDF ให้เรนเดอร์หน้าเป็นรูป ข้ามไฟล์วิดีโอ
+2. แยกรูปเป็น 2 ชนิด
+   - ใบงาน/legend: รูปกระดาษที่มีข้อความ ไทยและอังกฤษ เช่น "Gray matter = หมุดสีแดง" ให้ OCR ด้วย Tesseract (pytesseract, lang="tha+eng", ขยายรูปเป็น 2 เท่าและทำ grayscale + threshold ก่อน) แล้วอ่านเป็นคู่ "ชื่อโครงสร้าง → สีหมุด" ถ้า OCR เพี้ยนให้ดูรูปประกอบแล้วแก้เอง และห้ามแต่งชื่อโครงสร้างที่ไม่มีในใบงาน
+   - รูปชิ้นงาน: รูปโมเดลหรือชิ้นเนื้อที่มีหมุด 1 รูป = 1 การ์ด ถ้าใบงานหนึ่งแผ่นใช้กับหลายรูปให้ใช้ legend เดียวกัน
+3. หาหมุดด้วยโค้ด ไม่ใช้ threshold สีตายตัว เพราะรูปมักมืดและสีเพี้ยน
+   - cv2.HoughCircles บนรูปที่ blur แล้ว (ความกว้างรูป ~1600 px, รัศมี 0.75–2.2% ของความกว้าง) หัวหมุดเป็นวงกลมที่ตัดกับพื้นชัดที่สุดในรูป
+   - จำแนกสีจากพื้นที่วงในของวงกลม (HSV) เป็น แดง ส้ม เหลือง เขียว ฟ้า น้ำเงิน ม่วง ชมพู ขาว ลูกปัดสีแดงเข้ม/ม่วงแดงนับเป็นแดง ลูกปัดชมพูอ่อนแบบมุกนับเป็นชมพู ขาวต้องตัดกับพื้นรอบๆ จริง
+   - ตัดวงที่ซ้อนกัน (เก็บวงที่มีสีมากกว่าสีขาว) และจุดสะท้อนแสงเล็กๆ
+   - หมุดที่มีธง/สัญลักษณ์พิเศษตามใบงาน ให้แยกเป็นกลุ่มของมันเองและตั้ง "cn" เป็นชื่อสีพร้อมลักษณะ เช่น "แดงมีธง"
+   - ถ้าโค้ดหาหมุดบางอันไม่เจอ ให้ลิสต์ตำแหน่งโดยประมาณจากรูปกริดที่วาดเส้นไว้ แล้วใช้โค้ด snap เข้าหาวงกลมใกล้สุดและวัดรัศมีหัวหมุดจากพิกเซล
+4. จับคู่สีหมุด → ชื่อโครงสร้างจาก legend แล้วรวมหมุดสีเดียวกันในรูปเดียวเป็น 1 กล่อง
+   {"k":"pin","col":"#d32f2f","cn":"แดง","r":0.021,"pts":[[x,y],[x,y]],"ans":"ชื่อโครงสร้างตาม legend","why":""}
+   - pts คือจุดกึ่งกลางหัวหมุด (0–1 จากมุมซ้ายบน ทศนิยม 4 ตำแหน่ง) r คือรัศมีหัวหมุดหารความกว้างรูป
+   - col ใช้เลขฐานสิบหกมาตรฐาน ขาว #f4f4f4 แดง #d32f2f ชมพู #f06292 ส้ม #fb8c00 เหลือง #fdd835 เขียว #2e9e5b ฟ้า #4fc3f7 น้ำเงิน #1e40af ม่วง #8e24aa
+   - cn (ไม่บังคับ) คือชื่อสีภาษาไทยที่แสดงในคำถาม ถ้าไม่ใส่แอปจะตั้งชื่อจากสีให้
+   - หมุดที่ไม่มีใน legend หรือสีที่แยกกันไม่ออก ห้ามเดา ให้ข้ามและบอกในสรุป
+5. "img" คือรูปที่ลดเหลือกว้างไม่เกิน 1280 px เป็น JPEG คุณภาพ 72 ในรูป "data:image/jpeg;base64,…" (ไฟล์เด็คไม่ต้องมี "pdf") "src" ชื่อไฟล์รูป เช่น "IMG_4743" และ "folder" เป็นหัวข้อ เช่น ["Lab 2 Brain stem"]
+6. โครงสร้างที่ใบงานบอกว่าไม่ปักหมุดหรือใช้เชือกผูก ไม่มีรูปให้ชี้ ให้ทำเป็นการ์ด basic เช่น "Cauda equina ในแล็บทำเครื่องหมายด้วยอะไร" ตอบ "เชือกผูก"
+7. ก่อนส่ง วาดวงกลมสีตามกลุ่มทับรูปทุกใบแล้วเปิดดูว่าวงอยู่กลางหัวหมุดจริงและชื่อตรงกับ legend แล้วแก้จนตรง
+8. ส่งเป็นไฟล์ .deck.json แยกตามแล็บหรือหัวข้อ แล้วสรุปสั้นๆ ว่าหมุดไหนที่ไม่แน่ใจ (สีกำกวม, หมุดขาวบนถาดสีเงิน, รูปที่ข้ามไป)
+`:"";
   const IMG=img?`
 การ์ดรูป (type "occlusion") ต้องทำด้วยโค้ด ห้ามกะพิกัดจากการดูรูป
 1. เปิดไฟล์ PDF ด้วย Python + PyMuPDF ทุกหน้าใช้ page.get_text("words") ได้คำพร้อมกรอบ (x0,y0,x1,y1)
@@ -855,7 +885,7 @@ function buildPrompt(){
 7. ก่อนส่ง เรนเดอร์ 2–3 หน้าพร้อมวาดกรอบทับเพื่อเช็กว่าตรง label แล้ว
 8. ส่งผลเป็นไฟล์ .deck.json (ถ้าสร้างไฟล์ไม่ได้ ให้ตอบเป็น JSON) แล้วสรุปสั้นๆ ว่าเลือกหน้าไหน และหน้าที่มีรูปแต่ข้ามเพราะอะไร (รูปเล็ก, label ตัวเล็ก, label เป็นส่วนหนึ่งของรูปจึงอ่านเป็นตัวอักษรไม่ได้)
 `:"";
-  return `อ่านสไลด์ที่แนบ แล้วทำ flashcard สำหรับนักศึกษาแพทย์ ${img?"ส่งกลับเป็นไฟล์ .deck.json":"ตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่นนอก JSON"}
+  return `อ่านไฟล์ที่แนบ (สไลด์ รูปถ่าย หรือใบงาน) แล้วทำ flashcard สำหรับนักศึกษาแพทย์ ${(img||pin)?"ส่งกลับเป็นไฟล์ .deck.json":"ตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่นนอก JSON"}
 
 รูปแบบ
 {
@@ -867,7 +897,7 @@ ${ex}
   ]
 }
 
-${IMG}${ty.length?`
+${IMG}${PINP}${ty.length?`
 แบบการ์ดข้อความที่ต้องการ
 ${list}
 ${mix}
