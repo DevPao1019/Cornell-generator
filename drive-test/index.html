@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ทดลองดึง PDF จาก Google Drive</title>
+<style>
+body{margin:0;background:#fffdf6;color:#22306b;font-family:system-ui,sans-serif;line-height:1.6}
+.w{max-width:680px;margin:0 auto;padding:24px 18px 60px}h1{font-size:24px;margin:0 0 6px;color:#1c1f26}
+label{display:block;font-weight:600;margin:14px 0 4px}input{width:100%;box-sizing:border-box;border:1.5px solid #c9cfe6;border-radius:10px;padding:9px 12px;font:inherit}
+button{margin-top:16px;border:0;border-radius:12px;background:#22306b;color:#fff;font:inherit;font-weight:600;padding:10px 20px;cursor:pointer}
+.s{color:#5b6488;font-size:14px}pre{background:#fff;border-radius:12px;padding:14px;box-shadow:0 0 0 1.5px #e8e2d4;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.ok{color:#2e7d32;font-weight:700}.no{color:#c2185b;font-weight:700}
+</style></head><body><div class="w">
+<h1>ทดลองดึง PDF จาก Google Drive</h1>
+<p class="s">หน้านี้ใช้ทดสอบอย่างเดียว ยังไม่ผูกกับแอป ไฟล์ที่ดึงมาจะไม่ถูกบันทึกหรือส่งไปที่ไหน ใช้เพื่อดูว่าเบราว์เซอร์ดึงไฟล์จาก Drive ได้จริงไหม</p>
+<label for="lk">ลิงก์แชร์ของไฟล์ PDF (ตั้งเป็น "ทุกคนที่มีลิงก์ดูได้")</label>
+<input id="lk" placeholder="https://drive.google.com/file/d/xxxxxxxx/view?usp=sharing" autocomplete="off">
+<label for="ky">Google API key (จำกัดให้ใช้ได้เฉพาะโดเมนนี้และเฉพาะ Drive API)</label>
+<input id="ky" placeholder="AIza..." autocomplete="off" spellcheck="false">
+<button id="go" type="button">ทดสอบดึงไฟล์</button>
+<h2 style="font-size:16px;margin:22px 0 6px">ผลลัพธ์</h2>
+<pre id="out">ยังไม่ได้ทดสอบ</pre>
+</div>
+<script>
+const $=s=>document.querySelector(s),out=$("#out");
+try{$("#ky").value=localStorage.getItem("sk.dkey")||""}catch(e){}
+const log=(m,c)=>{out.innerHTML+=(out.dataset.n?"\n":"")+(c?`<span class="${c}">${m}</span>`:m.replace(/</g,"&lt;"));out.dataset.n=1};
+function parse(u){u=u.trim();let id=(u.match(/\/d\/([\w-]{15,})/)||u.match(/[?&]id=([\w-]{15,})/)||[])[1];const rk=(u.match(/[?&]resourcekey=([\w-]+)/i)||[])[1];return{id,rk}}
+$("#go").onclick=async()=>{
+  out.innerHTML="";out.dataset.n="";const{id,rk}=parse($("#lk").value),key=$("#ky").value.trim();
+  if(!id){log("หา file ID ในลิงก์ไม่เจอ","no");return}
+  if(!key){log("ใส่ API key ก่อน","no");return}
+  try{localStorage.setItem("sk.dkey",key)}catch(e){}
+  log("file ID: "+id+(rk?"  (มี resourcekey)":""));
+  const h={};if(rk)h["X-Goog-Drive-Resource-Keys"]=id+"/"+rk;
+  const t0=performance.now();
+  try{
+    const m=await fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=name,mimeType,size&supportsAllDrives=true&key=${encodeURIComponent(key)}`,{headers:h});
+    const mj=await m.json().catch(()=>({}));
+    if(!m.ok){log("ขั้นอ่านข้อมูลไฟล์ล้มเหลว HTTP "+m.status+": "+((mj.error&&mj.error.message)||""),"no");log("แนวทาง: 403 = ไฟล์ไม่ได้เปิดให้ทุกคนที่มีลิงก์ หรือ key ยังไม่เปิด Drive API / จำกัดโดเมนไม่ตรง; 404 = ลิงก์ผิดหรือไฟล์ถูกลบ");return}
+    log("ชื่อไฟล์: "+mj.name+"\nชนิด: "+mj.mimeType+"\nขนาด: "+(mj.size?(mj.size/1048576).toFixed(2)+" MB":"?"));
+    if(mj.mimeType!=="application/pdf"){log("ไฟล์นี้ไม่ใช่ PDF","no");return}
+    const r=await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(key)}`,{headers:h});
+    if(!r.ok){log("ขั้นดาวน์โหลดล้มเหลว HTTP "+r.status,"no");return}
+    const buf=await r.arrayBuffer(),head=new TextDecoder().decode(buf.slice(0,5));
+    log(`ดาวน์โหลดได้ ${(buf.byteLength/1048576).toFixed(2)} MB ใน ${((performance.now()-t0)/1000).toFixed(1)} วินาที`);
+    log(head.startsWith("%PDF")?"หัวไฟล์เป็น PDF จริง ผ่าน":"หัวไฟล์ไม่ใช่ PDF",head.startsWith("%PDF")?"ok":"no");
+    log("สรุป: เบราว์เซอร์ดึงไฟล์จาก Drive ได้ ไม่ติด CORS","ok");
+  }catch(e){log("ผิดพลาด: "+e.message+" (ถ้าเป็น Failed to fetch มักเป็น CORS, key ถูกจำกัดโดเมนไม่ตรง หรือเครือข่ายบล็อก)","no")}
+};
+</script></body></html>

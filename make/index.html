@@ -5,20 +5,122 @@
 <link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
 <link rel="stylesheet" href="/kit.css">
 <style>
-.opt{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border:1.5px solid var(--line);transition:border-color .15s}
-.opt:hover{border-color:var(--pink)}
-.opt b{font-size:18px;color:var(--dark)}
-.opt .go{margin-top:auto;font-weight:600;color:var(--pink)}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-top:18px}
+.opt{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1.5px solid var(--line);padding:0;overflow:hidden;margin:0;transition:border-color .15s,box-shadow .15s}
+.opt:hover,.opt:focus-visible{border-color:var(--pink);box-shadow:0 10px 30px rgba(34,48,107,.12)}
+.opt .bd{display:flex;flex-direction:column;gap:8px;padding:16px 20px 20px;flex:1}
+.opt b.t{font-size:19px;color:var(--dark);line-height:1.35}
+.opt ul{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.opt li{font-size:14px;color:var(--ink);display:flex;gap:8px;align-items:flex-start}
+.opt li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-top:8px}
+.opt .go{margin-top:auto;padding-top:8px;font-weight:600;color:var(--pink);display:flex;align-items:center;gap:6px}
+.opt .go:after{content:"→";transition:transform .15s}.opt:hover .go:after{transform:translateX(3px)}
+/* พื้นที่ตัวอย่าง */
+.pv{position:relative;height:210px;background:var(--tint);border-bottom:1.5px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.pv .cap{position:absolute;left:12px;bottom:10px;font-size:11px;font-weight:600;color:var(--soft);background:var(--card);border-radius:999px;padding:1px 9px;box-shadow:0 0 0 1px var(--line)}
+.paper{background:#fffef9;border-radius:6px;box-shadow:0 8px 22px rgba(28,31,38,.16),0 0 0 1px rgba(0,0,0,.05);color:#2a2f45}
+/* Cornell */
+.cn{width:150px;height:186px;padding:8px;display:grid;grid-template-columns:38px 1fr;grid-template-rows:54px 1fr 34px;gap:5px;transform:rotate(-3deg) translateX(-26px)}
+.cn.b{position:absolute;transform:rotate(4deg) translateX(46px) translateY(6px);z-index:0;opacity:.9}
+.cn .sl{grid-column:1/3;border-radius:4px;background:linear-gradient(135deg,#d9e2f5,#eef1fa);position:relative;overflow:hidden}
+.cn .sl:before{content:"";position:absolute;left:8px;top:8px;width:48%;height:5px;border-radius:3px;background:#22306b;opacity:.7}
+.cn .sl:after{content:"";position:absolute;right:10px;top:12px;width:30px;height:30px;border-radius:50%;background:#ffd6e3;box-shadow:-46px 18px 0 -10px #ffe58a}
+.cn .cue{border-right:1.5px solid #c2185b;display:flex;flex-direction:column;gap:7px;padding:4px 4px 0 0}
+.cn .cue i{display:block;height:4px;border-radius:2px;background:#c2185b;opacity:.55}
+.cn .cue i:nth-child(2){width:70%}.cn .cue i:nth-child(3){width:85%}
+.cn .nt{background:repeating-linear-gradient(transparent 0 9px,#dcd5c4 9px 10px);position:relative}
+.cn .nt:before{content:"";position:absolute;left:4px;top:3px;width:62%;height:3px;border-radius:2px;background:#5b6488;opacity:.5;box-shadow:0 10px 0 #5b6488,8px 20px 0 #5b6488}
+.cn .sm{grid-column:1/3;border-top:1.5px solid #c2185b;padding-top:5px}
+.cn .sm i{display:block;height:4px;border-radius:2px;background:#22306b;opacity:.35;margin-bottom:5px}.cn .sm i+i{width:64%}
+.lay{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+.lay span{width:18px;height:24px;border-radius:3px;background:var(--card);box-shadow:0 0 0 1px var(--line);display:grid;grid-template-rows:7px 1fr;gap:2px;padding:2px}
+.lay span:before{content:"";background:#d9e2f5;border-radius:1px}.lay span:after{content:"";border-left:1.5px solid #c2185b}
+/* ชีทสรุป */
+.su{width:200px;min-height:170px;padding:12px 14px;transform:rotate(2deg);display:flex;flex-direction:column;gap:6px;font-size:9.5px;line-height:1.35}
+.su .h{font-weight:700;font-size:12px;color:#1c1f26}.su .h span{background:linear-gradient(transparent 55%,#ffd6e3 55%)}
+.su .p{color:#3b4366}.su .p em{font-style:normal;background:#ffe58a;border-radius:2px;padding:0 2px}
+.su .tb{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d6cfbd;border-radius:4px;overflow:hidden;font-size:8.5px}
+.su .tb span{padding:2px 5px;border-bottom:1px solid #e8e2d4}.su .tb span:nth-child(-n+2){background:#d9e2f5;font-weight:700}
+.su .tip{margin-top:auto;border-left:3px solid #c2185b;padding:3px 6px;background:#fff1f5;color:#8a1446;border-radius:0 4px 4px 0}
+.chk{position:absolute;right:12px;bottom:34px;background:var(--card);border-radius:10px;padding:6px 9px;font-size:11px;box-shadow:0 4px 14px rgba(28,31,38,.12);display:flex;flex-direction:column;gap:2px}
+.chk b{color:#2e7d32}.chk span{color:var(--soft)}
+/* Flashcards */
+.fc{width:230px;padding:10px;transform:rotate(-2deg)}
+.fc .im{position:relative;height:120px;border-radius:6px;background:radial-gradient(circle at 62% 52%,#f3d9b1 0 30%,transparent 31%),radial-gradient(circle at 40% 58%,#efcf9f 0 26%,transparent 27%),linear-gradient(#fbf6ea,#f4ecd9)}
+.fc .im:before{content:"";position:absolute;left:46%;top:16%;width:16%;height:62%;border-radius:40%;background:#e9c08a;opacity:.8}
+.fc .bx{position:absolute;height:13px;border-radius:2px;background:#22306b}
+.fc .bx.op{background:transparent;outline:2px dashed #c2185b}
+.fc .bx.ac{background:#ffe58a;outline:2.5px solid #c2185b}
+.fc .ln{position:absolute;height:1.5px;background:#5b6488;transform-origin:left center}
+.fc .q{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:11px}
+.fc .q span{flex:1;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1.3px #c9cfe6;background:#fff;padding:3px 7px;color:#9aa0b8}
+.fc .q b{background:#22306b;color:#fff;border-radius:6px;padding:3px 9px;font-size:10.5px}
+.fc .pr{height:4px;border-radius:2px;background:#e8e2d4;margin-bottom:7px;overflow:hidden}.fc .pr i{display:block;width:38%;height:100%;background:#c2185b}
+.ans{position:absolute;right:14px;bottom:30px;background:var(--card);border-radius:10px;padding:6px 10px;font-size:11px;box-shadow:0 4px 14px rgba(28,31,38,.14);color:var(--ink)}
+.ans b{color:#2e7d32;display:block}
+.how{margin-top:26px}
+.how ol{counter-reset:s;list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.how li{counter-increment:s;background:var(--card);border-radius:14px;box-shadow:0 0 0 1.5px var(--line);padding:12px 14px 12px 50px;position:relative;font-size:14px}
+.how li:before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--pk);color:var(--pink);font-weight:700;display:grid;place-items:center;font-size:13px}
+.how li b{display:block;color:var(--dark)}
+@media (prefers-reduced-motion:reduce){.opt,.opt .go:after{transition:none}}
 </style>
 </head><body><div class="wrap">
 <h1>สร้างจาก<span class="mk">สไลด์</span></h1>
-<div class="sub">มี PDF เลคเชอร์อยู่แล้ว เลือกว่าอยากได้อะไรออกมา</div>
-<div class="grid" style="margin-top:16px">
-  <a class="card opt" href="/generator"><span class="tag bl">ไฟล์สำหรับจด</span><b>ชีท Cornell</b><span class="sub">ใส่ PDF แล้วได้ไฟล์ Cornell ไปจดใน Goodnotes เลือกได้หลายแบบ</span><span class="go">เริ่มทำ</span></a>
-  <a class="card opt" href="/prompts"><span class="tag">ภาษาคน</span><b>ชีทสรุป</b><span class="sub">เลือกแบบสรุป แล้วคัดลอก prompt ไปใช้กับ Claude พร้อมตัวตรวจสำนวน AI</span><span class="go">เลือกแบบ</span></a>
-  <a class="card opt" href="/flashcards?tab=edit&amp;new=1"><span class="tag yl">ปิดคำบนรูป</span><b>Flashcards จาก PDF</b><span class="sub">เลือกหน้าสไลด์ ระบบหาคำบนรูปแล้วปิดให้อัตโนมัติ ลากแก้เองได้</span><span class="go">ทำการ์ด</span></a>
+<div class="sub">มี PDF เลคเชอร์อยู่แล้ว เลือกว่าอยากได้อะไรออกมา ภาพด้านบนแต่ละอันคือหน้าตาโดยประมาณของสิ่งที่จะได้</div>
+
+<div class="mg">
+  <a class="card opt" href="/generator" style="--ac:var(--ink)">
+    <div class="pv" aria-hidden="true">
+      <div class="paper cn b"><div class="sl"></div><div class="cue"><i></i><i></i><i></i></div><div class="nt"></div><div class="sm"><i></i><i></i></div></div>
+      <div class="paper cn"><div class="sl"></div><div class="cue"><i></i><i></i><i></i></div><div class="nt"></div><div class="sm"><i></i><i></i></div></div>
+      <div class="lay"><span></span><span></span><span></span><span></span></div>
+      <span class="cap">ไฟล์ PDF หน้าละสไลด์ พร้อมช่องจด</span>
+    </div>
+    <div class="bd"><span class="tag bl" style="align-self:flex-start">ไฟล์สำหรับจด</span><b class="t">ชีท Cornell</b>
+      <span class="sub">ใส่ PDF เลคเชอร์ แล้วได้ไฟล์ใหม่ที่วางสไลด์ไว้บนสุด มีช่องคำถามด้านซ้าย ช่องจดด้านขวา และช่องสรุปท้ายหน้า เปิดจดใน Goodnotes ได้เลย</span>
+      <ul><li>เลือกได้ 4 แบบ เช่น Cornell หน้าละสไลด์ หรือหน้าละ 4 สไลด์</li><li>เลือกพื้นกระดาษ (ครีม จุด เส้นบรรทัด ตาราง) และขนาด A4 / Letter</li><li>ทำในเครื่องทั้งหมด ไฟล์ไม่ถูกอัปโหลด</li></ul>
+      <span class="go">เริ่มทำ</span></div>
+  </a>
+
+  <a class="card opt" href="/prompts" style="--ac:var(--pink)">
+    <div class="pv" aria-hidden="true">
+      <div class="paper su"><div class="h"><span>Brainstem</span></div>
+        <div class="p">CN III ออกจาก <em>interpeduncular fossa</em> ถ้าถูกกดจะตาตกและรูม่านตาขยาย</div>
+        <div class="tb"><span>รอยโรค</span><span>อาการเด่น</span><span>Medial medulla</span><span>ลิ้นเบี้ยว</span><span>Lateral medulla</span><span>เสียงแหบ</span></div>
+        <div class="tip">จำง่าย: "ลิ้นชี้ไปข้างที่เสีย"</div></div>
+      <div class="chk"><b>✓ อ่านเป็นภาษาคน</b><span>ตรวจสำนวน AI แล้ว</span></div>
+      <span class="cap">สรุปที่ได้จาก Claude</span>
+    </div>
+    <div class="bd"><span class="tag" style="align-self:flex-start">ภาษาคน</span><b class="t">ชีทสรุป</b>
+      <span class="sub">เลือกสไตล์สรุปที่ชอบ คัดลอก prompt ไปวางใน Claude พร้อมแนบสไลด์ ได้สรุปที่อ่านเหมือนเพื่อนจดให้ ไม่ใช่ภาษาหุ่นยนต์</span>
+      <ul><li>มีหลายแบบ เช่น แบบบทความ แบบเพื่อนจดให้</li><li>มีหัวข้อ ตารางเปรียบเทียบ และจุดจำ</li><li>มีตัวตรวจสำนวนที่ฟังเหมือน AI ให้แก้ก่อนใช้</li></ul>
+      <span class="go">เลือกแบบ</span></div>
+  </a>
+
+  <a class="card opt" href="/flashcards?new=1" style="--ac:#c99a00">
+    <div class="pv" aria-hidden="true">
+      <div class="paper fc"><div class="pr"><i></i></div>
+        <div class="im">
+          <span class="ln" style="left:20%;top:24%;width:30%;transform:rotate(12deg)"></span><span class="ln" style="left:20%;top:58%;width:26%;transform:rotate(-6deg)"></span><span class="ln" style="left:58%;top:40%;width:22%;transform:rotate(-14deg)"></span>
+          <span class="bx" style="left:4%;top:18%;width:18%"></span><span class="bx ac" style="left:4%;top:53%;width:18%"></span><span class="bx" style="left:78%;top:30%;width:18%"></span><span class="bx op" style="left:78%;top:70%;width:18%"></span>
+        </div>
+        <div class="q"><span>พิมพ์คำตอบ…</span><b>เฉลย</b></div></div>
+      <div class="ans"><b>✓ Olive</b>ทวนอีกครั้งใน 3 วัน</div>
+      <span class="cap">ปิดชื่อบนรูปสไลด์จริง</span>
+    </div>
+    <div class="bd"><span class="tag yl" style="align-self:flex-start">ปิดคำบนรูป</span><b class="t">Flashcards จาก PDF</b>
+      <span class="sub">เลือกหน้าสไลด์ ระบบหาชื่อบนรูปแล้วปิดให้อัตโนมัติ ทายทีละช่อง ข้อที่จำไม่ได้จะวนกลับมาถามเร็วขึ้น</span>
+      <ul><li>ปิดชื่อบนรูป หรือวงหมุดสีแล้วถามว่าคืออะไร</li><li>ลากย้าย ปรับขนาด และแก้คำตอบได้ทุกช่อง</li><li>จัดเด็คเป็นโฟลเดอร์ตามวิชา และแชร์ให้เพื่อนในกลุ่มได้</li></ul>
+      <span class="go">ทำการ์ด</span></div>
+  </a>
 </div>
-<p class="sub">ใส่ PDF ไฟล์เดียวกันในหลายหน้าได้ ตอนนี้แต่ละหน้ายังให้เลือกไฟล์เอง ไฟล์ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์</p>
+
+<section class="how" aria-labelledby="howh"><h2 id="howh">ใช้ PDF ไฟล์เดียวได้ทั้งสามอย่าง</h2>
+<ol><li><b>ทำชีท Cornell ไว้จดในห้อง</b>จดสดระหว่างเลคเชอร์ ช่องซ้ายไว้เขียนคำถามตอนทบทวน</li>
+<li><b>สรุปหลังเรียน</b>ให้ Claude ช่วยเรียบเรียง แล้วอ่านทวนเป็นภาษาของเรา</li>
+<li><b>ทำ Flashcards ไว้ทวนก่อนสอบ</b>ระบบนัดทวนให้ 1, 3, 7 และ 21 วัน</li></ol>
+<p class="sub" style="margin-top:12px">แต่ละหน้ายังต้องเลือกไฟล์ PDF เอง ไฟล์อยู่ในเครื่องคุณ ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์</p></section>
 </div>
 <script type="module">import "/auth.js";</script>
 </body></html>

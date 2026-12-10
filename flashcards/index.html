@@ -32,6 +32,22 @@ select,input[type=text],textarea{border:1.5px solid var(--bd);border-radius:10px
 .occ.dim{opacity:1}
 .edbox{position:absolute;border:2px solid var(--pink);background:rgba(194,24,91,.18);border-radius:3px}
 .edbox.sel{background:rgba(255,229,138,.5)}
+/* การ์ดหมุด: วงรอบหมุด (ไม่ปิดหมุด) + กล่องปิดถาวร (บังรายชื่อ) */
+.rg{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;border:3px dashed var(--pink);box-shadow:0 0 0 2px #fff;padding:0;cursor:pointer}
+.rg.open{border:3px solid #2e7d32}
+.rg.act{border:4px solid var(--pink);box-shadow:0 0 0 3px var(--yl),0 0 0 5px var(--pink)}
+.rg.dim{display:none}
+.fixc{position:absolute;background:var(--ink);border-radius:3px;pointer-events:none}
+.edbox.fix{border-color:var(--ink);background:repeating-linear-gradient(45deg,rgba(34,48,107,.55) 0 6px,rgba(34,48,107,.3) 6px 12px)}
+.edrg{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.edrg.sel{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--pink)}
+.sw{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--bd);font-size:12px;font-weight:700;color:#fff;text-shadow:0 0 2px #000;cursor:pointer;padding:0}
+.sw.sel{box-shadow:0 0 0 3px var(--pink)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--tint);border-radius:12px;padding:4px;margin:6px 0}
+.seg button{border:0;background:none;border-radius:9px;padding:6px 12px;font-weight:600;color:var(--soft);cursor:pointer;min-height:36px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ansl .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.ix.lk{font-size:13px}
 
 .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;background:var(--bl);color:var(--chip-bl);margin-right:6px}
 .chip.pk{background:var(--pk);color:var(--pink)}.chip.yl{background:var(--yl);color:var(--chip-yl)}
@@ -68,6 +84,12 @@ dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
 .drop{display:flex;flex-direction:column;gap:4px;border:2px dashed var(--bd);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--tint2);transition:border-color .2s,background .2s,transform .2s}
 .drop:hover,.drop.on{border-color:var(--pink);background:var(--pk);transform:translateY(-1px)}
 .or{text-align:center;color:var(--soft);font-size:13px;margin:12px 0;display:flex;align-items:center;gap:10px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.pk{border:0;padding:0;margin:4px 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.pk legend{font-weight:600;color:var(--dark);font-size:14px;margin-bottom:6px;padding:0}
+.pk label{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--card)}
+.pk label:has(input:checked){border-color:var(--pink);background:var(--tint)}
+.pk input{margin-top:3px;accent-color:var(--pink)}.pk span{display:grid;line-height:1.35}.pk b{font-size:14px;color:var(--dark)}.pk i{font-style:normal;font-size:12px;color:var(--soft)}
+.pk2{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--dark);margin-bottom:8px}.pk2 select{margin-left:6px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--field,var(--card));color:var(--ink);font:inherit}
 .opt{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}.opt ol{margin:6px 0 10px;padding-left:20px}
 .pv{background:var(--tint2);border-radius:14px;padding:14px 16px}.pv h3{margin:0 0 6px;font-size:18px;color:var(--dark)}.pv .ok{color:var(--chip-gr);font-weight:600}.pv .warn{color:var(--red)}
 .banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--yl);color:var(--dark);border-radius:16px;padding:12px 16px;margin:0 0 14px}.banner b{color:var(--dark)}.banner .sub{color:inherit;opacity:.85}
@@ -76,24 +98,147 @@ dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
 .miss b{color:var(--dark)}.miss.compact{padding:22px 16px;text-align:center;min-height:120px;display:grid;place-items:center}
 .fig img[data-ref]{min-height:160px;background:#f1f5ff}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dark);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.on{opacity:1}
+/* ---------- คลังเด็ค (แบบ Drive) ---------- */
+input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 12px;background:var(--card);min-height:40px;min-width:0}
+.crumb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:600;color:var(--dark);margin-right:auto;min-width:0}
+.crumb button{border:0;background:none;color:var(--soft);font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px;min-height:36px}.crumb button:hover{background:var(--tint);color:var(--ink)}
+.crumb i{font-style:normal;color:var(--soft)}.crumb b{padding:6px 8px;overflow-wrap:anywhere}
+.lh{font-size:15px;color:var(--dark);margin:22px 0 8px;font-weight:600}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.tile{position:relative;background:var(--card);border-radius:16px;box-shadow:0 0 0 1.5px var(--line),0 6px 18px rgba(34,48,107,.06)}
+.tile:hover,.tile:focus-within{box-shadow:0 0 0 2px var(--pink),0 6px 18px rgba(34,48,107,.1)}
+.tile>.main{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;cursor:pointer;padding:14px 46px 14px 14px;border-radius:16px;color:var(--ink);min-height:72px}
+.tile .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--yl);display:grid;place-items:center;color:var(--chip-yl)}
+.tile .ic.dk{background:var(--bl);color:var(--chip-bl)}.tile .ic svg{width:24px;height:24px}
+.tile .tt{min-width:0;display:flex;flex-direction:column;gap:2px}.tile .tt b{color:var(--dark);overflow-wrap:anywhere;line-height:1.35}
+.tile .tt span{font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.tile .due{display:inline-block;align-self:flex-start;font-size:12px!important;font-weight:600;border-radius:999px;padding:1px 10px;background:var(--pk);color:var(--pink)!important;margin-top:2px}.tile .due.ok{background:var(--gr);color:#2e7d32!important}
+.tile .more{position:absolute;right:6px;top:6px}
+.tile .more>summary{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;font-size:20px;color:var(--soft);list-style:none;cursor:pointer}.tile .more>summary:hover{background:var(--tint)}
+.menu small{display:block;font-weight:400;color:var(--soft);font-size:12px;line-height:1.35}
+.lemp{text-align:center;padding:34px 18px}.lemp b{display:block;font-size:18px;color:var(--dark);margin-bottom:4px}.lemp .row{justify-content:center;margin-top:14px}
+.lib-top input[type=search]{flex:1 1 180px;max-width:320px}@media(max-width:600px){.lib-top .crumb{flex:1 1 100%}.lib-top input[type=search]{max-width:none}}
+.toast.act{pointer-events:auto;display:flex;gap:12px;align-items:center}.toast button{border:0;background:var(--pk);color:var(--pink);font-weight:600;border-radius:8px;padding:4px 12px;cursor:pointer;min-height:32px}
+#nd form{display:flex;flex-direction:column;gap:6px}#nd label{font-weight:600;font-size:14px;margin-top:6px}#nd input{width:100%}
+/* ---------- ตัวแก้การ์ดรูป ---------- */
+.layout.solo{grid-template-columns:1fr}.layout.solo>.tree{display:none}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}.btn.alt.dng{color:var(--red)}
+.etb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.etb .sp{flex:1}
+.etb .seg{margin:0}.seg button{display:inline-flex;align-items:center;gap:6px}.seg svg{width:18px;height:18px}
+.eg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}@media(max-width:960px){.eg{grid-template-columns:1fr}}
+.ecol .hint{margin-bottom:6px;min-height:22px}
+.fig.ed{max-width:none;margin:0;cursor:crosshair}.fig.ed.m-pin{cursor:copy}
+.eb{position:absolute;border:2px solid var(--pink);background:rgba(194,24,91,.14);border-radius:3px;cursor:move;touch-action:none}
+.eb.fix{border-color:var(--ink);background:repeating-linear-gradient(45deg,rgba(34,48,107,.5) 0 6px,rgba(34,48,107,.28) 6px 12px)}
+.eb.draft{pointer-events:none;border-style:dashed}
+.eb.hov{background:rgba(255,229,138,.5)}
+.eb.sel{border-color:#e65100;background:rgba(255,229,138,.4);box-shadow:0 0 0 2px #fff,0 0 0 4px #e65100;z-index:3}
+.eb .bn{position:absolute;left:0;top:0;transform:translate(-45%,-55%);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--pink);color:#fff;font:700 11px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.eb.fix .bn{background:var(--ink)}.eb.sel .bn{background:#e65100}
+.hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #e65100;border-radius:3px;display:none}
+.eb.sel .hd{display:block}
+.hd.nw{left:-7px;top:-7px;cursor:nwse-resize}.hd.ne{right:-7px;top:-7px;cursor:nesw-resize}.hd.sw{left:-7px;bottom:-7px;cursor:nesw-resize}.hd.se{right:-7px;bottom:-7px;cursor:nwse-resize}
+@media(pointer:coarse){.hd{width:22px;height:22px}.hd.nw{left:-12px;top:-12px}.hd.ne{right:-12px;top:-12px}.hd.sw{left:-12px;bottom:-12px}.hd.se{right:-12px;bottom:-12px}}
+.edrg.hov{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--yl)}
+.pb{position:absolute;transform:translate(-20%,-50%);min-width:22px;height:22px;padding:0 6px;border:0;border-radius:11px;color:#fff;font:700 11px/22px system-ui,sans-serif;text-shadow:0 0 2px #000;box-shadow:0 0 0 2px #fff;cursor:pointer;z-index:2}
+.pb.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #e65100}
+.ep{position:sticky;top:76px;background:var(--card);border-radius:16px;box-shadow:0 0 0 1.5px var(--line);display:flex;flex-direction:column;max-height:calc(100vh - 96px);min-height:220px}
+@media(max-width:960px){.ep{position:static;max-height:none}}
+.eph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.epl{overflow:auto;padding:6px;flex:1}
+.epf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+.epf.keys{font-size:12px}@media(pointer:coarse){.epf.keys{display:none}}
+.er2{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px;border-radius:12px;border:1.5px solid transparent}
+.er2:hover{background:var(--tint)}.er2.sel{border-color:#e65100;background:var(--tint)}
+.er2 .num{width:28px;height:28px;margin-top:4px;border-radius:50%;border:0;background:var(--pk);color:var(--pink);font-weight:700;cursor:pointer;font-size:12px}
+.er2 .num.fix{background:var(--ink);color:#fff}.er2 .num.pin{color:#fff;text-shadow:0 0 2px #000;box-shadow:0 0 0 1.5px var(--bd)}
+.er2.sel .num{box-shadow:0 0 0 2px #fff,0 0 0 4px #e65100}
+.er2 .fl{display:flex;flex-direction:column;gap:4px;min-width:0}.er2 input{width:100%;min-height:36px;padding:5px 9px}
+.er2 .why{font-size:13px;min-height:30px;border-color:transparent;background:transparent;color:var(--soft)}.er2 .why:hover,.er2 .why:focus{border-color:var(--bd);background:var(--card);color:var(--ink)}
+.er2.fix input{color:var(--soft)}
+.er2 .ac{display:flex;gap:4px;margin-top:2px}.er2 .ix{width:34px;display:grid;place-items:center;color:var(--soft)}.er2 .ix:hover{color:var(--ink)}.ix svg{width:16px;height:16px}
+.cstrip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.cstrip button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;color:var(--ink);font-weight:600;font-size:13px;min-width:86px}
+.cstrip button small{font-weight:400;color:var(--soft);font-size:11px}
+.cstrip button.on{border-color:var(--pink);background:var(--tint)}
+/* ---------- คลังเด็ค v2: สี/ไอคอน/โฟลเดอร์ย่อย ---------- */
+.ic.f{background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c)}
+.ic.f.big{width:52px;height:52px;border-radius:15px}.ic.f.big svg{width:28px;height:28px}
+.tile.dk .ic.d{background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--c)}
+.tile.fo2{box-shadow:0 0 0 1.5px var(--line),0 6px 18px rgba(34,48,107,.06);border-top:4px solid var(--c)}
+.tile.fo2:hover,.tile.fo2:focus-within{box-shadow:0 0 0 2px var(--c),0 8px 22px rgba(34,48,107,.1)}
+.tile.dk:hover,.tile.dk:focus-within{box-shadow:0 0 0 2px var(--c),0 6px 18px rgba(34,48,107,.1)}
+.tile[draggable=true]{cursor:grab}.tile.dragging{opacity:.45}
+.dropon{outline:3px dashed var(--pink)!important;outline-offset:3px;background:var(--tint)!important}
+.crumb .cf{display:inline-flex;align-items:center;gap:6px}.crumb .cf .ic{width:24px;height:24px;border-radius:7px;flex:none}.crumb .cf .ic svg{width:15px;height:15px}
+.crumb button.cur{color:var(--dark);cursor:default}
+.lsum{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
+.lsum span{background:var(--card);border-radius:12px;box-shadow:0 0 0 1.5px var(--line);padding:8px 14px;font-size:14px;color:var(--soft)}
+.lsum b{color:var(--dark);font-size:18px;margin-right:4px}
+.lemp .ic.f.big{margin:0 auto 10px}
+#nd select{width:100%}
+#fd{max-width:480px}#fd form{display:flex;flex-direction:column;gap:8px}#fd label{font-weight:600;font-size:14px}#fd input{width:100%}
+.fdpv{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--tint)}.fdpv b{color:var(--dark);font-size:17px;overflow-wrap:anywhere}
+.cgrid{display:flex;flex-wrap:wrap;gap:8px}
+.cdot{width:34px;height:34px;border-radius:50%;border:0;background:var(--c);cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px transparent}
+.cdot.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}
+.igrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ico{aspect-ratio:1;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--soft);display:grid;place-items:center;cursor:pointer;padding:0}
+.ico svg{width:24px;height:24px}.ico:hover{color:var(--c)}
+.ico.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+@media(max-width:420px){.igrid{grid-template-columns:repeat(5,1fr)}}
+.addp>summary{list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;cursor:pointer}.addp>summary::-webkit-details-marker{display:none}
+.addp>summary .chev{margin-left:auto;color:var(--soft);transition:transform .15s}.addp[open]>summary .chev{transform:rotate(180deg)}
+.hint{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;min-height:36px}
+.pst{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--dark);background:var(--card);border-radius:999px;padding:4px 12px 4px 6px;box-shadow:0 0 0 1.5px var(--c)}
+.pst i{width:18px;height:18px;border-radius:50%;border:3px solid var(--c);background:#fff}.pst i.nw{border-style:dashed}
+.cnt{display:flex;gap:6px;flex-wrap:wrap}.cnt span{font-size:12px;font-weight:600;color:var(--soft);background:var(--tint);border-radius:999px;padding:1px 9px}
+.epf.keys{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--soft)}
+kbd{font:600 11px system-ui,sans-serif;background:var(--card);border-radius:5px;padding:1px 5px;box-shadow:0 0 0 1px var(--bd),0 1px 0 1px var(--bd);color:var(--ink)}
+.ix.colp{position:relative;cursor:pointer}.ix.colp span{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--bd)}
+.ix.colp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
 </style>
 </head><body><div class="wrap">
 <h1>Flashcards <span class="mk">จากสไลด์</span></h1>
 <div class="sub">ปิดชื่อบนรูปสไลด์จริงแล้วลองทายทีละอัน ข้อที่จำไม่ได้จะกลับมาถามเร็วขึ้น ข้อที่จำได้จะเว้นไป 1, 3, 7 และ 21 วัน</div>
+<div class="sub" id="syncSt" role="status"></div>
+<section id="libView" hidden>
+  <div class="top lib-top">
+    <nav class="crumb" id="libCrumb" aria-label="ตำแหน่ง"></nav>
+    <input type="search" id="libQ" placeholder="ค้นหาเด็คหรือโฟลเดอร์" aria-label="ค้นหาเด็ค">
+    <details class="more" id="mk"><summary class="btn" role="button">+ สร้าง ▾</summary><div class="menu" style="min-width:250px">
+      <button type="button" data-mk="deck">เด็คใหม่<small>เด็คเปล่า ใส่ชื่อก่อนสร้าง</small></button>
+      <button type="button" data-mk="folder">โฟลเดอร์ใหม่<small>เลือกสีและไอคอนได้</small></button>
+      <button type="button" data-mk="import">นำเข้าการ์ด<small>จากไฟล์ หรือจากคำตอบของ AI</small></button></div></details>
+  </div>
+  <div id="libBody"></div>
+</section>
+<section id="deckView" hidden>
 <div class="top">
-  <select id="deckSel" aria-label="เลือกเด็ค"></select>
-  <button class="btn pk" id="bNew" type="button">+ เด็คใหม่</button>
+  <nav class="crumb" id="crumb" aria-label="ตำแหน่ง"></nav>
   <button class="btn" id="bImp" type="button">นำเข้าการ์ด</button>
   <details class="more" id="more"><summary class="btn alt" role="button">เพิ่มเติม ▾</summary><div class="menu">
+    <button type="button" id="bEdit">เปลี่ยนชื่อ / ย้ายวิชา</button>
+    <button type="button" id="bDup">ทำสำเนาเด็ค</button>
     <button type="button" id="bExp">บันทึกเด็คเป็นไฟล์</button>
     <button type="button" id="bShare">แชร์เข้ากลุ่ม</button>
     <button type="button" id="bDel" class="dng">ลบเด็คนี้</button></div></details>
-  <span class="sub" id="syncSt" role="status"></span>
 </div>
 <div id="banner"></div>
 <div class="tabs" role="tablist"><button class="tab" data-t="study" role="tab">Study</button><button class="tab" data-t="quiz" role="tab">Quiz</button><button class="tab" data-t="edit" role="tab">สร้าง / แก้ไข</button></div>
 <div class="layout"><aside class="card tree" id="tree"></aside><main id="main"></main></div>
+</section>
 </div>
+<dialog id="nd"><form id="ndF"><div class="dh"><b id="ndT"></b><button class="x" id="ndX" type="button" aria-label="ปิด">✕</button></div>
+  <label for="ndName" id="ndNL">ชื่อ</label><input type="text" id="ndName" maxlength="80" autocomplete="off" required>
+  <label for="ndCourse" style="display:block;margin-top:6px">โฟลเดอร์</label><select id="ndCourse"></select>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn alt" id="ndCancel">ยกเลิก</button><button class="btn" id="ndOk" type="submit">ตกลง</button></div></form></dialog>
+<dialog id="fd"><form id="fdF"><div class="dh"><b id="fdT"></b><button class="x" id="fdX" type="button" aria-label="ปิด">✕</button></div>
+  <div class="fdpv" id="fdPv"></div><span class="sub" id="fdIn"></span>
+  <label for="fdName">ชื่อโฟลเดอร์</label><input type="text" id="fdName" maxlength="60" autocomplete="off" placeholder="เช่น Neuroanatomy" required>
+  <label>สี</label><div class="cgrid" id="fdCol" role="group" aria-label="สีโฟลเดอร์"></div>
+  <label>ไอคอน</label><div class="igrid" id="fdIco" role="group" aria-label="ไอคอนโฟลเดอร์"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn alt" id="fdCancel">ยกเลิก</button><button class="btn" id="fdOk" type="submit">สร้างโฟลเดอร์</button></div></form></dialog>
 <dialog id="dlg">
   <div class="dh"><b>นำเข้าการ์ด</b><button class="x" id="pCancel" type="button" aria-label="ปิด">✕</button></div>
   <div id="stepA">
@@ -102,7 +247,18 @@ dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
     <div class="or">หรือ</div>
     <div class="opt"><b>ให้ AI ช่วยทำการ์ดจากสไลด์</b>
       <ol class="sub"><li>กด "คัดลอกคำสั่ง" แล้วไปวางใน Claude พร้อมแนบไฟล์สไลด์ PDF</li><li>Claude จะตอบกลับมาเป็นข้อความยาวๆ ให้คัดลอกทั้งหมด</li><li>กลับมาวางในช่องข้างล่าง แล้วกด "ตรวจสอบ"</li></ol>
-      <div class="row"><button class="btn alt" id="cpPrompt" type="button">คัดลอกคำสั่งสำหรับ AI</button></div>
+      <fieldset class="pk"><legend>อยากได้การ์ดแบบไหน (เลือกได้หลายแบบ)</legend>
+        <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="img"><span><b>การ์ดรูป ซ่อน label บนสไลด์</b><i>แบบ Lec 2 ต้องใช้แชท Claude ที่รันโค้ดได้ (เปิด code execution) เพราะพิกัดต้องอ่านจากไฟล์ PDF</i></span></label>
+        <label><input type="checkbox" name="ty" value="why" checked><span><b>ทำไม / กลไก</b><i>ทำไม X ถึงทำให้เกิด Y</i></span></label>
+        <label><input type="checkbox" name="ty" value="clin" checked><span><b>ถ้าเกิด… / เคสคลินิก</b><i>รอยโรคตรงนี้ คนไข้จะมีอาการอะไร</i></span></label>
+        <label><input type="checkbox" name="ty" value="cmp" checked><span><b>เปรียบเทียบ</b><i>A ต่างจาก B ยังไง</i></span></label>
+        <label><input type="checkbox" name="ty" value="flow" checked><span><b>ลำดับขั้น / ทางเดิน</b><i>เติมขั้นที่หายไปในเส้นทาง</i></span></label>
+        <label><input type="checkbox" name="ty" value="cloze"><span><b>เติมคำ</b><i>ประโยคสำคัญที่เว้นคำไว้</i></span></label>
+        <label><input type="checkbox" name="ty" value="term"><span><b>ศัพท์ / นิยาม</b><i>สั้นๆ ไว้ท่องคำ</i></span></label>
+      </fieldset>
+      <div class="pk2"><label>จำนวน <select id="pN"><option value="10-15">น้อย 10–15</option><option value="20-30" selected>ปานกลาง 20–30</option><option value="40-60">เยอะ 40–60</option></select></label>
+        <label>ภาษา <select id="pL"><option value="th" selected>ไทย + ศัพท์อังกฤษ</option><option value="en">อังกฤษล้วน</option></select></label></div>
+      <div class="row"><button class="btn alt" id="cpPrompt" type="button">คัดลอกคำสั่งสำหรับ AI</button><span class="sub" id="pkInfo"></span></div>
       <textarea id="paste" placeholder="วางข้อความที่ Claude ตอบกลับตรงนี้" aria-label="วางข้อความที่ได้จาก AI"></textarea>
       <div class="row" style="justify-content:flex-end"><button class="btn" id="pCheck" type="button">ตรวจสอบ</button></div>
     </div>
@@ -118,7 +274,9 @@ import "/auth.js";
 const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const jl=(k,d)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}};
 const js=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("พื้นที่เก็บในเบราว์เซอร์เต็ม ลองส่งออกไฟล์เก็บไว้ก่อน");return false}};
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2600)}
+function toast(m,act,fn,ms){const t=$("#toast");t.textContent=m;t.classList.toggle("act",!!act);
+  if(act){const b=document.createElement("button");b.type="button";b.textContent=act;b.onclick=()=>{t.classList.remove("on");fn()};t.append(b)}
+  t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),ms||(act?7000:2600))}
 /* ---------- demo deck (ตัวอย่างจาก anatomy / physio พื้นฐาน ตรวจกับสไลด์จริงก่อนใช้) ---------- */
 const W=740,H=376,B=(x,y,w,h,ans,why)=>({x:x/W,y:y/H,w:w/W,h:h/H,ans,why});
 const DEMO={id:"demo",name:"ตัวอย่าง Spinal cord กับ Renal",course:"HNS",demo:true,cards:[
@@ -153,7 +311,7 @@ function saveDecks(d){d=d||cur();if(!d||d.demo)return;d.t=Date.now();dirty.add(d
 async function flushDecks(){const ids=[...dirty];dirty.clear();for(const id of ids){const d=decks.find(x=>x.id===id);try{if(d)await DB.put("decks",id,d)}catch(e){toast("บันทึกในเครื่องไม่ได้: "+e.message)}}pushDecks(ids)}
 const saveUi=()=>js("flash.ui.v1",ui);
 function units(c){
-  if(c.type==="occlusion")return(c.boxes||[]).map((b,i)=>({id:c.id+"#"+i,c,i}));
+  if(c.type==="occlusion")return(c.boxes||[]).flatMap((b,i)=>b.k==="fix"?[]:[{id:c.id+"#"+i,c,i}]);
   if(c.type==="flow"){const idx=(c.hide&&c.hide.length?c.hide:(c.steps||[]).map((_,i)=>i));return idx.filter(i=>i>=0&&i<(c.steps||[]).length).map(i=>({id:c.id+"#"+i,c,i}))}
   return[{id:c.id,c,i:0}];
 }
@@ -211,7 +369,10 @@ const pc=v=>(v*100).toFixed(3)+"%";
 const isRef=s=>typeof s==="string"&&/^(idb|pdf):/.test(s);
 const URLS=new Map(),DOCS=new Map();
 const BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACw=";
-const imgAttr=(ref,alt)=>isRef(ref)?`src="${BLANK}" data-ref="${esc(ref)}" alt="${esc(alt)}"`:`src="${esc(ref)}" alt="${esc(alt)}"`;
+const ASP=new Map(); // อัตราส่วนรูปที่เคยโหลด กันหน้ากระโดดตอน render ใหม่
+const imgAttr=(ref,alt)=>{const a=ASP.get(ref),st=a?` style="aspect-ratio:${a}"`:"",on=` onload="this.naturalWidth>1&&window.__asp&&__asp(this,'${esc(ref)}')"`;
+  return isRef(ref)?(URLS.get(ref)?`src="${URLS.get(ref)}" alt="${esc(alt)}"${st}${on}`:`src="${BLANK}" data-ref="${esc(ref)}" alt="${esc(alt)}"${st}${on}`):`src="${esc(ref)}" alt="${esc(alt)}"${st}${on}`};
+window.__asp=(im,ref)=>{if(!ASP.has(ref))ASP.set(ref,im.naturalWidth+"/"+im.naturalHeight)};
 async function lib(){if(!window.pdfjsLib)await new Promise((r,j)=>{const s=document.createElement("script");s.src="/generator/pdf.min.js";s.onload=r;s.onerror=j;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc="/generator/pdf.worker.min.js";return pdfjsLib}
 async function openPdf(fp){if(DOCS.has(fp))return DOCS.get(fp);const rec=await DB.get("pdfs",fp).catch(()=>null);if(!rec)return null;const L=await lib();const doc=await L.getDocument({data:new Uint8Array(rec.data.slice(0))}).promise;DOCS.set(fp,doc);return doc}
 async function addPdf(file){
@@ -280,11 +441,47 @@ async function resolveRef(ref){
   if(!b&&ref.startsWith("pdf:"))b=await renderPdfPage(ref).catch(()=>null);
   const u=b?URL.createObjectURL(b):null;URLS.set(ref,u);return u;
 }
+
+/* ---------- รูปย่อสำหรับแชร์/ส่งออก: WebP ~800px (ราว 30-50 KB ต่อหน้า) เฉพาะหน้าที่การ์ดใช้ ---------- */
+const PIC_W=800,PIC_RE=/^pdf:[\w-]+#\d+$/;
+async function smallPic(blob){
+  const u=URL.createObjectURL(blob);
+  try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+    const sc=Math.min(1,PIC_W/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+    let b=await new Promise(r=>cv.toBlob(r,"image/webp",.7));
+    if(!b||b.type!=="image/webp")b=await new Promise(r=>cv.toBlob(r,"image/jpeg",.6)); // Safari ไม่มี WebP
+    cv.width=cv.height=0;return b}
+  finally{URL.revokeObjectURL(u)}
+}
+async function packPics(d,onProg){
+  const refs=[...new Set(d.cards.filter(c=>c.type==="occlusion"&&PIC_RE.test(c.img||"")).map(c=>c.img))];
+  const pics={};let miss=0;
+  for(let i=0;i<refs.length;i++){
+    if(onProg)onProg(i+1,refs.length);
+    try{let b=await DB.get("imgs",refs[i]).catch(()=>null);
+      if(!b)b=await renderPdfPage(refs[i]).catch(()=>null);
+      if(!b){miss++;continue}
+      pics[refs[i]]=await smallPic(b)}catch(e){miss++}
+  }
+  return{pics,miss,total:refs.length};
+}
+const blobToUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function putPics(map){ // map = {ref: dataURL} จากไฟล์ที่นำเข้า เก็บเฉพาะที่ยังไม่มีในเครื่อง
+  let n=0;
+  for(const[k,v]of Object.entries(map||{})){
+    if(!PIC_RE.test(k)||typeof v!=="string"||!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(v)||v.length>400000)continue;
+    if(await DB.get("imgs",k).catch(()=>null))continue;
+    const bin=atob(v.split(",")[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+    await DB.put("imgs",k,new Blob([a],{type:v.slice(5,v.indexOf(";"))}));URLS.delete(k);n++;
+  }
+  return n;
+}
 async function storeImg(blob){const k="idb:"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await DB.put("imgs",k,blob);return k}
 const dataToBlob=async u=>(await fetch(u)).blob();
 function missing(ref){
   const d=document.createElement("div");d.className="miss";
-  if(ref.startsWith("pdf:")&&cur().pdf){const pg=(ref.match(/#(\d+)$/)||[])[1];d.className="miss compact";d.innerHTML=`รูปสไลด์หน้า ${esc(pg)} · รอไฟล์ PDF (ใส่ไฟล์ที่แถบสีเหลืองด้านบนครั้งเดียว)`;return d}
+  if(ref.startsWith("pdf:")&&cur().pdf){const pg=(ref.match(/#(\d+)$/)||[])[1];d.className="miss compact";d.innerHTML=`รูปสไลด์หน้า ${esc(pg)} รอไฟล์ PDF (ใส่ไฟล์ที่แถบสีเหลืองด้านบนครั้งเดียว)`;return d}
   if(ref.startsWith("pdf:")){const dk=cur(),pg=(ref.match(/#(\d+)$/)||[])[1];
     d.innerHTML=`<b>ยังไม่มีไฟล์ PDF ของการ์ดนี้ในเครื่องนี้</b><br>ใส่ไฟล์ ${esc((dk.pdf&&dk.pdf.name)||"PDF เลคเชอร์")} (ใช้หน้า ${esc(pg)}) แล้วรูปจะขึ้นเอง ไม่ต้องทำการ์ดใหม่<div class="row" style="margin-top:8px"><label class="btn alt" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" accept="application/pdf" hidden></label></div>`;
     d.querySelector("input").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await addPdf(f);if(!ref.startsWith("pdf:"+r.fp+"#"))toast("ไฟล์นี้ไม่ใช่ PDF ตัวเดียวกับที่ใช้ทำการ์ด");render()}catch(er){toast("เปิด PDF ไม่ได้")}};
@@ -293,7 +490,11 @@ function missing(ref){
 }
 function hydrate(){document.querySelectorAll("img[data-ref]").forEach(async im=>{const ref=im.dataset.ref,u=await resolveRef(ref);if(!im.isConnected)return;if(u){im.src=u;im.removeAttribute("data-ref")}else{const f=im.closest(".fig");if(f)f.replaceWith(missing(ref))}})}
 function fig(c,fn){ // fn(i)=>{cls,txt}
-  return `<div class="fig" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปสไลด์ "+(c.src||""))}>${(c.boxes||[]).map((b,i)=>{const o=fn(i);return `<button type="button" class="occ ${o.cls}" data-i="${i}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}" aria-label="${o.cls.includes("open")?esc(b.ans):"ช่องที่ปิดอยู่ "+(i+1)}"></button>`}).join("")}</div>`;
+  return `<div class="fig" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปสไลด์ "+(c.src||""))}>${(c.boxes||[]).map((b,i)=>{
+    if(b.k==="fix")return `<div class="fixc" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"></div>`;
+    const o=fn(i),op=o.cls.includes("open");
+    if(b.k==="pin")return (b.pts||[]).map(p=>`<button type="button" class="rg ${o.cls}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))}" aria-label="${op?esc(b.ans):"หมุดที่วงไว้ กลุ่ม "+(i+1)}"></button>`).join("");
+    return `<button type="button" class="occ ${o.cls}" data-i="${i}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}" aria-label="${op?esc(b.ans):"ช่องที่ปิดอยู่ "+(i+1)}"></button>`}).join("")}</div>`;
 }
 /* ---------- tree ---------- */
 function renderTree(){
@@ -308,14 +509,14 @@ function txtCard(c){
   if(c.type==="flow")return `<div class="tc">${head}<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+`<div class="st">${esc(s)}</div>`).join("")}</div></div>`;
   return `<div class="tc">${head}<details class="qa"><summary><b>${esc(c.q)}</b><span class="sub"> แตะเพื่อดูคำตอบ</span></summary><div class="ans">${esc(c.a)}</div></details></div>`;
 }
-function ansList(c){const cov=st.cov[c.id]||[];return c.boxes.map((b,i)=>cov[i]?"":`<div><b>${esc(b.ans)}</b>${b.why?`: ${esc(b.why)}`:""}</div>`).join("")}
-function paint(c){const cov=st.cov[c.id];document.querySelectorAll(`.fig[data-c="${CSS.escape(c.id)}"] .occ`).forEach(b=>{const o=!cov[+b.dataset.i];b.classList.toggle("open",o);b.setAttribute("aria-label",o?c.boxes[+b.dataset.i].ans:"ช่องที่ปิดอยู่ "+(+b.dataset.i+1))});const a=document.querySelector(`.ansl[data-c="${CSS.escape(c.id)}"]`);if(a)a.innerHTML=ansList(c)}
+function ansList(c){const cov=st.cov[c.id]||[];return c.boxes.map((b,i)=>cov[i]||b.k==="fix"?"":`<div>${b.k==="pin"?`<span class="dot" style="background:${esc(b.col||"#999")}"></span>`:""}<b>${esc(b.ans)}</b>${b.why?`: ${esc(b.why)}`:""}</div>`).join("")}
+function paint(c){const cov=st.cov[c.id];document.querySelectorAll(`.fig[data-c="${CSS.escape(c.id)}"] .occ, .fig[data-c="${CSS.escape(c.id)}"] .rg`).forEach(b=>{const o=!cov[+b.dataset.i];b.classList.toggle("open",o);b.setAttribute("aria-label",o?c.boxes[+b.dataset.i].ans:"ช่องที่ปิดอยู่ "+(+b.dataset.i+1))});const a=document.querySelector(`.ansl[data-c="${CSS.escape(c.id)}"]`);if(a)a.innerHTML=ansList(c)}
 function renderStudy(){
   const all=cards();if(!all.length)return `<div class="card empty">ไม่มีการ์ดในโฟลเดอร์ที่เลือก</div>`;
   const im=all.filter(isImg),tx=all.filter(c=>!isImg(c));
   let h="";
   if(im.length){
-    h+=`<div class="row" style="margin-bottom:10px"><button class="btn alt" id="hideAll" type="button">ซ่อนทุก label</button><button class="btn alt" id="showAll" type="button">เปิดทุก label</button><span class="sub">แตะกล่องเพื่อเปิด/ปิดทีละอัน · ${im.length} การ์ดรูป</span></div>`;
+    h+=`<div class="row" style="margin-bottom:10px"><button class="btn alt" id="hideAll" type="button">ซ่อนทุก label</button><button class="btn alt" id="showAll" type="button">เปิดทุก label</button><span class="sub">แตะกล่องหรือวงหมุดเพื่อเปิดหรือปิดทีละอัน มีการ์ดรูป ${im.length} ใบ</span></div>`;
     h+=im.map(c=>{
       const head=`<div><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}</div>`;
       const cov=st.cov[c.id]||(st.cov[c.id]=c.boxes.map(()=>true));
@@ -331,7 +532,7 @@ function bindStudy(){
   $("#hideAll")&&($("#hideAll").onclick=()=>set(true));$("#showAll")&&($("#showAll").onclick=()=>set(false));
   $("#goEdit")&&($("#goEdit").onclick=()=>{ui.tab="edit";saveUi();render()});
   const ts=$("#txtSec");if(ts)ts.ontoggle=()=>{st.txtOpen=ts.open};if(ts&&st.txtOpen)ts.open=true;
-  document.querySelectorAll(".fig .occ").forEach(b=>b.onclick=()=>{const id=b.closest(".fig").dataset.c,c=cards().find(x=>x.id===id),arr=st.cov[id];if(!c||!arr)return;arr[+b.dataset.i]=!arr[+b.dataset.i];paint(c)});
+  document.querySelectorAll(".fig .occ, .fig .rg").forEach(b=>b.onclick=()=>{const id=b.closest(".fig").dataset.c,c=cards().find(x=>x.id===id),arr=st.cov[id];if(!c||!arr)return;arr[+b.dataset.i]=!arr[+b.dataset.i];paint(c)});
 }
 /* ---------- Quiz ---------- */
 function startQuiz(all){
@@ -348,7 +549,7 @@ function renderQuiz(){
   const u=q.q[q.i],c=u.c,pct=Math.round(q.i/Math.max(q.n,1)*100);
   let body="",ans="";
   if(c.type==="occlusion"){const b=c.boxes[u.i];
-    body=fig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}));
+    body=(b.k==="pin"?`<div style="font-weight:600;color:var(--dark);margin:6px 0">หมุดที่วงไว้คืออะไร</div>`:"")+fig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}));
     ans=`<b>${esc(b.ans)}</b>${b.why?`<div class="sub">${esc(b.why)}</div>`:""}`}
   else if(c.type==="flow"){
     body=`<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+((c.hide&&c.hide.length?c.hide:c.steps.map((_,k)=>k)).includes(i)&&i!==u.i?`<div class="st">${esc(s)}</div>`:(i===u.i?`<div class="st q">${q.rev?esc(s):"?"}</div>`:`<div class="st">${esc(s)}</div>`))).join("")}</div>`;
@@ -379,17 +580,45 @@ function renderEdit(){
   const ci=Math.min(st.ed.card,d.cards.length-1),c=d.cards[ci];
   const TL={occlusion:"รูป",flow:"ลำดับขั้น",basic:"ถามตอบ"};
   const list=`<div class="card" style="margin-bottom:14px">
-  <div class="row" style="justify-content:space-between"><b>1. เพิ่มการ์ดรูปจากสไลด์</b><span class="sub">ระบบหากล่องปิดชื่อให้เองจากข้อความในหน้านั้น</span></div>
-  <div class="row" style="margin-top:8px">${d.pdf?`<span class="chip">${esc(d.pdf.name)}${d.pdf.pages?" · "+d.pdf.pages+" หน้า":""}</span><label class="btn alt" style="cursor:pointer">เปลี่ยนไฟล์ PDF<input type="file" id="addPdf" accept="application/pdf" hidden></label>`:`<label class="btn" style="cursor:pointer">เลือกไฟล์ PDF สไลด์<input type="file" id="addPdf" accept="application/pdf" hidden></label><span class="sub">ไฟล์อยู่ในเครื่องคุณเท่านั้น ไม่ถูกอัปโหลด</span>`}</div>
+  <details class="addp" id="addp" ${!d.cards.length||st.ed.addOpen?"open":""}><summary><b>1. เพิ่มการ์ด</b><span class="sub">จาก PDF อัปโหลดรูปเอง หรือการ์ดข้อความ</span><span class="chev" aria-hidden="true">▾</span></summary>
+  <div class="row" style="margin-top:8px">${d.pdf?`<span class="chip">${esc(d.pdf.name)}${d.pdf.pages?" ("+d.pdf.pages+" หน้า)":""}</span><label class="btn alt" style="cursor:pointer">เปลี่ยนไฟล์ PDF<input type="file" id="addPdf" accept="application/pdf" hidden></label>`:`<label class="btn" style="cursor:pointer">เลือกไฟล์ PDF สไลด์<input type="file" id="addPdf" accept="application/pdf" hidden></label><span class="sub">ไฟล์อยู่ในเครื่องคุณเท่านั้น ไม่ถูกอัปโหลด</span>`}</div>
   ${d.pdf?`<div class="row" style="margin-top:8px"><label class="sub" for="pgNo">หน้าที่</label><input type="text" id="pgNo" value="${esc(st.ed.pg||"1")}" placeholder="เช่น 8 หรือ 11-14, 22" aria-label="เลขหน้า" style="width:190px"><input type="text" id="fold" placeholder="โฟลเดอร์ เช่น Brainstem" value="${esc(st.ed.fold||"")}" style="flex:1;min-width:160px"><button class="btn" id="addPg" type="button">+ เพิ่มเป็นการ์ด</button></div><div class="sub" style="margin-top:4px">ใส่หลายหน้าพร้อมกันได้ คั่นด้วยจุลภาค หรือใช้ขีดสำหรับช่วงหน้า</div>`:`<input type="hidden" id="fold" value="${esc(st.ed.fold||"")}">`}
   <div class="row" style="margin-top:10px"><label class="btn alt" style="cursor:pointer">+ อัปโหลดรูปเอง<input type="file" id="addImg" accept="image/*" hidden></label>
   <details class="more"><summary class="btn alt" role="button">+ การ์ดข้อความ (เสริม) ▾</summary><div class="menu"><button type="button" id="addQA">การ์ดถาม–ตอบ</button><button type="button" id="addFlow">การ์ดลำดับขั้น (flow)</button></div></details></div>
-  ${d.cards.length?`<div class="row" style="margin-top:12px"><b>2. การ์ดในเด็ค</b>${d.cards.map((x,i)=>`<button class="btn ${i===ci?"":"alt"}" data-card="${i}" type="button" style="padding:4px 12px;min-height:34px">${i+1}. ${TL[x.type]||x.type}${x.src?" "+esc(x.src):""}</button>`).join("")}</div>`:""}</div>`;
+  </details>
+  ${d.cards.length?`<div style="margin-top:14px"><b>2. การ์ดในเด็ค</b> <span class="sub">${d.cards.length} ใบ</span><div class="cstrip" role="tablist" aria-label="เลือกการ์ดที่จะแก้">${d.cards.map((x,i)=>`<button class="${i===ci?"on":""}" data-card="${i}" type="button" role="tab" aria-selected="${i===ci}">${i+1}. ${TL[x.type]||x.type}${x.src?" "+esc(x.src):""}<small>${x.type==="occlusion"?(x.boxes||[]).filter(b=>b.k!=="fix").length+" ข้อ":x.type==="flow"?(x.steps||[]).length+" ขั้น":"ถาม–ตอบ"}</small></button>`).join("")}</div></div>`:""}</div>`;
   if(!c)return list+`<div class="card empty">ยังไม่มีการ์ด เริ่มจากเลือกไฟล์ PDF แล้วใส่เลขหน้าที่อยากทำ</div>`;
   let ed="";
   if(c.type==="occlusion"){
-    ed=`${String(c.img).startsWith("pdf:")?`<div class="row" style="margin:6px 0"><button class="btn" id="autoB" type="button">หากล่องจากข้อความในสไลด์</button><button class="btn alt" id="clrB" type="button" ${c.boxes.length?"":"disabled"}>ลบกล่องทั้งหมด</button></div>`:""}<div class="sub">ลากบนรูปเพื่อสร้างกล่องปิดชื่อ จากนั้นพิมพ์คำตอบข้างล่าง</div><div class="fig" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${c.boxes.map((b,i)=>`<div class="edbox ${i===st.ed.sel?"sel":""}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"></div>`).join("")}</div>`+
-    c.boxes.map((b,i)=>`<div class="er"><span>${i+1}</span><input type="text" data-f="ans" data-i="${i}" value="${esc(b.ans)}" placeholder="คำตอบ" aria-label="คำตอบกล่อง ${i+1}"><input type="text" data-f="why" data-i="${i}" value="${esc(b.why||"")}" placeholder="ทำไม / จุดสังเกต (ไม่บังคับ)" aria-label="หมายเหตุกล่อง ${i+1}"><button class="ix" data-del="${i}" type="button" aria-label="ลบกล่อง ${i+1}">✕</button></div>`).join("");
+    const md=st.ed.mode||"box",sel=st.ed.sel,hist=(st.ed.hist&&st.ed.hist[c.id])||[];
+    const pinT=c.boxes[sel]&&c.boxes[sel].k==="pin"?sel:-1;
+    const MH={box:"ลากบนที่ว่างเพื่อวาดกล่องใหม่ แตะกล่องเพื่อเลือก ลากเพื่อย้าย ลากมุมเพื่อปรับขนาด ดับเบิลคลิกเพื่อแก้คำตอบ",fix:"ลากคลุมรายชื่อหรือคำใบ้ที่ไม่อยากให้เห็น กล่องนี้ปิดตลอดและไม่ถูกถาม",pin:pinT>=0?`แตะบนรูปเพื่อปักหมุดเพิ่มในกลุ่ม ${pinT+1} แตะหมุดเดิมเพื่อลบ`:"แตะบนรูปเพื่อเริ่มกลุ่มหมุดใหม่ แตะหมุดเดิมเพื่อลบ"};
+    const names=[...new Set(c.boxes.filter(b=>b.k!=="pin"&&b.ans).map(b=>b.ans.trim()))];
+    const nq=c.boxes.filter(b=>!b.k).length,nf=c.boxes.filter(b=>b.k==="fix").length,np=c.boxes.filter(b=>b.k==="pin").length;
+    const tools=[["box","กล่องถาม","B",'<rect x="4" y="6" width="16" height="12" rx="2"/>'],["fix","ปิดถาวร","F",'<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 14l8-8M8 18l10-10M14 18l6-6"/>'],["pin","หมุด","P",'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>']];
+    const ov=c.boxes.map((b,i)=>{
+      if(b.k==="pin"){const p0=(b.pts||[])[0];return (b.pts||[]).map(p=>`<div class="edrg ${i===sel?"sel":""}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))};border-color:${esc(b.col||"#999")}"></div>`).join("")+(p0?`<button type="button" class="pb ${i===sel?"sel":""}" data-i="${i}" style="left:${pc(p0[0]+(b.r||.02))};top:${pc(Math.max(0,p0[1]-(b.r||.02)*1.6))};background:${esc(b.col||"#999")}" aria-label="เลือกหมุดกลุ่ม ${i+1}">${i+1}</button>`:"")}
+      return `<div class="eb ${b.k==="fix"?"fix":""} ${i===sel?"sel":""}" data-i="${i}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"><span class="bn">${i+1}</span><i class="hd nw" data-h="nw"></i><i class="hd ne" data-h="ne"></i><i class="hd sw" data-h="sw"></i><i class="hd se" data-h="se"></i></div>`}).join("");
+    const LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const ULK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
+    const rows=c.boxes.map((b,i)=>`<div class="er2 ${b.k||""} ${i===sel?"sel":""}" data-row="${i}">
+      <button type="button" class="num ${b.k||""}" data-pick="${i}" ${b.k==="pin"?`style="background:${esc(b.col||"#999")}"`:""} aria-label="เลือกข้อ ${i+1}">${i+1}</button>
+      <div class="fl"><input type="text" data-f="ans" data-i="${i}" value="${esc(b.ans)}" ${b.k==="pin"?'list="nmList"':""} placeholder="${b.k==="pin"?"หมุดสีนี้คืออะไร ("+(b.pts||[]).length+" อัน)":b.k==="fix"?"ข้อความที่ปิดไว้ (ไม่ถูกถาม)":"คำตอบ"}" aria-label="คำตอบข้อ ${i+1}">
+      ${b.k==="fix"?"":`<input type="text" class="why" data-f="why" data-i="${i}" value="${esc(b.why||"")}" placeholder="ทำไม / จุดสังเกต (ไม่บังคับ)" aria-label="หมายเหตุข้อ ${i+1}">`}</div>
+      <div class="ac">${b.k==="pin"?`<label class="ix colp" title="เปลี่ยนสีหมุด" style="--c:${esc(b.col||"#999")}"><input type="color" data-col="${i}" value="${esc(/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999")}" aria-label="เปลี่ยนสีหมุดกลุ่ม ${i+1}"><span></span></label>`:`<button class="ix" type="button" data-fixt="${i}" title="${b.k==="fix"?"เปลี่ยนเป็นกล่องถาม":"เปลี่ยนเป็นปิดถาวร (ไม่ถาม)"}" aria-label="${b.k==="fix"?"เปลี่ยนข้อ "+(i+1)+" เป็นกล่องถาม":"เปลี่ยนข้อ "+(i+1)+" เป็นปิดถาวร"}">${b.k==="fix"?LK:ULK}</button>`}<button class="ix" type="button" data-del="${i}" aria-label="ลบข้อ ${i+1}">✕</button></div></div>`).join("");
+    const pdfImg=String(c.img).startsWith("pdf:");
+    ed=`<div class="etb">
+      <div class="seg" role="group" aria-label="เครื่องมือ">${tools.map(([k,t,key,svg])=>`<button type="button" data-mode="${k}" class="${md===k?"on":""}" aria-pressed="${md===k}" title="${t} (${key})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${svg}</svg>${t}</button>`).join("")}</div>
+      <span class="sp"></span>
+      ${pdfImg?`<button class="btn alt sm" id="autoB" type="button">หาคำบนสไลด์</button>`:""}<button class="btn alt sm" id="pinB" type="button">หาหมุดสี</button>
+      <button class="btn alt sm" id="undoB" type="button" ${hist.length?"":"disabled"} title="เลิกทำ (Ctrl+Z)">↶ เลิกทำ</button>
+      <button class="btn alt sm dng" id="clrB" type="button" ${c.boxes.length?"":"disabled"}>ลบทั้งหมด</button></div>
+    <div class="eg"><div class="ecol"><div class="hint">${md==="pin"?`<span class="pst" style="--c:${pinT>=0?esc(c.boxes[pinT].col||"#999"):"var(--soft)"}">${pinT>=0?`<i></i>กำลังปักในกลุ่ม ${pinT+1}`:`<i class="nw"></i>หมุดถัดไปจะเป็นกลุ่มใหม่`}</span>${pinT>=0?`<button type="button" class="btn alt sm" id="newPin">+ กลุ่มหมุดใหม่</button>`:""}`:""}<span class="sub">${MH[md]}</span></div><div class="fig ed m-${md}" id="draw" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปที่กำลังแก้")}>${ov}</div></div>
+    <aside class="ep" aria-label="รายการกล่อง"><div class="eph"><b>รายการ</b><span class="cnt"><span>ถาม ${nq}</span>${nf?`<span>ปิดถาวร ${nf}</span>`:""}${np?`<span>หมุด ${np} สี</span>`:""}</span></div>
+      <div class="epl" id="epl">${rows||`<div class="sub" style="padding:16px 12px">ยังไม่มีกล่อง ลากบนรูปเพื่อวาด${pdfImg?" หรือกด หาคำบนสไลด์":""}</div>`}</div>
+      ${np&&!nf&&nq?`<div class="epf"><button class="btn alt sm" id="allFix" type="button">ปิดรายชื่อทั้งหมดถาวร</button><span class="sub">ถามเฉพาะหมุด</span></div>`:""}
+      <div class="epf keys"><span><kbd>Delete</kbd> ลบ</span><span><kbd>←→↑↓</kbd> ขยับ</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> เลิกทำ</span><span><kbd>Esc</kbd> เลิกเลือก</span></div></aside></div>
+    <datalist id="nmList">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
   }else if(c.type==="flow"){
     ed=`<div class="sub">ขั้นละหนึ่งบรรทัด ช่องข้างล่างใส่เลขขั้นที่จะซ่อน คั่นด้วยจุลภาค เช่น 3,4 ถ้าเว้นว่างจะซ่อนทุกขั้น</div><textarea id="steps" style="width:100%;min-height:140px">${esc((c.steps||[]).join("\n"))}</textarea><input type="text" id="hide" value="${esc((c.hide||[]).map(n=>n+1).join(","))}" placeholder="ขั้นที่ซ่อน" style="margin-top:6px">`;
   }else{
@@ -398,11 +627,80 @@ function renderEdit(){
   return list+`<div class="card"><div class="row" style="justify-content:space-between"><div><span class="chip pk">${esc(fk(c))}</span><input type="text" id="cfold" value="${esc((c.folder||[]).join(" > "))}" placeholder="โฟลเดอร์ (คั่นด้วย >)" style="min-width:200px"></div><button class="btn alt" id="delCard" type="button">ลบการ์ดนี้</button></div>${ed}</div>`;
 }
 function parsePages(t,max){const out=[];String(t||"").split(/[,\s]+/).forEach(x=>{const m=x.match(/^(\d+)(?:-(\d+))?$/);if(!m)return;let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)if(i>=1&&i<=max&&!out.includes(i))out.push(i)});return out}
+/* ---------- หาหมุดสีบนรูป: แยกพิกเซลสีสด/ขาว → กลุ่มก้อนกลม → จัดกลุ่มตามสี ---------- */
+function detectPins(im){
+  const W=Math.min(900,im.naturalWidth),H=Math.round(im.naturalHeight*W/im.naturalWidth);
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0,W,H);
+  const px=g.getImageData(0,0,W,H).data;cv.width=cv.height=0;
+  const N=W*H,cl=new Int16Array(N),hue=new Float32Array(N),val=new Float32Array(N),bg=new Uint8Array(N);
+  for(let i=0;i<N;i++){const r=px[4*i],gg=px[4*i+1],b=px[4*i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),v=mx/255,s=mx?(mx-mn)/mx:0;
+    bg[i]=s<.1&&v>.93?1:0;val[i]=v;cl[i]=-1;
+    let h=0;if(mx!==mn){h=mx===r?((gg-b)/(mx-mn))%6:mx===gg?(b-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;h*=60;if(h<0)h+=360}
+    hue[i]=h;
+    const tis=h>=12&&h<=46;                                            // ช่วงสีเนื้อสมอง/น้ำตาล ต้องสดและสว่างมากถึงนับ
+    if(tis?(s>=.55&&v>=.8):(s>=.3&&v>=.35))cl[i]=Math.floor(h/12);
+    else if(s<.13&&v>.88)cl[i]=99;                                    // หมุดขาว
+  }
+  const seen=new Uint8Array(N),st=new Int32Array(N),comps=[];
+  const ok=(a,b)=>{const x=cl[a],y=cl[b];if(x<0||y<0)return false;if(x===99||y===99)return x===y;const d=Math.abs(x-y);return d<=1||d>=29};
+  for(let i=0;i<N;i++){if(seen[i]||cl[i]<0)continue;
+    let sp=0,area=0,x0=W,x1=0,y0=H,y1=0,sx=0,sy=0,hc=0,hs=0,sv=0,sr=0,sg=0,sb=0;st[sp++]=i;seen[i]=1;
+    while(sp){const p=st[--sp],x=p%W,y=(p/W)|0;area++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      const a=hue[p]*Math.PI/180;hc+=Math.cos(a);hs+=Math.sin(a);sv+=val[p];sr+=px[4*p];sg+=px[4*p+1];sb+=px[4*p+2];
+      if(area>6000)break;
+      for(const q of [x>0?p-1:-1,x<W-1?p+1:-1,y>0?p-W:-1,y<H-1?p+W:-1])if(q>=0&&!seen[q]&&ok(p,q)){seen[q]=1;st[sp++]=q}}
+    if(sp)continue; // ก้อนใหญ่เกิน
+    const w=x1-x0+1,h=y1-y0+1,dm=Math.max(w,h);
+    if(dm<W*.008||dm>W*.05||w/h<.55||w/h>1.8||area/(w*h)<.45)continue;
+    // รอบก้อนเป็นพื้นขาวเกือบทั้งหมด = ตัวหนังสือบนสไลด์ ไม่ใช่หมุด
+    let bw=0,bt=0;const ex=Math.round(dm*.6);
+    for(let y=Math.max(0,y0-ex);y<=Math.min(H-1,y1+ex);y+=2)for(let x=Math.max(0,x0-ex);x<=Math.min(W-1,x1+ex);x+=2){if(x>=x0&&x<=x1&&y>=y0&&y<=y1)continue;bt++;bw+=bg[y*W+x]}
+    if(bt&&bw/bt>.6)continue;
+    if(cl[i]===99){let dk=0,dt=0;for(let y=Math.max(0,y0-ex);y<=Math.min(H-1,y1+ex);y+=2)for(let x=Math.max(0,x0-ex);x<=Math.min(W-1,x1+ex);x+=2){if(x>=x0&&x<=x1&&y>=y0&&y<=y1)continue;dt++;if(val[y*W+x]<.3)dk++}
+      if(dt&&dk/dt>.12)continue;if(bt&&bw/bt>.25)continue} // ช่องว่างในตัวอักษร (ล้อมด้วยหมึกดำ)
+    comps.push({x:sx/area/W,y:sy/area/H,r:Math.sqrt(area/Math.PI)/W,white:cl[i]===99,h:(Math.atan2(hs,hc)*180/Math.PI+360)%360,v:sv/area,rgb:[sr/area,sg/area,sb/area]});
+  }
+  const gs=[];
+  for(const c of comps){const g=gs.find(g=>g.white===c.white&&(c.white||(Math.min(Math.abs(g.h-c.h),360-Math.abs(g.h-c.h))<12&&Math.abs(g.v-c.v)<.22)));
+    if(g){g.pts.push(c);const n=g.pts.length;g.v+=(c.v-g.v)/n}else gs.push({white:c.white,h:c.h,v:c.v,pts:[c]})}
+  const hex=a=>"#"+a.map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");
+  return gs.map(g=>{const n=g.pts.length,m=[0,1,2].map(k=>g.pts.reduce((s,p)=>s+p.rgb[k],0)/n);
+    return{col:hex(m),r:Math.max(.008,g.pts.reduce((s,p)=>s+p.r,0)/n*1.7),pts:g.pts.map(p=>[+p.x.toFixed(4),+p.y.toFixed(4)])}}).sort((a,b)=>b.pts.length-a.pts.length);
+}
+
+function pinBox(b){const r=b.r||.02,xs=b.pts.map(p=>p[0]),ys=b.pts.map(p=>p[1]),cl=v=>Math.min(1,Math.max(0,v));
+  const x=cl(Math.min(...xs)-r),y=cl(Math.min(...ys)-r*1.5);b.x=x;b.y=y;b.w=cl(Math.max(...xs)+r)-x;b.h=cl(Math.max(...ys)+r*1.5)-y;return b}
+function pinFields(b){
+  if(b.k==="fix")return{k:"fix"};
+  if(b.k!=="pin"||!Array.isArray(b.pts))return{};
+  const pts=b.pts.filter(p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==="number"&&v>=0&&v<=1)).slice(0,60);
+  if(!pts.length)return{};
+  return{k:"pin",pts,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02,col:/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999"};
+}
+function pickCol(im,p){const cv=document.createElement("canvas");cv.width=cv.height=7;const g=cv.getContext("2d",{willReadFrequently:true});
+  const X=p[0]*im.naturalWidth,Y=p[1]*im.naturalHeight;g.drawImage(im,X-3,Y-3,7,7,0,0,7,7);const d=g.getImageData(0,0,7,7).data;let r=0,gg=0,b=0;
+  for(let i=0;i<49;i++){r+=d[4*i];gg+=d[4*i+1];b+=d[4*i+2]}return[r/49,gg/49,b/49]}
+const PINPAL=["#e53935","#1e88e5","#43a047","#fb8c00","#8e24aa","#00acc1","#fdd835","#6d4c41","#ec407a","#3949ab","#7cb342","#546e7a"];
+function pinTap(c,f,p){
+  const R=f.getBoundingClientRect(),asp=R.height/R.width;
+  for(let i=0;i<c.boxes.length;i++){const b=c.boxes[i];if(b.k!=="pin")continue;
+    const j=b.pts.findIndex(q=>Math.hypot(q[0]-p[0],(q[1]-p[1])*asp)<(b.r||.02)*1.1);
+    if(j>=0){b.pts.splice(j,1);if(!b.pts.length){c.boxes.splice(i,1);st.ed.sel=-1}else{pinBox(b);st.ed.sel=i}saveDecks();render();return}}
+  const P=[+p[0].toFixed(4),+p[1].toFixed(4)],t=c.boxes[st.ed.sel];
+  if(t&&t.k==="pin"){t.pts.push(P);pinBox(t)}
+  else{const used=new Set(c.boxes.filter(b=>b.k==="pin").map(b=>String(b.col).toLowerCase()));
+    const col=PINPAL.find(x=>!used.has(x))||PINPAL[c.boxes.length%PINPAL.length];
+    const r=c.boxes.find(b=>b.k==="pin")?.r||.018;
+    c.boxes.push(pinBox({k:"pin",col,r,pts:[P],ans:"",why:""}));st.ed.sel=c.boxes.length-1}
+  saveDecks();render();
+  const ip=document.querySelector(`[data-row="${st.ed.sel}"] [data-f="ans"]`);if(ip&&!ip.value){const l=$("#epl"),r=ip.closest("[data-row]");l.scrollTop=r.offsetTop-l.clientHeight/3}
+}
 function bindEdit(){
   const d=cur();
-  if(d.demo){$("#cp")&&($("#cp").onclick=()=>{const n=JSON.parse(JSON.stringify(d));n.id="d"+Date.now();n.demo=false;n.name=d.name+" (สำเนา)";decks.push(n);ui.deck=n.id;saveDecks(n);saveUi();render()});return}
+  if(d.demo){$("#cp")&&($("#cp").onclick=()=>{const n=JSON.parse(JSON.stringify(d));n.id="d"+Date.now();n.demo=false;n.name=d.name+" (สำเนา)";decks.push(n);ui.deck=n.id;ui.view="deck";saveDecks(n);saveUi();render()});return}
   const c=d.cards[Math.min(st.ed.card,d.cards.length-1)];
-  document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{st.ed.card=+b.dataset.card;render()});
+  document.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{st.ed.card=+b.dataset.card;st.ed.sel=-1;render()});
+  $("#addp")&&($("#addp").ontoggle=e=>{st.ed.addOpen=e.target.open});
   $("#fold")&&($("#fold").oninput=e=>st.ed.fold=e.target.value);
   const nf=()=>(st.ed.fold||"").split(">").map(s=>s.trim()).filter(Boolean);
   const push=card=>{d.cards.push(card);st.ed.card=d.cards.length-1;saveDecks();render()};
@@ -424,16 +722,87 @@ function bindEdit(){
   $("#delCard").onclick=()=>{d.cards.splice(d.cards.indexOf(c),1);st.ed.card=0;saveDecks();render()};
   $("#cfold").oninput=e=>{c.folder=e.target.value.split(">").map(s=>s.trim()).filter(Boolean);saveDecks()};
   if(c.type==="occlusion"){
-    $("#autoB")&&($("#autoB").onclick=()=>fillAuto(c,false));
-    $("#clrB")&&($("#clrB").onclick=()=>{c.boxes=[];saveDecks();render()});
-    document.querySelectorAll("[data-f]").forEach(i=>i.oninput=()=>{c.boxes[+i.dataset.i][i.dataset.f]=i.value;saveDecks()});
-    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{c.boxes.splice(+b.dataset.del,1);saveDecks();render()});
-    const f=$("#draw");let a=null,rb=null;
+    const H=(st.ed.hist||(st.ed.hist={}));const hist=H[c.id]||(H[c.id]=[]);
+    const snap=()=>{hist.push(JSON.stringify(c.boxes));if(hist.length>40)hist.shift();const u=$("#undoB");if(u)u.disabled=false};
+    const undo=()=>{if(!hist.length)return;c.boxes=JSON.parse(hist.pop());st.ed.sel=-1;saveDecks();render()};
+    const f=$("#draw"),epl=$("#epl");
+    const selB=(i,o={})=>{st.ed.sel=i;
+      f.querySelectorAll("[data-i]").forEach(e=>e.classList.toggle("sel",+e.dataset.i===i));
+      epl.querySelectorAll("[data-row]").forEach(e=>e.classList.toggle("sel",+e.dataset.row===i));
+      const r=epl.querySelector(`[data-row="${i}"]`);
+      if(r&&o.row){const pr=epl.getBoundingClientRect(),rr=r.getBoundingClientRect();if(rr.top<pr.top||rr.bottom>pr.bottom)epl.scrollTop+=rr.top-pr.top-pr.height/3;if(o.focus){const ip=r.querySelector('[data-f="ans"]');ip&&ip.focus({preventScroll:true})}}};
+    const hov=(i,on)=>f.querySelectorAll(`[data-i="${i}"]`).forEach(e=>e.classList.toggle("hov",on));
+    const delB=i=>{if(i<0||!c.boxes[i])return;snap();const b=c.boxes[i];c.boxes.splice(i,1);st.ed.sel=-1;saveDecks();render();toast("ลบข้อ "+(i+1)+(b.ans?" ("+b.ans+")":"")+" แล้ว","เลิกทำ",undo)};
+    $("#autoB")&&($("#autoB").onclick=()=>{snap();fillAuto(c,false)});
+    $("#undoB").onclick=undo;
+    $("#clrB").onclick=()=>{snap();c.boxes=[];st.ed.sel=-1;saveDecks();render();toast("ลบทั้งหมดแล้ว","เลิกทำ",undo)};
+    document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{st.ed.mode=b.dataset.mode;render()});
+    document.querySelectorAll("[data-fixt]").forEach(b=>b.onclick=()=>{snap();const x=c.boxes[+b.dataset.fixt];if(x.k==="fix")delete x.k;else x.k="fix";saveDecks();render()});
+    $("#allFix")&&($("#allFix").onclick=()=>{snap();c.boxes.forEach(b=>{if(!b.k)b.k="fix"});saveDecks();render();toast("ปิดรายชื่อถาวรแล้ว ตอนทวนจะถามเฉพาะหมุด","เลิกทำ",undo)});
+    $("#pinB").onclick=()=>{const im=$("#draw img");if(!im||!im.complete||!im.naturalWidth){toast("รอให้รูปโหลดก่อน");return}
+      let gs;try{gs=detectPins(im)}catch(e){toast("อ่านรูปนี้ไม่ได้");return}
+      const have=c.boxes.filter(b=>b.k==="pin").flatMap(b=>b.pts||[]);
+      gs=gs.map(g=>({...g,pts:g.pts.filter(p=>!have.some(h=>Math.hypot(h[0]-p[0],(h[1]-p[1])*.6)<g.r))})).filter(g=>g.pts.length);
+      if(!gs.length){toast(have.length?"ไม่เจอหมุดใหม่":"ไม่เจอหมุดสีในรูปนี้ ใช้เครื่องมือ หมุด แตะเองได้");return}
+      snap();gs.forEach(g=>c.boxes.push(pinBox({k:"pin",col:g.col,r:g.r,pts:g.pts,ans:"",why:""})));
+      st.ed.mode="pin";saveDecks();render();toast(`เจอหมุด ${gs.reduce((a,g)=>a+g.pts.length,0)} อัน ${gs.length} สี ตรวจดู ลบอันที่ผิด แล้วใส่ชื่อแต่ละสี`,"เลิกทำ",undo)};
+    // รายการ ↔ รูป
+    epl.querySelectorAll("[data-row]").forEach(r=>{const i=+r.dataset.row;
+      r.addEventListener("focusin",()=>selB(i));r.addEventListener("pointerdown",()=>selB(i));
+      r.onmouseenter=()=>hov(i,true);r.onmouseleave=()=>hov(i,false)});
+    epl.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pick;selB(i,{row:true,focus:true});if(c.boxes[i].k==="pin"&&st.ed.mode!=="pin"){st.ed.mode="pin";render()}});
+    let pend=false;
+    epl.querySelectorAll("[data-f]").forEach(ip=>{ip.onfocus=()=>{pend=true};ip.oninput=()=>{if(pend){snap();pend=false}c.boxes[+ip.dataset.i][ip.dataset.f]=ip.value;saveDecks()};
+      ip.onkeydown=e=>{if(e.key==="Enter"&&ip.dataset.f==="ans"){e.preventDefault();const nx=epl.querySelector(`[data-row="${+ip.dataset.i+1}"] [data-f="ans"]`);if(nx){nx.focus();selB(+ip.dataset.i+1,{row:true})}else ip.blur()}}});
+    epl.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delB(+b.dataset.del));
+    $("#newPin")&&($("#newPin").onclick=()=>{st.ed.sel=-1;render()});
+    epl.querySelectorAll("[data-col]").forEach(ip=>{const i=+ip.dataset.col;let first=true;
+      ip.oninput=()=>{if(first){snap();first=false}const b=c.boxes[i];b.col=ip.value;
+        f.querySelectorAll(`.edrg[data-i="${i}"]`).forEach(e=>e.style.borderColor=ip.value);const pb=f.querySelector(`.pb[data-i="${i}"]`);if(pb)pb.style.background=ip.value;
+        const nb=epl.querySelector(`[data-pick="${i}"]`);if(nb)nb.style.background=ip.value;ip.parentElement.style.setProperty("--c",ip.value);saveDecks()};
+      ip.onchange=()=>{first=true;render()}});
+    // วาด / เลือก / ย้าย / ปรับขนาด
     const pt=e=>{const r=f.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
-    f.onpointerdown=e=>{a=pt(e);f.setPointerCapture(e.pointerId);rb=document.createElement("div");rb.className="edbox";f.appendChild(rb)};
-    f.onpointermove=e=>{if(!a)return;const p=pt(e);rb.style.left=pc(Math.min(a[0],p[0]));rb.style.top=pc(Math.min(a[1],p[1]));rb.style.width=pc(Math.abs(p[0]-a[0]));rb.style.height=pc(Math.abs(p[1]-a[1]))};
-    f.onpointerup=e=>{if(!a)return;const p=pt(e),x=Math.min(a[0],p[0]),y=Math.min(a[1],p[1]),w=Math.abs(p[0]-a[0]),h=Math.abs(p[1]-a[1]);a=null;rb&&rb.remove();
-      if(w>.01&&h>.01){c.boxes.push({x,y,w,h,ans:"",why:""});st.ed.sel=c.boxes.length-1;saveDecks();render();const ins=document.querySelectorAll('[data-f="ans"]');ins[ins.length-1]&&ins[ins.length-1].focus()}};
+    let a=null,rb=null,dg=null;
+    f.onpointerdown=e=>{
+      if(e.button>0)return;const md=st.ed.mode||"box";
+      if(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))document.activeElement.blur();
+      const pb=e.target.closest(".pb");if(pb){e.preventDefault();selB(+pb.dataset.i,{row:true,focus:true});return}
+      if(md==="pin"){e.preventDefault();snap();pinTap(c,f,pt(e));return}
+      const eb=e.target.closest(".eb");
+      if(eb){e.preventDefault();const i=+eb.dataset.i;selB(i,{row:true});dg={i,el:eb,h:e.target.dataset.h||"",p0:pt(e),o:{...c.boxes[i]},mv:false};f.setPointerCapture(e.pointerId);return}
+      selB(-1);a=pt(e);f.setPointerCapture(e.pointerId);rb=document.createElement("div");rb.className="eb draft"+(md==="fix"?" fix":"");f.appendChild(rb)};
+    f.ondblclick=e=>{const eb=e.target.closest(".eb");if(eb)selB(+eb.dataset.i,{row:true,focus:true})};
+    f.onpointermove=e=>{
+      if(dg){const p=pt(e),dx=p[0]-dg.p0[0],dy=p[1]-dg.p0[1];if(!dg.mv&&Math.hypot(dx,dy)<.004)return;if(!dg.mv){snap();dg.mv=true}
+        const o=dg.o,b=c.boxes[dg.i],M=.008,cl=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+        if(!dg.h){b.x=cl(o.x+dx,0,1-o.w);b.y=cl(o.y+dy,0,1-o.h)}
+        else{let x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h;
+          if(dg.h.includes("w"))x0=cl(o.x+dx,0,x1-M);if(dg.h.includes("e"))x1=cl(x1+dx,x0+M,1);
+          if(dg.h.includes("n"))y0=cl(o.y+dy,0,y1-M);if(dg.h.includes("s"))y1=cl(y1+dy,y0+M,1);
+          b.x=x0;b.y=y0;b.w=x1-x0;b.h=y1-y0}
+        Object.assign(dg.el.style,{left:pc(b.x),top:pc(b.y),width:pc(b.w),height:pc(b.h)});return}
+      if(!a)return;const p=pt(e);Object.assign(rb.style,{left:pc(Math.min(a[0],p[0])),top:pc(Math.min(a[1],p[1])),width:pc(Math.abs(p[0]-a[0])),height:pc(Math.abs(p[1]-a[1]))})};
+    f.onpointerup=f.onpointercancel=e=>{
+      if(dg){if(dg.mv)saveDecks();dg=null;return}
+      if(!a)return;const p=pt(e),x=Math.min(a[0],p[0]),y=Math.min(a[1],p[1]),w=Math.abs(p[0]-a[0]),h=Math.abs(p[1]-a[1]);a=null;rb&&rb.remove();rb=null;
+      if(w>.01&&h>.01){snap();c.boxes.push(st.ed.mode==="fix"?{k:"fix",x,y,w,h,ans:"",why:""}:{x,y,w,h,ans:"",why:""});st.ed.sel=c.boxes.length-1;saveDecks();render();
+        const l=$("#epl"),r=l&&l.querySelector(`[data-row="${c.boxes.length-1}"]`);if(r){l.scrollTop=r.offsetTop-l.clientHeight/3;r.querySelector('[data-f="ans"]').focus({preventScroll:true})}}};
+    // คีย์ลัด
+    if(window.__edKey)removeEventListener("keydown",window.__edKey);
+    window.__edKey=e=>{
+      if(ui.view!=="deck"||ui.tab!=="edit"||!document.getElementById("draw")||document.querySelector("dialog[open]"))return;
+      const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName),mod=e.ctrlKey||e.metaKey;
+      if(mod&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();undo();return}
+      if(e.key==="Escape"){if(typing)e.target.blur();selB(-1);return}
+      if(typing||mod||e.altKey)return;
+      const i=st.ed.sel,b=c.boxes[i];
+      if((e.key==="Delete"||e.key==="Backspace")&&b){e.preventDefault();delB(i);return}
+      const k={b:"box",f:"fix",p:"pin"}[e.key.toLowerCase()];if(k){st.ed.mode=k;render();return}
+      const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(mv&&b&&b.k!=="pin"){e.preventDefault();if(!e.repeat)snap();const s=e.shiftKey?.01:.002;b.x=Math.min(1-b.w,Math.max(0,b.x+mv[0]*s));b.y=Math.min(1-b.h,Math.max(0,b.y+mv[1]*s));
+        const el=f.querySelector(`.eb[data-i="${i}"]`);if(el)Object.assign(el.style,{left:pc(b.x),top:pc(b.y)});saveDecks()}};
+    addEventListener("keydown",window.__edKey);
   }else if(c.type==="flow"){
     $("#steps").oninput=e=>{c.steps=e.target.value.split("\n").map(s=>s.trim()).filter(Boolean);saveDecks()};
     $("#hide").oninput=e=>{c.hide=e.target.value.split(",").map(s=>parseInt(s,10)-1).filter(n=>n>=0);saveDecks()};
@@ -446,7 +815,7 @@ function normDeck(o){
   o.cards.forEach((c,k)=>{
     const base={id:String(c.id||"i"+Date.now()+"_"+k),type:c.type,folder:Array.isArray(c.folder)?c.folder.map(String):(Array.isArray(o.folder)?o.folder.map(String):[]),src:c.src?String(c.src):""};
     if(c.type==="occlusion"){if(!safeImg(c.img)||!Array.isArray(c.boxes))return;
-      base.img=c.img;base.boxes=c.boxes.filter(b=>[b.x,b.y,b.w,b.h].every(v=>typeof v==="number"&&v>=0&&v<=1)).map(b=>({x:b.x,y:b.y,w:b.w,h:b.h,ans:String(b.ans||""),why:String(b.why||"")}))}
+      base.img=c.img;base.boxes=c.boxes.filter(b=>[b.x,b.y,b.w,b.h].every(v=>typeof v==="number"&&v>=0&&v<=1)).map(b=>({...pinFields(b),x:b.x,y:b.y,w:b.w,h:b.h,ans:String(b.ans||""),why:String(b.why||"")}))}
     else if(c.type==="flow"){if(!Array.isArray(c.steps)||c.steps.length<2)return;base.steps=c.steps.map(String);base.hide=Array.isArray(c.hide)?c.hide.filter(Number.isInteger):[]}
     else if(c.type==="basic"){if(!c.q||!c.a)return;base.q=String(c.q);base.a=String(c.a)}
     else return;
@@ -454,29 +823,67 @@ function normDeck(o){
   });
   if(!cs.length)throw new Error("ไม่มีการ์ดที่ใช้ได้ในไฟล์");
   const pdf=o.pdf&&typeof o.pdf.fp==="string"?{fp:o.pdf.fp,name:String(o.pdf.name||"PDF"),pages:+o.pdf.pages||0}:undefined;
-  return{id:"d"+Date.now(),name:String(o.deck||o.name||"เด็คใหม่"),course:String(o.course||""),demo:false,pdf,cards:cs,skipped:o.cards.length-cs.length};
+  return{id:"d"+Date.now(),name:String(o.deck||o.name||"เด็คใหม่"),course:String(o.course||""),demo:false,pdf,cards:cs,skipped:o.cards.length-cs.length,_pics:o.pics&&typeof o.pics==="object"?o.pics:null};
 }
 async function inlineToIdb(d){for(const c of d.cards)if(typeof c.img==="string"&&c.img.startsWith("data:"))c.img=await storeImg(await dataToBlob(c.img))}
-const AI_PROMPT=`อ่านสไลด์ที่แนบแล้วทำ flashcard ถามตอบเป็น JSON อย่างเดียว ไม่ต้องอธิบาย
+const PT={
+  why:{n:"ทำไม / กลไก",r:'การ์ด basic ถามเหตุผลหรือกลไก เช่น "ทำไม…" "…เกิดขึ้นได้อย่างไร"',ex:'{"type":"basic","q":"ทำไมรอยโรคที่ medial medulla ทำให้ลิ้นเบี้ยวไปข้างเดียวกับรอยโรค","a":"เพราะ hypoglossal nucleus/nerve ข้างนั้นเสีย กล้าม genioglossus ข้างเดียวกันอ่อนแรง อีกข้างดันลิ้นมาทางข้างที่เสีย","src":"S12","folder":["Medulla"]}'},
+  clin:{n:"ถ้าเกิด… / เคสคลินิก",r:'การ์ด basic แบบสถานการณ์ เช่น "ถ้า…เสีย/ถูกกด จะเกิดอะไร" หรือเคสสั้น 1 ประโยคแล้วถามตำแหน่งรอยโรคหรืออาการ',ex:'{"type":"basic","q":"ผู้ป่วยตามองขึ้นไม่ได้ร่วมกับรูม่านตาไม่ตอบสนองต่อแสง น่าจะมีรอยโรคที่ไหน","a":"บริเวณ pretectum/superior colliculus ด้านบนของ midbrain (Parinaud syndrome)","src":"S20","folder":["Midbrain"]}'},
+  cmp:{n:"เปรียบเทียบ",r:'การ์ด basic ถามความต่างของ 2 อย่างที่สับสนง่าย ตอบเป็นจุดต่างหลัก 1–2 ข้อ',ex:'{"type":"basic","q":"Medial lemniscus ต่างจาก spinothalamic tract ยังไงใน brainstem","a":"ML นำ fine touch/vibration อยู่กลางค่อนหน้า ส่วน STT นำ pain/temp อยู่ด้านข้าง","src":"S30","folder":["Tracts"]}'},
+  flow:{n:"ลำดับขั้น / ทางเดิน",r:'การ์ด flow สำหรับเส้นทาง กลไกหลายขั้น หรือ reflex arc ใช้ 3–6 ขั้น ซ่อน 1–2 ขั้นที่สำคัญที่สุดใน "hide" (นับจาก 0)',ex:'{"type":"flow","steps":["Retina","Optic nerve","Pretectal nucleus","Edinger-Westphal nucleus","Ciliary ganglion","Sphincter pupillae"],"hide":[2,3],"src":"S25","folder":["Reflex"]}'},
+  cloze:{n:"เติมคำ",r:'การ์ด basic ที่ q เป็นประโยคสำคัญจากสไลด์ เว้นคำหลักไว้เป็น "____" และ a คือคำที่หายไป',ex:'{"type":"basic","q":"เส้นประสาทสมองที่ออกจากด้านหลังของ brainstem มีเส้นเดียวคือ ____","a":"Trochlear nerve (CN IV)","src":"S9","folder":["Cranial nerves"]}'},
+  term:{n:"ศัพท์ / นิยาม",r:'การ์ด basic สั้นๆ ถามความหมายหรือหน้าที่ของศัพท์ ใช้เฉพาะคำที่สำคัญจริง',ex:'{"type":"basic","q":"Obex คืออะไร","a":"จุดปลายล่างของ 4th ventricle ที่ต่อกับ central canal","src":"S21","folder":["Medulla"]}'}
+};
+function buildPrompt(){
+  const all=[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value);
+  const img=all.includes("img"),ty=all.filter(k=>k!=="img");
+  const n=$("#pN").value,en=$("#pL").value==="en";
+  const list=ty.map(k=>"- "+PT[k].n+": "+PT[k].r).join("\n");
+  const ex=[...(img?['    {"id":"p8","type":"occlusion","folder":["Brainstem","ผิวด้านหน้า"],"src":"S8","img":"pdf:lec#8","boxes":[{"x":0.1234,"y":0.2345,"w":0.15,"h":0.03,"ans":"Basilar sulcus","why":""}]}']:[]),...ty.map(k=>"    "+PT[k].ex)].join(",\n");
+  const mix=ty.length>1?`- กระจายการ์ดให้ครบทุกแบบที่เลือก แต่ให้น้ำหนักตามเนื้อหาของสไลด์ (เช่น สไลด์ที่เป็นเส้นทางเหมาะกับ flow)`:"";
+  const IMG=img?`
+การ์ดรูป (type "occlusion") ต้องทำด้วยโค้ด ห้ามกะพิกัดจากการดูรูป
+1. เปิดไฟล์ PDF ด้วย Python + PyMuPDF ทุกหน้าใช้ page.get_text("words") ได้คำพร้อมกรอบ (x0,y0,x1,y1)
+2. รวมคำที่อยู่บรรทัดเดียวกันและห่างกันไม่เกินความสูงตัวอักษร 1 ตัวเป็น label เดียว เช่น "Pontomedullary sulcus"
+3. เก็บเฉพาะ label ที่ชี้ส่วนของรูป (ชื่อโครงสร้าง ไม่เกิน 6 คำ) และตัวอักษรสูงอย่างน้อย 1.5% ของความสูงหน้า ตัดหัวข้อสไลด์ เลขหน้า ชื่ออาจารย์ เครดิตรูป และ label ตัวเล็กที่อ่านยาก
+4. คัดหน้าให้เหลือเฉพาะรูปใหญ่ที่เห็นชัด ไม่ต้องทำทุกหน้า
+   - หน้าที่ทำได้: มีรูปหลักรูปเดียวหรือสองรูป กินพื้นที่ตั้งแต่ราว 35% ของหน้า (ดูกรอบรูปจาก page.get_image_info()) และมี label ที่ผ่านข้อ 3 ตั้งแต่ 3 อัน
+   - ข้าม: หน้าที่เป็นข้อความหรือ bullet เป็นหลัก ตาราง รูปเล็กหลายรูปปนกัน หน้าที่ label อยู่ชิดกันจนกล่องทับกัน และหน้าที่ซ้ำรูปเดิมกับหน้าก่อน (เก็บหน้าที่ label ครบที่สุด)
+   - เรียงหน้าที่เหลือตาม (พื้นที่รูป × จำนวน label) แล้วทำการ์ดรูปไม่เกิน 15 ใบ
+5. กล่อง = กรอบ label ขยายด้านละ 2 pt แล้วหารด้วยความกว้าง/สูงของหน้า (0–1 จากมุมซ้ายบน) ทศนิยม 4 ตำแหน่ง
+6. "img" ต้องเป็น "pdf:lec#เลขหน้า" (เลขหน้า PDF เริ่มที่ 1) "src" เป็น "S"+เลขหน้า "ans" คือข้อความ label ตามสไลด์ ห้ามแต่งชื่อใหม่ "why" ใส่จุดจำสั้นๆ ถ้าสไลด์บอก ไม่มีให้เว้นว่าง
+7. ก่อนส่ง เรนเดอร์ 2–3 หน้าพร้อมวาดกรอบทับเพื่อเช็กว่าตรง label แล้ว
+8. ส่งผลเป็นไฟล์ .deck.json (ถ้าสร้างไฟล์ไม่ได้ ให้ตอบเป็น JSON) แล้วสรุปสั้นๆ ว่าเลือกหน้าไหน และหน้าที่มีรูปแต่ข้ามเพราะอะไร (รูปเล็ก, label ตัวเล็ก, label เป็นส่วนหนึ่งของรูปจึงอ่านเป็นตัวอักษรไม่ได้)
+`:"";
+  return `อ่านสไลด์ที่แนบ แล้วทำ flashcard สำหรับนักศึกษาแพทย์ ${img?"ส่งกลับเป็นไฟล์ .deck.json":"ตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่นนอก JSON"}
 
-โครงสร้าง
+รูปแบบ
 {
-  "deck": "ชื่อเด็ค เช่น Brainstem",
-  "course": "ชื่อวิชา",
-  "folder": ["ชื่อหัวข้อใหญ่"],
+  "deck": "ชื่อเลคเชอร์",
+  "course": "ชื่อวิชา",${img?`
+  "pdf": {"fp": "lec", "name": "ชื่อไฟล์ PDF ตามจริง.pdf", "pages": จำนวนหน้าของไฟล์},`:""}
   "cards": [
-    {"type":"basic","q":"คำถาม","a":"คำตอบ","src":"S5"},
-    {"type":"flow","steps":["ขั้นที่ 1","ขั้นที่ 2","ขั้นที่ 3","ขั้นที่ 4"],"hide":[1,2],"src":"S8"}
+${ex}
   ]
 }
-- "hide" ในการ์ด flow คือลำดับขั้นที่ซ่อนให้เติม นับจาก 0
-- ไม่ต้องสร้างการ์ดชนิดรูป ฉันจะทำจากสไลด์ในเว็บเอง
 
+${IMG}${ty.length?`
+แบบการ์ดข้อความที่ต้องการ
+${list}
+${mix}
+`:""}
 กติกา
-- หนึ่งการ์ดถามความรู้หนึ่งอย่าง ถามว่า "ทำไม" หรือ "ถ้าเกิด…จะเป็นยังไง" มากกว่า "คืออะไร"
-- คำตอบยาวไม่เกิน 1 ถึง 2 บรรทัด อ่านรู้เรื่องโดยไม่ต้องเปิดสไลด์
-- ทุกการ์ดมี "src" เป็นเลขสไลด์ที่มา
-- ทำประมาณ 15 ถึง 40 การ์ด ข้ามสไลด์ปกและสารบัญ`;
+- หนึ่งการ์ดถามความรู้หนึ่งอย่าง ไม่ถามเรื่องที่ไม่มีในสไลด์
+- คำตอบสั้น 1–2 บรรทัด อ่านเข้าใจได้โดยไม่ต้องเปิดสไลด์
+- ทุกการ์ดต้องมี "src" เป็นเลขหน้า PDF ที่มา เช่น "S12" และ "folder" เป็นหัวข้อย่อย 1 ระดับ
+- ${en?"ใช้ภาษาอังกฤษทั้งหมด":"เขียนเป็นภาษาไทย ใช้ศัพท์แพทย์ภาษาอังกฤษตามสไลด์"}
+${ty.length?`- การ์ดข้อความทำประมาณ ${n} การ์ด`:"- ทำเฉพาะการ์ดรูป"} ข้ามสไลด์ปก สารบัญ และวัตถุประสงค์${img?"":`
+- ไม่ต้องทำการ์ดชนิดรูป ฉันจะทำจากสไลด์ในเว็บเอง`}
+- ถ้าตอบยาวจนถูกตัด ให้หยุดที่การ์ดที่ครบ แล้วปิด ] } ให้ถูกต้อง`;
+}
+function pkSync(){const k=document.querySelectorAll('input[name=ty]:checked').length;$("#cpPrompt").disabled=!k;$("#pkInfo").textContent=k?"":"เลือกอย่างน้อย 1 แบบ";try{localStorage.setItem("sk.pk",JSON.stringify({ty:[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value),n:$("#pN").value,l:$("#pL").value}))}catch(e){}}
+try{const v=JSON.parse(localStorage.getItem("sk.pk")||"null");if(v){document.querySelectorAll('input[name=ty]').forEach(x=>x.checked=v.ty.includes(x.value));if(v.n)$("#pN").value=v.n;if(v.l)$("#pL").value=v.l}}catch(e){}
+document.querySelectorAll('input[name=ty],#pN,#pL').forEach(x=>x.addEventListener("change",pkSync));pkSync();
 function parseLoose(txt){
   const t=String(txt||"").trim().replace(/^```(?:json)?/i,"").replace(/```\s*$/,"").trim();
   const a=t.indexOf("{"),b=t.lastIndexOf("}");
@@ -489,7 +896,8 @@ function preview(txt){
   let d;try{d=normDeck(parseLoose(txt))}catch(e){toast(e.message+" ลองคัดลอกคำตอบของ AI ทั้งหมดอีกครั้ง หรือใช้ไฟล์ที่บันทึกจากเว็บนี้");return}
   pend=d;const n={occlusion:0,flow:0,basic:0};d.cards.forEach(c=>n[c.type]++);
   const fo=[...new Set(d.cards.map(fk))];
-  $("#pv").innerHTML=`<h3>${esc(d.name)}</h3><div class="ok">พร้อมนำเข้า ${d.cards.length} การ์ด</div><div class="sub">การ์ดรูป ${n.occlusion} · ถามตอบ ${n.basic} · ลำดับขั้น ${n.flow}${d.skipped?` · ข้ามที่อ่านไม่ได้ ${d.skipped}`:""}</div><div class="sub" style="margin-top:6px">หมวด: ${esc(fo.slice(0,6).join(", "))}${fo.length>6?" …":""}</div>${d.pdf?`<div class="sub" style="margin-top:6px">รูปในเด็คนี้มาจากไฟล์ <b>${esc(d.pdf.name)}</b> หลังนำเข้า เลือกไฟล์นี้ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง</div>`:""}<div class="sub" style="margin-top:8px"><b>ตรวจก่อนนำเข้า:</b> ติ๊กออกการ์ดหรือกล่องที่ไม่อยากได้ แตะกล่องบนรูปเพื่อเปิด/ปิด และแก้คำตอบในช่องได้เลย</div><div class="pvpdf" id="pvpdf" hidden><span>อยากเห็นรูปตอนตรวจ? เลือกไฟล์ PDF ของเลคเชอร์นี้</span><label class="btn alt" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" accept="application/pdf" id="pvFile" hidden></label></div><div class="rv" id="rv"></div>`;
+  $("#pv").innerHTML=`<h3>${esc(d.name)}</h3><div class="ok">พร้อมนำเข้า ${d.cards.length} การ์ด</div><div class="sub">การ์ดรูป ${n.occlusion} ใบ, ถามตอบ ${n.basic} ใบ, ลำดับขั้น ${n.flow} ใบ${d.skipped?` (ข้ามที่อ่านไม่ได้ ${d.skipped} ใบ)`:""}</div><div class="sub" style="margin-top:6px">หมวด: ${esc(fo.slice(0,6).join(", "))}${fo.length>6?" …":""}</div>${d.pdf?`<div class="sub" style="margin-top:6px">รูปในเด็คนี้มาจากไฟล์ <b>${esc(d.pdf.name)}</b> หลังนำเข้า เลือกไฟล์นี้ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง</div>`:""}<div class="sub" style="margin-top:8px"><b>ตรวจก่อนนำเข้า:</b> ติ๊กออกการ์ดหรือกล่องที่ไม่อยากได้ แตะกล่องบนรูปเพื่อเปิด/ปิด และแก้คำตอบในช่องได้เลย</div><div class="pvpdf" id="pvpdf" hidden><span>อยากเห็นรูปตอนตรวจ? เลือกไฟล์ PDF ของเลคเชอร์นี้</span><label class="btn alt" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" accept="application/pdf" id="pvFile" hidden></label></div><div class="rv" id="rv"></div>`;
+  (d._pics?putPics(d._pics).catch(()=>0):Promise.resolve(0)).then(k=>{if(k)drawReview()});
   drawReview();showB(true);pvPdfRow();
   $("#pvFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!pend||!pend.pdf)return;
     try{const r=await addPdf(f);
@@ -523,9 +931,9 @@ function tog(ci,bi,off){const b=pend.cards[ci].boxes[bi];b._off=off;const rv=$("
   const cb=rv.querySelector(`input[type=checkbox][data-ci="${ci}"][data-bi="${bi}"]`);if(cb)cb.checked=!off;
   const t=rv.querySelector(`input[data-ci="${ci}"][data-ai="${bi}"]`);if(t)t.classList.toggle("off",off);count()}
 function count(){const n=pend.cards.filter(c=>!c._off&&(c.type!=="occlusion"||c.boxes.some(b=>!b._off))).length;$("#pOk").textContent=`นำเข้า ${n} การ์ด`;$("#pOk").disabled=!n}
-function cleanPend(d){d.cards=d.cards.filter(c=>!c._off).map(c=>{delete c._off;if(c.type==="occlusion"){c.boxes=c.boxes.filter(b=>!b._off&&String(b.ans).trim());c.boxes.forEach(b=>delete b._off)}return c}).filter(c=>c.type!=="occlusion"||c.boxes.length);return d}
+function cleanPend(d){d.cards=d.cards.filter(c=>!c._off).map(c=>{delete c._off;if(c.type==="occlusion"){c.boxes=c.boxes.filter(b=>!b._off&&(b.k==="fix"||String(b.ans).trim()));c.boxes.forEach(b=>delete b._off)}return c}).filter(c=>c.type!=="occlusion"||c.boxes.length);return d}
 async function commitDeck(d){
-  try{const sk=d.skipped;delete d.skipped;await inlineToIdb(d);decks.push(d);ui.deck=d.id;ui.tab="study";saveDecks(d);saveUi();st.quiz=null;render();toast("นำเข้า "+d.cards.length+" การ์ดแล้ว"+(sk?` (ข้าม ${sk})`:""))}
+  try{const sk=d.skipped;delete d.skipped;const pc=d._pics;delete d._pics;if(pc)await putPics(pc).catch(()=>0);await inlineToIdb(d);decks.push(d);ui.deck=d.id;ui.view="deck";ui.tab="study";saveDecks(d);saveUi();st.quiz=null;render();toast("นำเข้า "+d.cards.length+" การ์ดแล้ว"+(sk?` (ข้าม ${sk})`:""))}
   catch(e){toast("นำเข้าไม่ได้: "+e.message)}
 }
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f)});
@@ -536,7 +944,7 @@ $("#bImp").onclick=()=>{$("#paste").value="";pend=null;showB(false);$("#dlg").sh
 $("#pCancel").onclick=()=>$("#dlg").close();$("#pBack").onclick=()=>showB(false);
 $("#pCheck").onclick=()=>{if(!$("#paste").value.trim()){toast("ยังไม่ได้วางข้อความ");return}preview($("#paste").value)};
 $("#pOk").onclick=async()=>{if(!pend)return;const d=cleanPend(pend);pend=null;$("#dlg").close();await commitDeck(d)};
-$("#cpPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(AI_PROMPT);toast("คัดลอกคำสั่งแล้ว ไปวางใน Claude พร้อมแนบสไลด์")}catch(e){toast("คัดลอกอัตโนมัติไม่ได้ ลองเลือกข้อความเองหรือใช้ไฟล์แทน")}};
+$("#cpPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(buildPrompt());toast("คัดลอกคำสั่งแล้ว ไปวางใน Claude พร้อมแนบสไลด์")}catch(e){toast("คัดลอกอัตโนมัติไม่ได้ ลองเลือกข้อความเองหรือใช้ไฟล์แทน")}};
 document.querySelectorAll("#more .menu button").forEach(b=>b.addEventListener("click",()=>{$("#more").open=false}));
 document.addEventListener("click",e=>{const m=$("#more");if(m&&m.open&&!m.contains(e.target))m.open=false});
 /* แถบเตือนให้ใส่ PDF ครั้งเดียวต่อเด็ค */
@@ -566,15 +974,204 @@ async function attachPdf(f){
     st.pdf[r.fp]=true;render();toast("ใส่ไฟล์แล้ว รูปกำลังขึ้น");
   }catch(e){toast("เปิด PDF ไม่ได้")}
 }
-$("#bExp").onclick=async()=>{const d=cur();const cs=JSON.parse(JSON.stringify(d.cards));for(const c of cs)if(typeof c.img==="string"&&c.img.startsWith("idb:")){const b=await DB.get("imgs",c.img).catch(()=>null);c.img=b?await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}):""}const o={deck:d.name,course:d.course,pdf:d.pdf,cards:cs};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download=(d.name.replace(/[^\wก-๙ .-]/g,"")||"deck")+".deck.json";a.click();URL.revokeObjectURL(a.href)};
-$("#bNew").onclick=()=>{const d={id:"d"+Date.now(),name:"เด็คใหม่ "+(decks.length),course:"",demo:false,cards:[]};decks.push(d);ui.deck=d.id;ui.tab="edit";saveDecks(d);saveUi();render()};
-$("#bShare").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างแชร์ไม่ได้");return}await flushDecks();location.href="/groups?share="+encodeURIComponent(d.id)};
-$("#bDel").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างลบไม่ได้");return}if(!confirm("ลบเด็ค "+d.name+" ? ลบแล้วจะหายจากทุกเครื่องที่ login บัญชีนี้"))return;decks.splice(decks.indexOf(d),1);await DB.del("decks",d.id).catch(()=>{});ui.deck="demo";saveUi();pushDecks([d.id]);render()};
-$("#deckSel").onchange=e=>{ui.deck=e.target.value;st.quiz=null;st.ed.card=0;saveUi();render()};
+$("#bExp").onclick=async()=>{const d=cur();const cs=JSON.parse(JSON.stringify(d.cards));for(const c of cs)if(typeof c.img==="string"&&c.img.startsWith("idb:")){const b=await DB.get("imgs",c.img).catch(()=>null);c.img=b?await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}):""}const o={deck:d.name,course:d.course,pdf:d.pdf,cards:cs};try{toast("เตรียมรูปแนบ…");const r=await packPics(d);const pm={};for(const[k,b]of Object.entries(r.pics))pm[k]=await blobToUrl(b);if(Object.keys(pm).length)o.pics=pm}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download=(d.name.replace(/[^\wก-๙ .-]/g,"")||"deck")+".deck.json";a.click();URL.revokeObjectURL(a.href)};
+/* ---------- คลังเด็ค: โฟลเดอร์ (ซ้อนได้ ใช้ "/" ในช่อง course) + สี/ไอคอน + สร้าง/ย้าย/ทำสำเนา/ลบ (เลิกทำได้) ---------- */
+const FCOL={yellow:"#c99a00",pink:"#d81b60",blue:"#3f5bd6",green:"#2e9d4a",purple:"#7e57c2",orange:"#e07000",teal:"#00897b",gray:"#7a8094"};
+const FCOLN={yellow:"เหลือง",pink:"ชมพู",blue:"น้ำเงิน",green:"เขียว",purple:"ม่วง",orange:"ส้ม",teal:"เขียวอมฟ้า",gray:"เทา"};
+const sv=(p,n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const FICO={
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h13v-3M8 7h7"/>',
+ brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h0V4z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z"/><path d="M9 9h-2M17 9h-2M9 14H7M17 14h-2"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
+ lungs:'<path d="M12 4v8M12 12l-3 2M12 12l3 2"/><path d="M9 8c-3 0-5 4-5 8a3 3 0 0 0 3 3c2 0 3-1 3-3V9a1 1 0 0 0-1-1zM15 8c3 0 5 4 5 8a3 3 0 0 1-3 3c-2 0-3-1-3-3V9a1 1 0 0 1 1-1z"/>',
+ kidney:'<path d="M14 4c-4 0-8 3-8 8s4 8 8 8c3 0 5-2 5-4 0-2-2-3-3-4 1-1 3-2 3-4 0-2-2-4-5-4z"/><path d="M13 12h-4"/>',
+ bone:'<path d="M7 17l10-10"/><path d="M6.5 13.5a2.5 2.5 0 1 1-3 3 2.5 2.5 0 1 1 3-3zM17.5 10.5a2.5 2.5 0 1 1 3-3 2.5 2.5 0 1 1-3 3z"/>',
+ pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10 9.5l4 6"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+ dna:'<path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12s10 3 10 6"/><path d="M8.5 7h7M8.5 17h7"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ micro:'<path d="M10 3l4 2-3 6-4-2zM9 10l-2 4h6"/><path d="M5 21h14M12 21a6 6 0 0 0 5-9"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ steth:'<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>'};
+const FICON={folder:"โฟลเดอร์",book:"หนังสือ",brain:"สมอง",heart:"หัวใจ",lungs:"ปอด",kidney:"ไต",bone:"กระดูก",pill:"ยา",flask:"แล็บ",dna:"DNA",eye:"ตา",micro:"กล้องจุลทรรศน์",star:"ดาว",steth:"หูฟังแพทย์"};
+const DECK_SVG=sv('<rect x="3" y="7" width="14" height="11" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/>');
+const np=s=>String(s||"").split("/").map(t=>t.trim()).filter(Boolean).join("/");
+const crs=d=>np(d.course);
+const leaf=p=>p.split("/").pop();
+const parentOf=p=>p.includes("/")?p.slice(0,p.lastIndexOf("/")):"";
+const mine=()=>decks.filter(d=>!d.demo);
+const inTree=(x,p)=>x===p||x.startsWith(p+"/");
+function allPaths(){const s=new Set();const add=p=>{p=np(p);while(p){s.add(p);p=parentOf(p)}};mine().forEach(d=>add(crs(d)));(ui.folders||[]).forEach(add);return[...s].sort((a,b)=>a.localeCompare(b,"th"))}
+const courseList=allPaths;
+const kids=p=>allPaths().filter(x=>parentOf(x)===(p||""));
+const fm=p=>{const m=(ui.fmeta||{})[p]||{};let h=0;for(const ch of leaf(p))h=(h*31+ch.charCodeAt(0))>>>0;const ks=Object.keys(FCOL);return{c:FCOL[m.c]?m.c:ks[h%ks.length],i:FICO[m.i]?m.i:"folder"}};
+const dueOf=d=>d.cards.flatMap(units).filter(isDue).length;
+const icoBox=(p,big)=>{const m=fm(p);return `<span class="ic f${big?" big":""}" style="--c:${FCOL[m.c]}">${sv(FICO[m.i])}</span>`};
+/* ซิงก์โฟลเดอร์ว่าง/สี/ไอคอนกับบัญชี */
+let fsT=null;
+function saveFolders(){saveUi();clearTimeout(fsT);fsT=setTimeout(()=>{if(window.SK&&SK.user)SK.save("flash-folders",{folders:ui.folders||[],fmeta:ui.fmeta||{}}).catch(()=>{})},1200)}
+if(window.SK)SK.onUser(async u=>{if(!u)return;try{const r=await SK.load("flash-folders");if(r){ui.folders=[...new Set([...(ui.folders||[]),...(r.folders||[])])];ui.fmeta=Object.assign({},r.fmeta||{},ui.fmeta||{});saveUi();if(ui.view!=="deck")render()}saveFolders()}catch(e){}});
+/* กล่องถามชื่อเด็ค */
+function folderOpts(sel){return `<option value="">ไม่จัดโฟลเดอร์</option>`+allPaths().map(p=>`<option value="${esc(p)}" ${p===sel?"selected":""}>${" ".repeat(p.split("/").length-1)}${esc(leaf(p))}</option>`).join("")}
+function askND({title,nameLabel,name="",course="",ok="ตกลง"}){
+  return new Promise(res=>{
+    const dg=$("#nd");$("#ndT").textContent=title;$("#ndNL").textContent=nameLabel;$("#ndName").value=name;$("#ndOk").textContent=ok;
+    $("#ndCourse").innerHTML=folderOpts(np(course));
+    let done=false;const fin=v=>{if(done)return;done=true;dg.close();res(v)};
+    $("#ndF").onsubmit=e=>{e.preventDefault();const n=$("#ndName").value.trim();if(!n){$("#ndName").focus();return}fin({name:n,course:$("#ndCourse").value})};
+    $("#ndCancel").onclick=$("#ndX").onclick=()=>fin(null);dg.oncancel=e=>{e.preventDefault();fin(null)};
+    dg.showModal();$("#ndName").focus();$("#ndName").select();
+  });
+}
+/* กล่องสร้าง/แก้โฟลเดอร์: ชื่อ + สี + ไอคอน + ตัวอย่าง */
+function askFolder({title,name="",parent="",c,i,ok="สร้างโฟลเดอร์"}){
+  return new Promise(res=>{
+    const dg=$("#fd");let col=c||"yellow",ic=i||"folder";
+    $("#fdT").textContent=title;$("#fdName").value=name;$("#fdOk").textContent=ok;
+    $("#fdIn").textContent=parent?"อยู่ใน: "+parent.split("/").join(" › "):"อยู่ที่: เด็คของฉัน";
+    const draw=()=>{
+      $("#fdCol").innerHTML=Object.keys(FCOL).map(k=>`<button type="button" class="cdot ${k===col?"on":""}" data-c="${k}" style="--c:${FCOL[k]}" aria-label="สี${FCOLN[k]}" aria-pressed="${k===col}"></button>`).join("");
+      $("#fdIco").innerHTML=Object.keys(FICO).map(k=>`<button type="button" class="ico ${k===ic?"on":""}" data-i="${k}" style="--c:${FCOL[col]}" aria-label="ไอคอน${FICON[k]}" aria-pressed="${k===ic}">${sv(FICO[k])}</button>`).join("");
+      $("#fdPv").innerHTML=`<span class="ic f big" style="--c:${FCOL[col]}">${sv(FICO[ic])}</span><b>${esc($("#fdName").value.trim()||"ชื่อโฟลเดอร์")}</b>`};
+    draw();$("#fdName").oninput=draw;
+    $("#fdCol").onclick=e=>{const b=e.target.closest("[data-c]");if(b){col=b.dataset.c;draw()}};
+    $("#fdIco").onclick=e=>{const b=e.target.closest("[data-i]");if(b){ic=b.dataset.i;draw()}};
+    let done=false;const fin=v=>{if(done)return;done=true;dg.close();res(v)};
+    $("#fdF").onsubmit=e=>{e.preventDefault();const n=$("#fdName").value.replace(/\//g," ").trim();if(!n){$("#fdName").focus();return}fin({name:n,c:col,i:ic})};
+    $("#fdCancel").onclick=$("#fdX").onclick=()=>fin(null);dg.oncancel=e=>{e.preventDefault();fin(null)};
+    dg.showModal();$("#fdName").focus();$("#fdName").select();
+  });
+}
+function openDeck(id,tab){ui.deck=id;ui.view="deck";if(tab)ui.tab=tab;st.quiz=null;st.ed.card=0;st.ed.sel=-1;saveUi();history.pushState({sk:"deck"},"");render();scrollTo(0,0)}
+const back=fold=>{ui.fold=fold||null;if(history.state&&history.state.sk==="deck")history.back();else{ui.view="lib";saveUi();render();scrollTo(0,0)}};
+addEventListener("popstate",()=>{if(ui.view==="deck"){ui.view="lib";saveUi();render();scrollTo(0,0)}});
+const goFold=p=>{ui.fold=p||null;$("#libQ").value="";saveUi();render();scrollTo({top:0})};
+async function mkDeck(){
+  const r=await askND({title:"สร้างเด็คใหม่",nameLabel:"ชื่อเด็ค เช่น Lec 2 Brainstem",course:ui.fold||"",ok:"สร้างเด็ค"});
+  if(!r)return;const d={id:"d"+Date.now(),name:r.name,course:r.course,demo:false,cards:[]};
+  decks.push(d);saveDecks(d);openDeck(d.id,"edit");
+}
+async function mkFolder(parent){
+  parent=np(parent??ui.fold??"");
+  const r=await askFolder({title:parent?"โฟลเดอร์ย่อยใหม่":"โฟลเดอร์ใหม่",parent});
+  if(!r)return;const p=np((parent?parent+"/":"")+r.name);
+  if(!allPaths().includes(p))ui.folders=[...(ui.folders||[]),p];
+  ui.fmeta={...(ui.fmeta||{}),[p]:{c:r.c,i:r.i}};saveFolders();goFold(p);
+}
+async function editFolder(p){
+  const m=fm(p),r=await askFolder({title:"แก้โฟลเดอร์",name:leaf(p),parent:parentOf(p),c:m.c,i:m.i,ok:"บันทึก"});
+  if(!r)return;const q=np((parentOf(p)?parentOf(p)+"/":"")+r.name);
+  if(q!==p){
+    if(allPaths().includes(q)){toast("มีโฟลเดอร์ชื่อนี้อยู่แล้ว");return}
+    const mv=x=>inTree(x,p)?q+x.slice(p.length):x;
+    mine().forEach(d=>{const c=crs(d);if(c&&inTree(c,p)){d.course=mv(c);saveDecks(d)}});
+    ui.folders=(ui.folders||[]).map(x=>mv(np(x)));const fmn={};for(const[k,v]of Object.entries(ui.fmeta||{}))fmn[mv(k)]=v;ui.fmeta=fmn;
+    if(ui.fold&&inTree(ui.fold,p))ui.fold=mv(ui.fold);
+  }
+  ui.fmeta={...(ui.fmeta||{}),[q]:{c:r.c,i:r.i}};saveFolders();render();
+}
+function delFolder(p){
+  const par=parentOf(p),ds=mine().filter(d=>{const c=crs(d);return c&&inTree(c,p)}),snap={c:ds.map(d=>[d,d.course]),f:[...(ui.folders||[])],m:{...(ui.fmeta||{})},o:ui.fold};
+  ds.forEach(d=>{d.course=par;saveDecks(d)});ui.folders=(ui.folders||[]).filter(x=>!inTree(np(x),p));
+  const fmn={};for(const[k,v]of Object.entries(ui.fmeta||{}))if(!inTree(k,p))fmn[k]=v;ui.fmeta=fmn;
+  if(ui.fold&&inTree(ui.fold,p))ui.fold=par||null;saveFolders();render();
+  toast(`ลบโฟลเดอร์ ${leaf(p)} แล้ว`+(ds.length?` ย้าย ${ds.length} เด็คออกมาไว้ที่${par?" "+leaf(par):"เด็คของฉัน"}`:""),"เลิกทำ",()=>{
+    snap.c.forEach(([d,c])=>{d.course=c;saveDecks(d)});ui.folders=snap.f;ui.fmeta=snap.m;ui.fold=snap.o;saveFolders();render()});
+}
+function moveDeck(d,p){if(d.demo)return;const old=d.course;d.course=np(p);saveDecks(d);render();toast(`ย้าย ${d.name} ไป${p?" "+leaf(p):"เด็คของฉัน"} แล้ว`,"เลิกทำ",()=>{d.course=old;saveDecks(d);render()})}
+async function editDeck(d){
+  if(d.demo){toast("เด็คตัวอย่างแก้ไม่ได้ กด ทำสำเนา เพื่อเอาไปเป็นของคุณ");return}
+  const r=await askND({title:"เปลี่ยนชื่อ / ย้ายโฟลเดอร์",nameLabel:"ชื่อเด็ค",name:d.name,course:crs(d),ok:"บันทึก"});
+  if(!r)return;d.name=r.name;d.course=r.course;saveDecks(d);render();
+}
+function dupDeck(d){
+  const n=JSON.parse(JSON.stringify(d)),t=Date.now();n.id="d"+t;n.demo=false;n.name=d.name+" (สำเนา)";n.cards.forEach((c,i)=>c.id="c"+t+"_"+i);if(d.demo)n.course=ui.fold||"";
+  decks.push(n);saveDecks(n);render();toast("ทำสำเนาแล้ว");
+}
+function delDeck(d){
+  if(d.demo){toast("เด็คตัวอย่างลบไม่ได้");return}
+  decks.splice(decks.indexOf(d),1);DB.del("decks",d.id).catch(()=>{});pushDecks([d.id]);
+  if(ui.deck===d.id)ui.deck="demo";ui.view="lib";saveUi();render();
+  toast(`ลบเด็ค ${d.name} แล้ว`,"เลิกทำ",()=>{decks.push(d);saveDecks(d);render()});
+}
+const crumbHtml=(p,tail)=>{const seg=p?p.split("/"):[];
+  return `<button type="button" data-go="" ${tail||seg.length?"":"aria-current=\"page\""} class="${tail||seg.length?"":"cur"}">เด็คของฉัน</button>`+seg.map((s,i)=>{const q=seg.slice(0,i+1).join("/"),last=i===seg.length-1&&!tail;return `<i>›</i>`+(last?`<b class="cf">${icoBox(q)}${esc(s)}</b>`:`<button type="button" data-go="${esc(q)}" class="cf">${icoBox(q)}${esc(s)}</button>`)}).join("")+(tail?`<i>›</i><b>${esc(tail)}</b>`:"")};
+function renderCrumb(){
+  const d=cur(),c=d.demo?"":crs(d);
+  $("#crumb").innerHTML=crumbHtml(c,d.name).replace('data-go=""','data-go="" aria-label="กลับไปเด็คของฉัน"');
+  $("#crumb").onclick=e=>{const b=e.target.closest("[data-go]");if(b)back(b.dataset.go)};
+}
+function tileDeck(d,showPath){
+  const n=d.cards.length,due=dueOf(d),c=d.demo?"":crs(d),col=c?FCOL[fm(c).c]:"var(--soft)";
+  const menu=d.demo?`<button type="button" data-a="dup">ทำสำเนาไปเป็นของฉัน</button>`
+    :`<button type="button" data-a="edit">เปลี่ยนชื่อ / ย้ายโฟลเดอร์</button><button type="button" data-a="dup">ทำสำเนา</button><button type="button" data-a="share">แชร์เข้ากลุ่ม</button><button type="button" data-a="exp">บันทึกเป็นไฟล์</button><button type="button" class="dng" data-a="del">ลบเด็คนี้<small>กดเลิกทำได้ภายใน 7 วินาที</small></button>`;
+  const img=n?d.cards.filter(x=>x.type==="occlusion").length:0;
+  return `<article class="tile dk" ${d.demo?"":`draggable="true" data-drag="${esc(d.id)}"`} style="--c:${col}"><button class="main" type="button" data-open="${esc(d.id)}"><span class="ic d">${DECK_SVG}</span><span class="tt"><b>${esc(d.name)}</b><span>${n} การ์ด${img?`, รูป ${img}`:""}</span>${showPath&&c?`<span>ใน ${esc(c.split("/").join(" › "))}</span>`:""}${n?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ยังไม่มีการ์ด</span>`}</span></button>
+  <details class="more"><summary aria-label="เมนูเด็ค ${esc(d.name)}">⋮</summary><div class="menu" data-m="${esc(d.id)}">${menu}</div></details></article>`;
+}
+function tileFold(p){
+  const ds=mine().filter(d=>{const c=crs(d);return c&&inTree(c,p)}),due=ds.reduce((a,d)=>a+dueOf(d),0),sub=kids(p).length,m=fm(p);
+  return `<article class="tile fo2" data-drop="${esc(p)}" style="--c:${FCOL[m.c]}"><button class="main" type="button" data-fold="${esc(p)}">${icoBox(p,true)}<span class="tt"><b>${esc(leaf(p))}</b><span>${ds.length} เด็ค${sub?`, โฟลเดอร์ย่อย ${sub}`:""}</span>${ds.length?`<span class="due ${due?"":"ok"}">${due?"ต้องทวน "+due+" ข้อ":"ทวนครบแล้ว"}</span>`:`<span class="due ok">ว่าง</span>`}</span></button>
+  <details class="more"><summary aria-label="เมนูโฟลเดอร์ ${esc(leaf(p))}">⋮</summary><div class="menu" data-mf="${esc(p)}"><button type="button" data-a="editf">เปลี่ยนชื่อ สี และไอคอน</button><button type="button" data-a="subf">สร้างโฟลเดอร์ย่อย</button><button type="button" data-a="deckf">สร้างเด็คในโฟลเดอร์นี้</button><button type="button" class="dng" data-a="delf">ลบโฟลเดอร์<small>เด็คข้างในย้ายออกมา ไม่ถูกลบ</small></button></div></details></article>`;
+}
+function renderLib(){
+  const q=$("#libQ").value.trim().toLowerCase(),ms=mine(),demo=decks.find(d=>d.demo);
+  if(ui.fold&&!allPaths().includes(ui.fold))ui.fold=null;
+  const P=ui.fold||"";
+  $("#libCrumb").innerHTML=q?`<b>ผลการค้นหา "${esc(q)}"</b>`:crumbHtml(P);
+  $("#libCrumb").onclick=e=>{const b=e.target.closest("[data-go]");if(b)goFold(b.dataset.go)};
+  $("#mk [data-mk=folder]").innerHTML=P?`โฟลเดอร์ย่อยใหม่<small>อยู่ใน ${esc(leaf(P))}</small>`:`โฟลเดอร์ใหม่<small>เลือกสีและไอคอนได้</small>`;
+  $("#mk [data-mk=deck] small").textContent=P?"อยู่ใน "+leaf(P):"เด็คเปล่า ใส่ชื่อก่อนสร้าง";
+  const totDue=ms.reduce((a,d)=>a+dueOf(d),0),dueDecks=ms.filter(d=>dueOf(d)).length;
+  let h="";
+  if(q){const hitF=allPaths().filter(p=>leaf(p).toLowerCase().includes(q)),hit=decks.filter(d=>(d.name+" "+crs(d)).toLowerCase().includes(q));
+    h=(hitF.length?`<div class="lh">โฟลเดอร์</div><div class="lg">${hitF.map(tileFold).join("")}</div>`:"")+(hit.length?`<div class="lh">เด็ค</div><div class="lg">${hit.map(d=>tileDeck(d,true)).join("")}</div>`:"");
+    if(!h)h=`<div class="card lemp"><b>ไม่พบ "${esc(q)}"</b>ลองคำอื่น หรือสร้างเด็คใหม่</div>`}
+  else{
+    const fs=kids(P),ds=ms.filter(d=>crs(d)===P);
+    if(!P&&!ms.length&&!fs.length)h=`<div class="card lemp"><b>ยังไม่มีเด็คของคุณ</b>เริ่มจากสร้างโฟลเดอร์วิชา สร้างเด็คเปล่า หรือนำเข้าการ์ดที่ทำจากสไลด์<div class="row"><button class="btn" data-mk="deck" type="button">+ เด็คใหม่</button><button class="btn alt" data-mk="folder" type="button">+ โฟลเดอร์</button><button class="btn alt" data-mk="import" type="button">นำเข้าการ์ด</button></div></div>`;
+    else{
+      if(!P&&ms.length)h+=`<div class="lsum"><span><b>${totDue}</b> ข้อถึงรอบทวน${dueDecks?` ใน ${dueDecks} เด็ค`:""}</span><span><b>${ms.length}</b> เด็ค</span><span><b>${ms.reduce((a,d)=>a+d.cards.length,0)}</b> การ์ด</span></div>`;
+      if(fs.length)h+=`<div class="lh">${P?"โฟลเดอร์ย่อย":"โฟลเดอร์"}</div><div class="lg">${fs.map(tileFold).join("")}</div>`;
+      if(ds.length)h+=`<div class="lh">${P?"เด็คในโฟลเดอร์นี้":fs.length?"ยังไม่จัดโฟลเดอร์":"เด็คของฉัน"}</div><div class="lg">${ds.map(d=>tileDeck(d,false)).join("")}</div>`;
+      if(P&&!fs.length&&!ds.length)h+=`<div class="card lemp">${icoBox(P,true)}<b>${esc(leaf(P))} ยังว่าง</b>สร้างเด็คหรือโฟลเดอร์ย่อย หรือลากเด็คมาวางที่ชื่อโฟลเดอร์ด้านบน<div class="row"><button class="btn" data-mk="deck" type="button">+ เด็คใหม่ที่นี่</button><button class="btn alt" data-mk="folder" type="button">+ โฟลเดอร์ย่อย</button></div></div>`;
+    }
+    if(!P&&demo)h+=`<div class="lh">ตัวอย่าง</div><div class="lg">${tileDeck(demo,false)}</div>`;
+  }
+  $("#libBody").innerHTML=h;
+}
+$("#libQ").oninput=renderLib;
+$("#libView").onclick=e=>{
+  const o=e.target.closest("[data-open]");if(o){openDeck(o.dataset.open);return}
+  const f=e.target.closest("[data-fold]");if(f){goFold(f.dataset.fold);return}
+  const mk=e.target.closest("[data-mk]");if(mk){$("#mk").open=false;({deck:mkDeck,folder:()=>mkFolder(),import:()=>$("#bImp").click()})[mk.dataset.mk]();return}
+  const a=e.target.closest("[data-a]");if(!a)return;
+  a.closest("details").open=false;const m=a.closest("[data-m],[data-mf]");
+  if(m.dataset.mf!==undefined){const p=m.dataset.mf;({editf:()=>editFolder(p),subf:()=>mkFolder(p),deckf:()=>{ui.fold=p;mkDeck()},delf:()=>delFolder(p)})[a.dataset.a]();return}
+  const d=decks.find(x=>x.id===m.dataset.m);if(!d)return;
+  ({edit:()=>editDeck(d),dup:()=>dupDeck(d),share:()=>{ui.deck=d.id;$("#bShare").click()},exp:()=>{ui.deck=d.id;$("#bExp").click()},del:()=>delDeck(d)})[a.dataset.a]();
+};
+/* ลากเด็คไปวางบนโฟลเดอร์หรือ breadcrumb */
+$("#libView").addEventListener("dragstart",e=>{const t=e.target.closest("[data-drag]");if(!t)return;e.dataTransfer.setData("text/sk-deck",t.dataset.drag);e.dataTransfer.effectAllowed="move";t.classList.add("dragging")});
+$("#libView").addEventListener("dragend",e=>{document.querySelectorAll(".dragging,.dropon").forEach(x=>x.classList.remove("dragging","dropon"))});
+const dropT=e=>e.target.closest("[data-drop],#libCrumb [data-go]");
+$("#libView").addEventListener("dragover",e=>{const t=dropT(e);if(!t||!e.dataTransfer.types.includes("text/sk-deck"))return;e.preventDefault();document.querySelectorAll(".dropon").forEach(x=>x!==t&&x.classList.remove("dropon"));t.classList.add("dropon")});
+$("#libView").addEventListener("dragleave",e=>{const t=dropT(e);if(t&&!t.contains(e.relatedTarget))t.classList.remove("dropon")});
+$("#libView").addEventListener("drop",e=>{const t=dropT(e);if(!t)return;e.preventDefault();t.classList.remove("dropon");const d=decks.find(x=>x.id===e.dataTransfer.getData("text/sk-deck"));if(!d)return;const p=t.dataset.drop??t.dataset.go;if(crs(d)!==np(p))moveDeck(d,p)});
+$("#bEdit").onclick=()=>editDeck(cur());$("#bDup").onclick=()=>dupDeck(cur());$("#bDel").onclick=()=>delDeck(cur());
+document.addEventListener("click",e=>document.querySelectorAll("details.more[open]").forEach(x=>{if(!x.contains(e.target))x.open=false}));
+$("#bShare").onclick=async()=>{const d=cur();if(d.demo){toast("เด็คตัวอย่างแชร์ไม่ได้");return}await flushDecks();
+  try{const r=await packPics(d,(i,n)=>toast(`เตรียมรูปแนบ ${i}/${n}`));await DB.put("imgs","sharepack:"+d.id,{pics:r.pics,miss:r.miss,total:r.total})}catch(e){}
+  location.href="/groups?share="+encodeURIComponent(d.id)};
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ui.tab=t.dataset.t;saveUi();render()});
 /* ---------- render ---------- */
 function render(){
-  $("#deckSel").innerHTML=decks.map(d=>`<option value="${esc(d.id)}" ${d.id===ui.deck?"selected":""}>${esc(d.name)}</option>`).join("");
+  const inDeck=ui.view==="deck"&&decks.some(d=>d.id===ui.deck);
+  $("#libView").hidden=inDeck;$("#deckView").hidden=!inDeck;
+  if(!inDeck){renderLib();return}
+  renderCrumb();
+  document.querySelector(".layout").classList.toggle("solo",ui.tab==="edit");
   document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.t===ui.tab;t.classList.toggle("on",on);t.setAttribute("aria-selected",on)});
   renderTree();
   const m=$("#main");
@@ -594,9 +1191,10 @@ async function boot(){
     decks=[DEMO,...ds.sort((a,b)=>String(a.id).localeCompare(String(b.id)))];
   }catch(e){toast("เปิดที่เก็บในเครื่องไม่ได้ ลองปิดโหมดไม่ระบุตัวตน")}
   const qp=new URLSearchParams(location.search);
-  if(decks.some(d=>d.id===qp.get("deck"))){ui.deck=qp.get("deck");st.quiz=null}
+  ui.view="lib";if(ui.fold&&!courseList().includes(ui.fold))ui.fold=null;
+  if(decks.some(d=>d.id===qp.get("deck"))){ui.deck=qp.get("deck");ui.view="deck";st.quiz=null}
   if(["study","quiz","edit"].includes(qp.get("tab")))ui.tab=qp.get("tab");
-  if(qp.get("new")){const d={id:"d"+Date.now(),name:"เด็คใหม่ "+decks.length,course:"",demo:false,cards:[]};decks.push(d);ui.deck=d.id;ui.tab="edit";saveDecks(d)}
+  if(qp.get("new")){ui.view="lib";setTimeout(()=>mkDeck(),50)}
   if(location.search)history.replaceState(null,"",location.pathname);saveUi();
   render();
 }

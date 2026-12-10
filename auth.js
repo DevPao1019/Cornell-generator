@@ -1,6 +1,7 @@
 import { firebaseConfig } from "/firebase-config.js";
 const V = "10.12.2", B = `https://www.gstatic.com/firebasejs/${V}/`;
 const ready = !String(firebaseConfig.apiKey || "").startsWith("YOUR");
+let dTok = null, dExp = 0;
 let user = null, fa = null, fs = null, auth = null, db = null;
 const subs = [];
 const SK = window.SK = {
@@ -15,6 +16,19 @@ const SK = window.SK = {
   async token() { return auth && auth.currentUser ? auth.currentUser.getIdToken() : null; },
   async load(key) { if (!user) return null; const s = await fs.getDoc(fs.doc(db, "users", user.uid, "data", key)); return s.exists() ? s.data().v : null; },
   async save(key, v) { if (!user) return; await fs.setDoc(fs.doc(db, "users", user.uid, "data", key), { v, at: fs.serverTimestamp() }); },
+  // ขอสิทธิ์ Google Drive แบบ drive.file (เห็นเฉพาะไฟล์ที่เว็บนี้สร้าง) ไว้อัปโหลด PDF ตอนแชร์เด็ค
+  async driveToken() {
+    if (dTok && Date.now() < dExp) return dTok;
+    if (!auth || !auth.currentUser) throw new Error("ต้อง login ก่อน");
+    const p = new fa.GoogleAuthProvider();
+    p.addScope("https://www.googleapis.com/auth/drive.file");
+    p.setCustomParameters({ login_hint: auth.currentUser.email || "" });
+    const r = await fa.reauthenticateWithPopup(auth.currentUser, p);
+    const c = fa.GoogleAuthProvider.credentialFromResult(r);
+    if (!c || !c.accessToken) throw new Error("ไม่ได้รับสิทธิ์ Drive");
+    dTok = c.accessToken; dExp = Date.now() + 50 * 60 * 1000; return dTok;
+  },
+  get apiKey() { return firebaseConfig.apiKey; },
   // สำหรับหน้าที่ต้องใช้ Firestore โดยตรง เช่น /groups
   get fs() { return fs; }, get db() { return db; }
 };
