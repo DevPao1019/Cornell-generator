@@ -20,7 +20,7 @@
 <script type="module">
 import "/auth.js";
 const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2800)}
+function toast(m,ms){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),ms||2800)}
 const MAX_MEMBERS=50,MAX_GROUPS=5;
 const qp=new URLSearchParams(location.search);
 let shareId=qp.get("share");
@@ -169,8 +169,8 @@ async function shareDeck(gid,deckId){
   shareId=null;history.replaceState(null,"",location.pathname);openGroup(gid);
 }
 async function copyItem(it){
-  let o;try{const bl=await F.getDoc(F.doc(D,"groups",open.gid,"blobs",it.id));o=bl.exists()?cleanDeck(JSON.parse(bl.data().deck)):null}catch(e){o=null}
-  if(!o||!o.cards.length)return toast("ชุดนี้เปิดไม่ได้");
+  let o,why="";try{const bl=await F.getDoc(F.doc(D,"groups",open.gid,"blobs",it.id));if(bl.exists())o=cleanDeck(JSON.parse(bl.data().deck));else why="ไม่พบเนื้อการ์ดของชุดนี้ในกลุ่ม"}catch(e){console.error(e);o=null;why=e&&(e.code||e.message)||""}
+  if(!o||!o.cards.length)return toast("คัดลอกไม่ได้: "+(why||"เนื้อการ์ดว่างหรืออ่านไม่ได้"),6000);
   const d={id:"d"+Date.now(),name:o.name+" (จาก "+(it.byName||"เพื่อน")+")",course:o.course,pdf:o.pdf,demo:false,t:Date.now(),cards:o.cards};
   let got=0;
   for(let k=0;k<(+it.imgChunks||0)&&k<20;k++){ // ดึงรูปที่แนบมา เก็บเฉพาะหน้าที่ยังไม่มีในเครื่อง
@@ -179,17 +179,17 @@ async function copyItem(it){
         if(!PIC_RE.test(ref)||typeof v!=="string"||!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(v)||v.length>400000)continue;
         if(await idbS("imgs","readonly",s=>s.get(ref)).catch(()=>null))continue;
         await idbS("imgs","readwrite",s=>s.put(u2b(v),ref));got++}}catch(e){}}
-  let gotPdf=false;
+  let gotPdf=false,drvErr="";
   if(DID.test(it.driveId||"")&&o.pdf&&/^[\w-]+$/.test(o.pdf.fp||"")){
     try{const have=await idbS("pdfs","readonly",s=>s.get(o.pdf.fp));
       if(have)gotPdf=true;
       else{toast("กำลังดึงไฟล์ PDF…");const r=await fetch(`${DRV}/drive/v3/files/${it.driveId}?alt=media&key=${encodeURIComponent(SK.apiKey)}`);
         if(r.ok){const buf=await r.arrayBuffer();if(buf.byteLength<80e6&&new TextDecoder().decode(buf.slice(0,5))==="%PDF-"){await idbS("pdfs","readwrite",s=>s.put({name:String(o.pdf.name||"lecture.pdf"),pages:+o.pdf.pages||0,data:buf,at:Date.now()},o.pdf.fp));gotPdf=true}}
-        else console.warn("drive",r.status,await r.text().catch(()=>""))}}catch(e){console.warn(e)}}
+        else{const tx=await r.text().catch(()=>"");console.warn("drive",r.status,tx);drvErr="Drive ตอบ HTTP "+r.status+(r.status===403?" (ยังไม่ได้เปิด Drive API หรือ API key ไม่อนุญาต หรือไฟล์ไม่ได้เปิดให้คนมีลิงก์)":r.status===404?" (ไม่เจอไฟล์ อาจถูกลบหรือไม่ได้แชร์)":"")}}}catch(e){console.warn(e);drvErr=String(e&&e.message||e)+" (เบราว์เซอร์ดึงไฟล์จาก Drive ไม่ได้ อาจติด CORS หรือ API key)"}}
   await idb("readwrite",s=>s.put(d,d.id));
   F.updateDoc(F.doc(D,"groups",open.gid,"items",it.id),{copies:(it.copies||0)+1}).catch(()=>{});
-  if(gotPdf)toast("คัดลอกแล้ว พร้อมไฟล์ PDF เต็ม เปิดดูได้ทุกหน้า");else toast("คัดลอกแล้ว "+(got?"พร้อมรูป "+got+" หน้า เปิดดูได้เลย":(o.pdf?"ใส่ไฟล์ "+o.pdf.name+" ตอนเปิด รูปจะขึ้นเอง":"")));
-  setTimeout(()=>location.href="/flashcards?deck="+encodeURIComponent(d.id)+"&tab=study",900);
+  if(drvErr)toast("คัดลอกแล้ว แต่ดึง PDF จาก Drive ไม่ได้: "+drvErr,7000);else if(gotPdf)toast("คัดลอกแล้ว พร้อมไฟล์ PDF เต็ม เปิดดูได้ทุกหน้า");else toast("คัดลอกแล้ว "+(got?"พร้อมรูป "+got+" หน้า เปิดดูได้เลย":(o.pdf?"ใส่ไฟล์ "+o.pdf.name+" ตอนเปิด รูปจะขึ้นเอง":"")));
+  setTimeout(()=>location.href="/flashcards?deck="+encodeURIComponent(d.id)+"&tab=study",drvErr?7500:900);
 }
 async function delItem(it){if(!confirm("ลบ "+it.title+" ออกจากกลุ่ม?"))return;const b=F.writeBatch(D);b.delete(F.doc(D,"groups",open.gid,"items",it.id));b.delete(F.doc(D,"groups",open.gid,"blobs",it.id));for(let k=0;k<(+it.imgChunks||0)&&k<20;k++)b.delete(F.doc(D,"groups",open.gid,"blobs",it.id+"_i"+k));await b.commit();openGroup(open.gid)}
 
