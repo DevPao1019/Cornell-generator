@@ -72,7 +72,7 @@ async function createGroup(name){
   if(mine.filter(m=>m.role==="admin").length>=MAX_GROUPS)return toast("สร้างได้ไม่เกิน "+MAX_GROUPS+" กลุ่มต่อคน");
   const ref=F.doc(F.collection(D,"groups")),code=await freeCode(),b=F.writeBatch(D);
   b.set(ref,{name,code,owner:U.uid,createdAt:F.serverTimestamp()});
-  b.set(F.doc(D,"groups",ref.id,"members",U.uid),{name:U.displayName||U.email||"",role:"admin",at:F.serverTimestamp()});
+  b.set(F.doc(D,"groups",ref.id,"members",U.uid),{name:SK.displayName||U.email||"",role:"admin",at:F.serverTimestamp()});
   b.set(F.doc(D,"codes",code),{gid:ref.id,name});
   await b.commit();
   mine.push({gid:ref.id,name,role:"admin",state:"joined"});await saveMine();
@@ -83,7 +83,7 @@ async function joinGroup(code,note){
   if(mine.length>=MAX_GROUPS*2)return toast("อยู่ได้ไม่เกิน "+MAX_GROUPS*2+" กลุ่ม");
   const c=await F.getDoc(F.doc(D,"codes",code));if(!c.exists())return toast("ไม่เจอกลุ่มนี้ ลองเช็ครหัสอีกที");
   const {gid,name}=c.data();if(mine.some(m=>m.gid===gid))return toast("คุณอยู่ในกลุ่มนี้หรือขอเข้าไปแล้ว");
-  await F.setDoc(F.doc(D,"groups",gid,"requests",U.uid),{name:(U.displayName||U.email||"").slice(0,80),note:String(note||"").slice(0,120),at:F.serverTimestamp()});
+  await F.setDoc(F.doc(D,"groups",gid,"requests",U.uid),{name:(SK.displayName||U.email||"").slice(0,80),note:String(note||"").slice(0,120),at:F.serverTimestamp()});
   mine.push({gid,name,role:"member",state:"pending"});await saveMine();toast("ส่งคำขอแล้ว รอแอดมินกลุ่ม "+name+" กดรับ");render();
 }
 async function cancelReq(gid){await F.deleteDoc(F.doc(D,"groups",gid,"requests",U.uid)).catch(()=>{});mine=mine.filter(m=>m.gid!==gid);await saveMine();render()}
@@ -159,7 +159,7 @@ async function shareDeck(gid,deckId){
     catch(e){dErr=e&&e.code==="auth/popup-closed-by-user"?"ยกเลิกการอนุญาต Drive":String(e&&e.message||e)}
   }
   const ref=F.doc(F.collection(D,"groups",gid,"items")),b=F.writeBatch(D);
-  b.set(ref,{kind:"deck",title:d.name.slice(0,120),n:keep.length,pdfName:d.pdf?String(d.pdf.name).slice(0,120):"",by:U.uid,byName:(U.displayName||"").slice(0,80),at:F.serverTimestamp(),copies:0,imgChunks:chunks.length,imgCount:nPics,driveId});
+  b.set(ref,{kind:"deck",title:d.name.slice(0,120),n:keep.length,pdfName:d.pdf?String(d.pdf.name).slice(0,120):"",by:U.uid,byName:(SK.displayName||"").slice(0,80),at:F.serverTimestamp(),copies:0,imgChunks:chunks.length,imgCount:nPics,driveId});
   b.set(F.doc(D,"groups",gid,"blobs",ref.id),{by:U.uid,deck:payload});
   chunks.forEach((c,k)=>b.set(F.doc(D,"groups",gid,"blobs",ref.id+"_i"+k),{by:U.uid,deck:JSON.stringify(c)}));
   await b.commit();

@@ -140,3 +140,14 @@ html.sk-embed body{padding-top:0!important;padding-bottom:0!important;background
 .sk-tut:not([open]){box-shadow:none;background:var(--tint2)}
 .sk-tut-box iframe{display:block;width:100%;height:560px;border:0;background:transparent}
 @media(max-width:560px){.sk-tut summary small{display:none}}
+/* โปรไฟล์ในแผงตั้งค่า (เนื้อหาเติมโดย auth.js) */
+#sk-set h3{margin:14px 0 8px;font-size:13px;color:var(--soft);font-weight:600}#sk-set h3:first-of-type{margin-top:0}
+.sk-pf{display:flex;gap:12px;align-items:flex-start}
+.sk-av{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--pk);color:var(--pink);font-weight:700;font-size:22px;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--bd)}.sk-av img{width:100%;height:100%;object-fit:cover}
+.sk-pf-f{flex:1;min-width:0}.sk-pf-f label[for]{display:block;font-size:12px;color:var(--soft);margin-bottom:4px}
+.sk-pf-f input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1.5px solid var(--bd);background:var(--field);color:var(--ink);border-radius:10px;padding:8px 10px;min-height:40px}
+.sk-pf-r{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sk-pf-b{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--bd);background:var(--field);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center}
+.sk-pf-b.alt{background:transparent}.sk-pf-b.on{background:var(--ink);color:var(--on-ink,#fff);border-color:var(--ink)}.sk-pf-b:focus-within,.sk-pf-b:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.sk-pf-s{display:flex;align-items:center;gap:10px;margin-top:10px}.sk-pf-s span{font-size:12px;color:var(--soft)}
+#sk-set .sk-pf-off{margin:0}

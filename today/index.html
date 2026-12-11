@@ -53,8 +53,9 @@ async function renderGroups(u){
   $("#gr").innerHTML=(mine.length?mine.map(g=>`<div class="li"><div class="t"><b>${esc(g.name)}</b><div class="sub">${g.state==="pending"?"รอแอดมินรับเข้า":g.role==="admin"?"คุณเป็นแอดมิน":"สมาชิก"}</div></div></div>`).join(""):`<div class="empty">ยังไม่ได้อยู่กลุ่มไหน</div>`)+`<div class="row" style="margin-top:10px"><a class="btn${joined.length?"":" alt"}" href="/groups">${joined.length?"เปิดกลุ่ม":"สร้างหรือเข้าร่วมกลุ่ม"}</a></div>`;
 }
 renderFc();renderPlan();
+addEventListener("sk-profile",()=>{if(SK.user)$("#hello").textContent="สวัสดี "+(SK.displayName||"")+" นี่คือสิ่งที่ถึงรอบวันนี้"});
 SK.onUser(async u=>{
-  if(u){$("#hello").textContent="สวัสดี "+(u.displayName||"")+" นี่คือสิ่งที่ถึงรอบวันนี้";
+  if(u){$("#hello").textContent="สวัสดี "+(SK.displayName||"")+" นี่คือสิ่งที่ถึงรอบวันนี้";
     try{const p=await SK.load("flash-prog");if(p)for(const k in p)if(!prog[k]||(p[k].t||0)>(prog[k].t||0))prog[k]=p[k]}catch(e){}
     try{const c=await SK.load("planner");if(c&&Array.isArray(c.lec))plan=c}catch(e){}
     renderFc();renderPlan();
