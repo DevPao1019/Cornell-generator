@@ -223,7 +223,16 @@ kbd{font:600 11px system-ui,sans-serif;background:var(--card);border-radius:5px;
 .zv .rg{border-width:calc(3px * var(--iz,1))}.zv .rg.act{border-width:calc(4px * var(--iz,1))}
 .zbar{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:4}
 .zbar button{min-width:36px;height:36px;border-radius:18px;border:0;background:rgba(24,24,38,.72);color:#fff;font:600 18px/1 system-ui,sans-serif;cursor:pointer;padding:0 10px}
-.zbar .zr{font-size:13px}.zv:not(.zin) .zr{display:none}
+.zbar .zr{font-size:13px}
+/* สรุปผลรายรูป (Quiz ทีละรูป): เขียว รู้แล้ว แดง ยังไม่รู้ เหลือง ขอดูอีก */
+.occ.open.sg,.occ.open.sr,.occ.open.sy{opacity:1;background:transparent;outline-width:3px;outline-style:solid}
+.occ.open.sg{outline-color:#2e7d32}.occ.open.sr{outline-color:#b0003a}.occ.open.sy{outline-color:#c99a00}
+.rg.open.sg{border-color:#2e7d32}.rg.open.sr{border-color:#b0003a}.rg.open.sy{border-color:#c99a00}
+.plb.sg{background:#c8ecca;border-color:#2e7d32}.plb.sr{background:#fdd5de;border-color:#b0003a}.plb.sy{background:#fff0b3;border-color:#a07a00}
+.srow{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;padding:6px 10px;border-radius:10px;margin:4px 0}.srow small{flex-basis:100%;color:var(--soft);padding-left:24px}
+.srow.sg{background:#e3f4e4}.srow.sr{background:#fde4e9}.srow.sy{background:#fff4c2}.srow .sic{width:18px;font-weight:700}
+.sstat{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.sstat span{border-radius:20px;padding:4px 10px;font-weight:600;font-size:14px}
+.sstat .g{background:#e3f4e4;color:#1b5e20}.sstat .r{background:#fde4e9;color:#b0003a}.sstat .y{background:#fff4c2;color:#7a5600}.zv:not(.zin) .zr{display:none}
 .item .fsb{margin-left:6px}
 </style>
 </head><body><div class="wrap">
@@ -541,8 +550,8 @@ function lbPos(b){const p=b.pts[0],cl=v=>Math.min(.95,Math.max(.05,v));
   if(Array.isArray(b.lp)&&b.lp.length===2)return[cl(b.lp[0]),cl(b.lp[1])];
   return[cl(p[0]+(p[0]>.8?-.07:.07)),cl(p[1]+(p[1]<.15?.08:-.08))]}
 function fig(c,fn){ // fn(i)=>{cls,txt}
-  const lines=(c.boxes||[]).map((b,i)=>{if(b.k!=="pin"||!b.lb||!(b.pts||[]).length)return"";const o=fn(i),l=lbPos(b),p=b.pts[0];
-    return `<line class="${o.cls.includes("dim")?"dim":""}" x1="${(p[0]*100).toFixed(2)}" y1="${(p[1]*100).toFixed(2)}" x2="${(l[0]*100).toFixed(2)}" y2="${(l[1]*100).toFixed(2)}"/>`}).join("");
+  const lines=(c.boxes||[]).map((b,i)=>{if(b.k!=="pin"||!b.lb||!(b.pts||[]).length)return"";const o=fn(i),l=lbPos(b);
+    return b.pts.map(p=>`<line class="${o.cls.includes("dim")?"dim":""}" x1="${(p[0]*100).toFixed(2)}" y1="${(p[1]*100).toFixed(2)}" x2="${(l[0]*100).toFixed(2)}" y2="${(l[1]*100).toFixed(2)}"/>`).join("")}).join("");
   return `<div class="fig" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปสไลด์ "+(c.src||""))}>${lines?`<svg class="plw" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`:""}${(c.boxes||[]).map((b,i)=>{
     if(b.k==="fix")return `<div class="fixc" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"></div>`;
     const o=fn(i),op=o.cls.includes("open");
@@ -639,21 +648,40 @@ function bindStudy(){
   bindZoom();
 }
 /* ---------- Quiz ---------- */
+/* โหมด Quiz: "mix" สุ่มจุดจากทุกรูปสลับกันทุกข้อ, "card" ทีละรูป ตอบครบทุกจุดในรูปนั้นก่อน แล้วดูสรุปของรูปนั้น */
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const lbKey=u=>{const b=u.c.type==="occlusion"&&u.c.boxes[u.i];return b&&b.lb?(b.lb.length+":"+b.lb):"~"+String(u.i).padStart(4,"0")};
 function startQuiz(all){
-  const us=qcards().flatMap(units).filter(u=>all||isDue(u));
-  for(let i=us.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[us[i],us[j]]=[us[j],us[i]]}
-  st.quiz={q:us,n:us.length,i:0,rev:false,typed:"",ok:0,bad:0,all};render();
+  let us=qcards().flatMap(units).filter(u=>all||isDue(u));const mode=ui.qm==="card"?"card":"mix";
+  if(mode==="card"){const g=new Map();us.forEach(u=>{if(!g.has(u.c.id))g.set(u.c.id,[]);g.get(u.c.id).push(u)});
+    us=shuf([...g.values()]).flatMap(x=>x.sort((a,b)=>lbKey(a)<lbKey(b)?-1:lbKey(a)>lbKey(b)?1:0))}
+  else shuf(us);
+  st.quiz={q:us,n:us.length,i:0,rev:false,typed:"",ok:0,bad:0,all,mode};render();
 }
+const gEnd=q=>{const id=q.q[q.i].c.id;let j=q.i+1;while(j<q.q.length&&q.q[j].c.id===id)j++;return j};
+function renderSum(q){const s=q.sum,c=s.c,ks=Object.keys(s.r).map(Number).sort((a,b)=>{const x=lbKey({c,i:a}),y=lbKey({c,i:b});return x<y?-1:x>y?1:0}),CL={1:"sg",2:"sr",3:"sy"};
+  const n={1:0,2:0,3:0};ks.forEach(i=>n[s.r[i].k]++);
+  const ids=[...new Set(q.q.map(u=>u.c.id))],ci=ids.indexOf(c.id),last=q.i>=q.q.length,fs=fsOn();
+  const rows=ks.map(i=>{const b=c.boxes[i],r=s.r[i];return `<div class="srow ${CL[r.k]}"><span class="sic">${r.k===1?"✓":r.k===2?"✗":"↻"}</span>${b.k==="pin"&&b.lb?`<b>${esc(b.lb)}.</b>`:b.k==="pin"?`<span class="dot" style="background:${esc(b.col||"#999")}"></span>`:""}<b>${esc(b.ans)}</b>${r.t?`<small>คุณตอบ: ${esc(r.t)}${r.lv?" ("+{g:"ถูก",y:"เกือบถูก",r:"ผิด"}[r.lv]+")":""}</small>`:""}</div>`}).join("");
+  return `<div class="card"><div class="qtop"><span class="sub">สรุปรูป ${ci+1} / ${ids.length}</span><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}<span class="sp"></span><button class="btn alt sm" id="fsB" type="button" aria-pressed="${fs}">${fs?"ออกจากเต็มจอ":"เต็มจอ"}</button></div>
+  <div class="qwrap"><div class="qfig">${zfig(c,i=>({cls:s.r[i]?"open "+CL[s.r[i].k]:"open"}),"qc:"+c.id)}</div><div class="qside">
+  <div style="font-size:18px;color:var(--dark);font-weight:600">รูปนี้รู้แล้ว ${n[1]} จาก ${ks.length} จุด</div>
+  <div class="sstat"><span class="g">✓ รู้แล้ว ${n[1]}</span><span class="r">✗ ยังไม่รู้ ${n[2]}</span>${n[3]?`<span class="y">↻ ขอดูอีก ${n[3]}</span>`:""}</div>
+  ${rows}<div class="row" style="margin-top:10px"><button class="btn" id="nextImg" type="button">${last?"ดูสรุปทั้งรอบ":"รูปถัดไป ▶"}</button></div><div class="sub" style="margin-top:6px">นับจากคำตอบครั้งแรกของแต่ละจุด กด Enter หรือ Space เพื่อไปต่อ</div></div></div></div>`}
 function renderQuiz(){
   const q=st.quiz;
   if(!q){const us=qcards().flatMap(units),due=us.filter(isDue).length,nt=cards().filter(c=>!isImg(c)).length,ni=cards().filter(isImg).length;
     const opt=ni&&nt?`<label class="fo" style="justify-content:center;border:0"><input type="checkbox" id="incTxt" ${ui.txt?"checked":""}><span>รวมการ์ดข้อความด้วย (${nt} ใบ)<small>ปกติทวนเฉพาะการ์ดรูป</small></span></label>`:"";
-    return `<div class="card empty"><div style="font-size:18px;color:var(--dark);font-weight:600">${due} ข้อถึงรอบทวน จาก ${us.length} ข้อ</div>${opt}<p>ซ่อนทุก label แล้วทายทีละอัน ตอบถูกจะเว้นรอบห่างขึ้น (1 → 3 → 7 → 21 วัน)</p><div class="row" style="justify-content:center"><button class="btn" id="go" type="button" ${due?"":"disabled"}>เริ่มทวนข้อที่ถึงรอบ</button><button class="btn alt" id="goAll" type="button" ${us.length?"":"disabled"}>ทวนทั้งหมด</button></div></div>`}
+    const md=ni?`<div><div class="seg" role="group" aria-label="แบบการทวน"><button type="button" data-qm="mix" class="${ui.qm==="card"?"":"on"}" aria-pressed="${ui.qm!=="card"}">สุ่มทีละจุด</button><button type="button" data-qm="card" class="${ui.qm==="card"?"on":""}" aria-pressed="${ui.qm==="card"}">ทีละรูป</button></div><div class="sub">${ui.qm==="card"?"ตอบทุกจุดในรูปเดียวให้ครบก่อน แล้วดูสรุปว่ารูปนั้นถูกผิดจุดไหน ก่อนไปรูปถัดไป":"สุ่มจุดจากทุกรูป สลับรูปทุกข้อ"}</div></div>`:"";
+    return `<div class="card empty"><div style="font-size:18px;color:var(--dark);font-weight:600">${due} ข้อถึงรอบทวน จาก ${us.length} ข้อ</div>${md}${opt}<p>ซ่อนทุก label แล้วทายทีละอัน ตอบถูกจะเว้นรอบห่างขึ้น (1 → 3 → 7 → 21 วัน)</p><div class="row" style="justify-content:center"><button class="btn" id="go" type="button" ${due?"":"disabled"}>เริ่มทวนข้อที่ถึงรอบ</button><button class="btn alt" id="goAll" type="button" ${us.length?"":"disabled"}>ทวนทั้งหมด</button></div></div>`}
+  if(q.sum)return renderSum(q);
   if(q.i>=q.q.length)return `<div class="card empty"><div style="font-size:20px;color:var(--dark);font-weight:600">จบรอบนี้แล้ว</div><p>รู้ ${q.ok} ข้อ ยังไม่รู้ ${q.bad} ข้อ${q.again?` ขอดูอีก ${q.again} ครั้ง`:""}</p><button class="btn" id="done" type="button">กลับ</button></div>`;
-  const u=q.q[q.i],c=u.c,pct=Math.round(q.i/Math.max(q.n,1)*100);
+  const u=q.q[q.i],c=u.c,pct=Math.round(q.i/Math.max(q.n,1)*100),cm=q.mode==="card";
+  const pend=new Set();if(cm){const e=gEnd(q);for(let j=q.i+1;j<e;j++)pend.add(q.q[j].i)}
+  const ids=cm?[...new Set(q.q.map(x=>x.c.id))]:null;
   let body="",ans="";
   if(c.type==="occlusion"){const b=c.boxes[u.i];
-    body=(b.k==="pin"&&b.lb?`<div class="pq"><span>จุด</span><i class="lt">${esc(b.lb)}</i><span>คือโครงสร้างอะไร</span></div>`:b.k==="pin"?`<div class="pq"><span>หมุดสี</span><i class="sw" style="background:${esc(b.col||"#999")}"></i><b>${esc(b.cn||colName(b.col)||"ที่วงไว้")}</b><span>ที่ปักอยู่คืออะไร</span>${b.pts&&b.pts.length>1?`<small>มี ${b.pts.length} หมุดสีนี้ วงไว้ทุกอัน</small>`:""}</div>`:"")+zfig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}),"q:"+q.i+":"+c.id);
+    body=(b.k==="pin"&&b.lb?`<div class="pq"><span>จุด</span><i class="lt">${esc(b.lb)}</i><span>คือโครงสร้างอะไร</span></div>`:b.k==="pin"?`<div class="pq"><span>หมุดสี</span><i class="sw" style="background:${esc(b.col||"#999")}"></i><b>${esc(b.cn||colName(b.col)||"ที่วงไว้")}</b><span>ที่ปักอยู่คืออะไร</span>${b.pts&&b.pts.length>1?`<small>มี ${b.pts.length} หมุดสีนี้ วงไว้ทุกอัน</small>`:""}</div>`:"")+zfig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):cm&&!pend.has(i)?"open":"dim")}),cm?"qc:"+c.id:"q:"+q.i+":"+c.id);
     ans=`<b>${esc(b.ans)}</b>${b.why?`<div class="sub">${esc(b.why)}</div>`:""}`}
   else if(c.type==="flow"){
     body=`<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+((c.hide&&c.hide.length?c.hide:c.steps.map((_,k)=>k)).includes(i)&&i!==u.i?`<div class="st">${esc(s)}</div>`:(i===u.i?`<div class="st q">${q.rev?esc(s):"?"}</div>`:`<div class="st">${esc(s)}</div>`))).join("")}</div>`;
@@ -662,7 +690,7 @@ function renderQuiz(){
   const g=q.rev&&q.typed&&c.type!=="basic"?grade3(q.typed,c.type==="occlusion"?c.boxes[u.i].ans:c.steps[u.i]):null;
   const RES={g:["✓ ถูกต้อง",""],y:["≈ เกือบถูก","สะกดผิดนิดหน่อย ดูตัวสะกดที่ถูกด้านบน"],r:["✗ ผิด",""]};
   const fs=fsOn();
-  return `<div class="card"><div class="qtop"><span class="sub">${q.i+1} / ${q.q.length}</span><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}<span class="sp"></span><button class="btn alt sm" id="fsB" type="button" aria-pressed="${fs}">${fs?"ออกจากเต็มจอ":"เต็มจอ"}</button></div><div class="prog"><i style="width:${pct}%"></i></div>
+  return `<div class="card"><div class="qtop"><span class="sub">${cm?`รูป ${ids.indexOf(c.id)+1} / ${ids.length} · `:""}${q.i+1} / ${q.q.length}</span><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}<span class="sp"></span><button class="btn alt sm" id="fsB" type="button" aria-pressed="${fs}">${fs?"ออกจากเต็มจอ":"เต็มจอ"}</button></div><div class="prog"><i style="width:${pct}%"></i></div>
   <div class="qwrap"><div class="qfig">${body}</div><div class="qside">
   ${q.rev?`<div class="ans ${g?g.lv:""}">${ans}${g?`<div class="res ${g.lv}"><span>${RES[g.lv][0]}</span><span>คุณตอบ: ${esc(q.typed)}</span>${RES[g.lv][1]?`<small>${RES[g.lv][1]}</small>`:""}</div>`:""}</div><div class="row"><button class="btn ok" id="good" type="button"><kbd>1</kbd> รู้แล้ว</button><button class="btn no" id="bad" type="button"><kbd>2</kbd> ยังไม่รู้</button><button class="btn ag" id="again" type="button"><kbd>3</kbd> อีกครั้ง</button></div><div class="sub" style="margin-top:6px">กด 1 รู้แล้ว, 2 ยังไม่รู้, 3 ขอดูอีกครั้งในรอบนี้</div>`
   :`<div class="row" style="margin-top:8px">${c.type!=="basic"?`<input type="text" id="typed" placeholder="พิมพ์คำตอบ (ไม่บังคับ)" autocomplete="off" style="flex:1;min-width:200px">`:""}<button class="btn" id="rev" type="button">เฉลย</button></div>${c.type==="basic"?`<div class="sub" style="margin-top:6px">กด Enter หรือ Space เพื่อดูเฉลย</div>`:""}`}</div></div></div>`;
@@ -671,6 +699,8 @@ function bindQuiz(){
   const q=st.quiz;
   $("#incTxt")&&($("#incTxt").onchange=e=>{ui.txt=e.target.checked;saveUi();render()});
   $("#go")&&($("#go").onclick=()=>startQuiz(false));$("#goAll")&&($("#goAll").onclick=()=>startQuiz(true));$("#done")&&($("#done").onclick=()=>{st.quiz=null;render()});
+  document.querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{ui.qm=b.dataset.qm;saveUi();render()});
+  if(q&&q.sum){$("#fsB")&&($("#fsB").onclick=toggleFs);$("#nextImg").onclick=()=>{q.sum=null;render()};bindZoom();return}
   if(!q||q.i>=q.q.length)return;
   const t=$("#typed");if(t){t.focus();t.oninput=()=>q.typed=t.value;t.onkeydown=e=>{if(e.key==="Enter"){q.typed=t.value;q.rev=true;render()}}}
   $("#rev")&&($("#rev").onclick=()=>{q.typed=t?t.value:"";q.rev=true;render()});
@@ -681,12 +711,17 @@ function bindQuiz(){
 /* 1 = รู้แล้ว: เลื่อนรอบทวนห่างขึ้น
    2 = ยังไม่รู้: กลับไปเริ่มรอบใหม่ ถามซ้ำท้ายรอบนี้
    3 = อีกครั้ง: ยังไม่ตัดสิน ไม่เปลี่ยนรอบทวน แค่เอากลับมาถามอีกใน 3 ข้อถัดไป */
-function gradeQ(k){const q=st.quiz;if(!q||q.i>=q.q.length||!q.rev)return;const u=q.q[q.i],p=prog[u.id]||{b:0};
+function gradeQ(k){const q=st.quiz;if(!q||q.i>=q.q.length||!q.rev||q.sum)return;const u=q.q[q.i],p=prog[u.id]||{b:0},cm=q.mode==="card";
+  if(cm){if(!q.cr||q.cr.id!==u.c.id)q.cr={id:u.c.id,c:u.c,r:{}};
+    if(!q.cr.r[u.i]){const g=q.typed&&u.c.type==="occlusion"?grade3(q.typed,u.c.boxes[u.i].ans):null;q.cr.r[u.i]={k,t:q.typed,lv:g?g.lv:null}}}
+  const end=cm?gEnd(q):q.q.length; // ทีละรูป: ข้อที่ยังไม่รู้หรือขอดูอีก ถามซ้ำในรูปเดิมก่อนไปรูปถัดไป
   if(k===1){const b=Math.min((p.b||0)+1,4);prog[u.id]={b,d:addDays(INT[b]),t:Date.now()};q.ok++}
-  else if(k===2){prog[u.id]={b:0,d:today(),t:Date.now()};q.bad++;q.q.push(u)}
-  else{q.again=(q.again||0)+1;q.q.splice(Math.min(q.i+4,q.q.length),0,u)}
+  else if(k===2){prog[u.id]={b:0,d:today(),t:Date.now()};q.bad++;q.q.splice(end,0,u)}
+  else{q.again=(q.again||0)+1;q.q.splice(Math.min(q.i+4,end),0,u)}
   if(k!==3){js("flash.prog.v1",prog);syncUp()}
-  q.i++;q.rev=false;q.typed="";render()}
+  q.i++;q.rev=false;q.typed="";
+  if(cm&&q.cr&&(q.i>=q.q.length||q.q[q.i].c.id!==q.cr.id)){if(isImg(q.cr.c)&&Object.keys(q.cr.r).length>1)q.sum=q.cr;q.cr=null}
+  render()}
 /* เต็มจอ: ใช้ Fullscreen API ถ้าเบราว์เซอร์รองรับ (iPhone ไม่รองรับ จะใช้โหมดเต็มหน้าแทน) */
 function toggleFs(){const m=$("#main"),on=document.fullscreenElement||document.webkitFullscreenElement;
   if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
@@ -710,6 +745,7 @@ addEventListener("keydown",e=>{
     if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFs();return}
     if(fsOn()&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();st.si=(st.si||0)+(e.key==="ArrowRight"?1:-1);render()}
     return}
+  if(q&&q.sum){if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFs()}else if((e.key==="Enter"||e.key===" ")&&!/^(BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();q.sum=null;render()}return}
   if(!q||q.i>=q.q.length)return;
   if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFs();return}
   if(q.rev){const k={"1":1,"2":2,"3":3}[e.key];if(k){e.preventDefault();gradeQ(k)}return}
@@ -1042,12 +1078,15 @@ const MASTER=`อ่านไฟล์ที่แนบหรือลิงก
 1. สร้างตาราง pool ก่อนทำการ์ด: ชื่อโครงสร้าง | แหล่งที่มา | ใช้แล้วกี่การ์ด (เริ่มที่ 0)
    รวมชื่อจาก legend ในใบงาน ป้ายบนสไลด์ และชีทที่แนบ
    ถ้าไม่มีแหล่งใดเลย ใช้ชื่อโครงสร้างจากความรู้กายวิภาคมาตรฐานของภาพนั้น และติดป้ายว่า "AI ระบุจากรูป ตรวจกับชีทก่อนใช้"
-2. ตอนคัดหน้า PDF: ชื่อโครงสร้างเดียวกันเป็นคำตอบได้ไม่เกิน 2 การ์ดทั้งเด็ค
-   - ก่อนเลือกหน้าถัดไป ดู pool แล้วเลือกหน้าที่ชี้โครงสร้างที่ยังเป็น 0 ก่อน
-   - กล่องที่จะทำให้ชื่อใดครบ 3 ให้ตัดกล่องนั้นออก ถ้าหน้าไหนเหลือแต่ชื่อที่ถึงเพดานแล้ว ให้ข้ามหน้านั้นและบอกเหตุผลในสรุป
-3. รูปหมุด: ห้ามข้ามรูปหรือทิ้งหมุดเพราะเพดานนี้ และห้ามเปลี่ยนชื่อหมุดเพื่อให้ผ่านกติกา ชื่อที่ซ้ำข้ามรูปใส่ได้ตามจริง แล้วบอกในตาราง coverage
-   ในรูปเดียว (แบบ A ทีละจุด) ถ้าชื่อเดียวกันถูกใช้กับหมุดเกิน 2 อัน ให้กลับไปเช็กตำแหน่งหมุดอีกรอบ ถ้าเป็นโครงสร้างเดียวกันจริง (เช่น ซ้ายขวา) ใส่ชื่อเดิมได้
-   (แบบ B หมุดสีเดียวกันหลายอันของโครงสร้างเดียวกัน รวมเป็น 1 กล่อง ไม่นับเป็นซ้ำ)
+2. เพดานคำตอบ: ชื่อโครงสร้างเดียวกันเป็นคำตอบได้ไม่เกิน 2 ครั้งทั้งเด็ค ใช้กับทั้งกล่องจากหน้า PDF และหมุดในรูป
+   (เช่น Pons เป็นคำตอบในรูป 1 และรูป 2 แล้ว ถ้ารูป 3 มีหมุด Pons อีก ไม่ต้องทำกล่องนั้น)
+   - นับ 1 ครั้งต่อ 1 กล่อง หมุดหลายอันของโครงสร้างเดียวกันในรูปเดียว (เช่น ซ้ายขวา หรือแบบ B หมุดสีเดียวกันหลายอัน) รวมเป็นกล่องเดียวที่มีหลายจุดใน "pts" นับเป็น 1 ครั้ง
+   - ก่อนเลือกหน้า PDF ถัดไป ดู pool แล้วเลือกหน้าที่ชี้โครงสร้างที่ยังเป็น 0 ก่อน
+   - ถ้าชื่อเดียวกันมีในหลายรูป ให้เก็บ 2 ครั้งในรูปที่เห็นโครงสร้างนั้นชัดที่สุด ถ้าชัดพอกันให้เก็บตามลำดับไฟล์
+   - กล่องหรือหมุดที่ชื่อถึงเพดานแล้ว ให้ข้าม ห้ามเปลี่ยนไปใส่ชื่ออื่นแทน และลิสต์ไว้ในตาราง coverage ว่าข้ามในไฟล์ไหน
+   - รูปหรือหน้าที่เหลือแต่ชื่อที่ถึงเพดานแล้วจนไม่มีกล่องเหลือ ให้ข้ามทั้งรูปและบอกเหตุผลในสรุป
+3. ชื่อต้องตรงตามจริงเสมอ ตรวจเพดานจากชื่อที่ถูกต้องหลังเช็กกับใบงานหรือสไลด์แล้ว ห้ามแต่งหรือเลี่ยงชื่อเพื่อให้ผ่านเพดาน
+   ในรูปเดียว (แบบ A ทีละจุด) ถ้าชื่อเดียวกันถูกใช้กับหมุดเกิน 2 อัน ให้กลับไปเช็กตำแหน่งหมุดอีกรอบก่อนรวมกล่อง
 
 ==================== ส่วน 2: การ์ดจากสไลด์ PDF ====================
 A. หาคำพร้อมพิกัด (รวมทุกแหล่งเข้าด้วยกัน)
@@ -1093,7 +1132,7 @@ E. ตรวจ
    - รูปความละเอียดต่ำหรือหมุดเล็ก: ขยาย 2 เท่าก่อนและลดรัศมีต่ำสุดลง
    - จำแนกสีจากวงในของหัวหมุด (HSV): แดง ส้ม เหลือง เขียว ฟ้า น้ำเงิน ม่วง ชมพู ขาว/มุก ลูกปัดแดงเข้มนับเป็นแดง
    - ตัดวงซ้อนกันและจุดสะท้อนแสง
-   - วาดผลทับรูปแล้วเปิดดูทุกรูป ถ้ามีหมุดที่โค้ดหาไม่เจอ ให้ดูจากรูปที่ตีเส้นกริด กะตำแหน่งคร่าวๆ แล้วให้โค้ด snap เข้าหาวงกลมที่ใกล้สุดและวัดรัศมีจากพิกเซล ถ้าหาวงไม่เจอจริงๆ ใช้ตำแหน่งที่กะไว้ได้ ห้ามทิ้งหมุด
+   - วาดผลทับรูปแล้วเปิดดูทุกรูป ถ้ามีหมุดที่โค้ดหาไม่เจอ ให้ดูจากรูปที่ตีเส้นกริด กะตำแหน่งคร่าวๆ แล้วให้โค้ด snap เข้าหาวงกลมที่ใกล้สุดและวัดรัศมีจากพิกเซล ถ้าหาวงไม่เจอจริงๆ ใช้ตำแหน่งที่กะไว้ได้ ห้ามทิ้งหมุดเพราะหาไม่เจอ (ตัดได้เฉพาะตามเพดานในส่วน 1 ข้อ 2)
    - หมุดที่บังกันหรือโผล่ครึ่ง: ใส่ตำแหน่งที่กะได้ และเขียนในสรุปว่าไม่ได้ snap
 4. เลือกโหมดต่อรูป ตามข้อมูลที่มี
    แบบ B ตามสี: ใบงานบอกว่า "สีนี้ = โครงสร้างนี้" และสีเดียวกันหมายถึงโครงสร้างเดียวกันทั้งรูป
@@ -1108,8 +1147,8 @@ E. ตรวจ
 5. ตั้งคำตอบ
    - ถ้าชื่อมาจากใบงานหรือสไลด์ ใส่ได้เลย
    - ถ้าชื่อมาจากการระบุเอง ใส่ "why":"AI ระบุจากรูป ตรวจกับชีทก่อนใช้" และลิสต์หมุดนั้นในสรุป
-   - ถ้าไม่แน่ใจจริงๆ ใส่ชื่อที่น่าจะเป็นที่สุดและบอกในสรุป ห้ามข้ามหมุด แต่ห้ามแต่งชื่อที่ไม่มีในกายวิภาค
-   - ทำตามส่วน 1 ข้อ 3
+   - ถ้าไม่แน่ใจจริงๆ ใส่ชื่อที่น่าจะเป็นที่สุดและบอกในสรุป ห้ามข้ามหมุดเพราะไม่แน่ใจ แต่ห้ามแต่งชื่อที่ไม่มีในกายวิภาค
+   - ทำตามส่วน 1 ข้อ 2 และ 3 (เพดาน 2 ครั้งต่อชื่อ)
 6. pts คือจุดกึ่งกลางหัวหมุด (0 ถึง 1 จากมุมซ้ายบน ทศนิยม 4 ตำแหน่ง) r คือรัศมีหัวหมุดหารความกว้างรูป
    col: ขาว #f4f4f4 แดง #d32f2f ชมพู #f06292 ส้ม #fb8c00 เหลือง #fdd835 เขียว #2e9e5b ฟ้า #4fc3f7 น้ำเงิน #1e40af ม่วง #8e24aa
 7. รูปในการ์ด: "img" คือรูปที่ย่อเหลือกว้างไม่เกิน 1024 px เป็น JPEG คุณภาพ 70 ในรูป "data:image/jpeg;base64,…" "src" คือชื่อไฟล์รูปหรือชื่อวิดีโอ + เวลาของเฟรม เช่น "IMG_4725@00:42"
@@ -1122,8 +1161,8 @@ E. ตรวจ
    การ์ดจาก PDF (pdf:lec#…) ไม่นับเป็นรูป ไฟล์ไหนมีการ์ด PDF ต้องมี key "pdf" ด้วย (ฉันนำเข้าเว็บทีละไฟล์ แต่ละไฟล์เป็นหนึ่งเด็ค)
 3. สรุปท้ายต้องมี
    - ตารางต่อไฟล์: ชื่อไฟล์ | แหล่ง (รูป / เฟรมวิดีโอ / หน้า PDF) | หมุดหรือ label ที่เจอ | กล่องในการ์ด | เหตุผลที่ข้าม
-   - จำนวนรูปชิ้นงานต้องเท่ากับจำนวนการ์ดรูปหมุด ถ้าไม่เท่ากันให้กลับไปทำที่ขาดก่อนส่ง
-   - ตาราง coverage: โครงสร้างที่ยังไม่ถูกใช้เลย (0 การ์ด) ที่ถึงเพดาน 2 แล้ว และชื่อที่ซ้ำข้ามรูปหมุด
+   - จำนวนรูปชิ้นงาน = การ์ดรูปหมุด + รูปที่ข้ามเพราะทุกหมุดถึงเพดานแล้ว ถ้าไม่เท่ากันให้กลับไปทำที่ขาดก่อนส่ง
+   - ตาราง coverage: โครงสร้างที่ยังไม่ถูกใช้เลย (0 ครั้ง) ที่ใช้ครบ 2 ครั้งแล้ว และกล่องหรือหมุดที่ข้ามเพราะถึงเพดาน (ชื่อ | ไฟล์ | ตัวอักษรหมุด)
    - หน้าที่เป็น vector ชื่อบนรูปที่ OCR หาไม่เจอ ชื่อที่สไลด์สะกดผิดเอง
    - หมุดที่ไม่แน่ใจ หมุดที่ไม่ได้ snap และไฟล์ที่โหลดไม่ได้
    - สิ่งที่ต่างจากกติกา`;
