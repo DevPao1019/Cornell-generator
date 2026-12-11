@@ -35,6 +35,8 @@ const SK = window.SK = {
     if (!c || !c.accessToken) throw new Error("ไม่ได้รับสิทธิ์ Drive");
     dTok = c.accessToken; dExp = Date.now() + 50 * 60 * 1000; return dTok;
   },
+  // สิทธิ์ Drive ที่ขอไว้แล้วในรอบนี้ (ไม่เปิดหน้าต่างใหม่) ใช้สำรอง/ดึงรูปเงียบๆ หลังจากผู้ใช้กดอนุญาตครั้งแรก
+  driveTokenNow() { return dTok && Date.now() < dExp && auth && auth.currentUser ? dTok : null; },
   get apiKey() { return firebaseConfig.apiKey; },
   get profile() { return { ...prof }; },
   get displayName() { return user ? (prof.name || user.displayName || user.email || "") : ""; },
