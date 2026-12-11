@@ -376,11 +376,14 @@ async function doPush(){
       if(!d){cloudIdx[id]={t:Date.now(),del:true};continue}
       const lite=JSON.parse(JSON.stringify(d));
       lite.cards.forEach(c=>{if(typeof c.img==="string"&&c.img.startsWith("data:"))c.img=""});
-      if(JSON.stringify(lite).length>900000){toast("เด็ค "+d.name+" ใหญ่เกินจะซิงก์");continue}
-      await SK.save("flash-deck-"+id,lite);cloudIdx[id]={t:d.t||Date.now()};
+      /* เก็บเป็นข้อความ JSON ก้อนเดียว เพราะ Firestore ไม่รับ array ซ้อน array (ตำแหน่งหมุด "pts":[[x,y],…]) ซึ่งทำให้ซิงก์ล้มทั้งชุด
+         ขนาดนับเป็นไบต์ (ตัวอักษรไทย 3 ไบต์) เอกสาร Firestore รับได้ราว 1 MB */
+      const txt=JSON.stringify(lite);
+      if(new Blob([txt]).size>1000000){toast("เด็ค "+d.name+" ใหญ่เกินจะซิงก์");continue}
+      await SK.save("flash-deck-"+id,txt);cloudIdx[id]={t:d.t||Date.now()};
     }
     await SK.save("flash-decks",cloudIdx);syncSt("ซิงก์แล้ว");
-  }catch(e){syncSt("ซิงก์ไม่สำเร็จ จะลองใหม่");ids.forEach(i=>pushQ.add(i));clearTimeout(pushT);pushT=setTimeout(doPush,15000)}
+  }catch(e){console.warn("sync",e);syncSt("ซิงก์ไม่สำเร็จ จะลองใหม่");ids.forEach(i=>pushQ.add(i));clearTimeout(pushT);pushT=setTimeout(doPush,15000)}
 }
 async function pullDecks(){
   syncSt("กำลังโหลดจากบัญชี…");
@@ -390,7 +393,7 @@ async function pullDecks(){
     for(const id in cloudIdx){
       const r=cloudIdx[id],l=decks.find(x=>x.id===id);
       if(r.del){if(l&&(l.t||0)<=r.t){decks.splice(decks.indexOf(l),1);await DB.del("decks",id);ch=true}continue}
-      if(!l||(l.t||0)<r.t){const d=await SK.load("flash-deck-"+id);if(d&&Array.isArray(d.cards)){d.demo=false;if(l)decks[decks.indexOf(l)]=d;else decks.push(d);await DB.put("decks",id,d);ch=true}}
+      if(!l||(l.t||0)<r.t){let d=await SK.load("flash-deck-"+id);if(typeof d==="string")try{d=JSON.parse(d)}catch(e){d=null}if(d&&Array.isArray(d.cards)){d.demo=false;if(l)decks[decks.indexOf(l)]=d;else decks.push(d);await DB.put("decks",id,d);ch=true}}
     }
     decks.filter(d=>!d.demo&&(!cloudIdx[d.id]||cloudIdx[d.id].del&&cloudIdx[d.id].t<(d.t||0)||(cloudIdx[d.id].t||0)<(d.t||0))).forEach(d=>pushQ.add(d.id));
     syncSt("ซิงก์แล้ว");if(ch)render();doPush();
@@ -1286,6 +1289,19 @@ async function refreshPdf(){
    ทางแก้: สำรอง PDF ไว้ใน Google Drive ของเจ้าของ (สิทธิ์ drive.file เห็นเฉพาะไฟล์ที่เว็บนี้สร้าง ไม่แชร์ให้ใคร)
    เก็บรหัสไฟล์ไว้ที่ d.pdf.drive ซึ่งซิงก์ไปกับเด็ค เครื่องอื่นกด "ดึงจาก Google Drive" ได้เลย */
 const DRV="https://www.googleapis.com",DID=/^[\w-]{10,200}$/;
+/* แปลงคำตอบ error ของ Drive เป็นข้อความไทยที่บอกสาเหตุจริง (เดิมขึ้นแค่ HTTP 403 ซึ่งมีได้หลายสาเหตุ) */
+async function drvFail(r,what){
+  let j=null;try{j=await r.json()}catch(e){}
+  const e=(j&&j.error)||{},rs=[...(e.errors||[]).map(x=>x&&x.reason),...(e.details||[]).map(x=>x&&x.reason)].filter(Boolean),has=(...k)=>k.some(x=>rs.includes(x));
+  console.warn("drive",r.status,j);let m;
+  if(r.status===401){SK.driveReset&&SK.driveReset();m="สิทธิ์ Google Drive หมดอายุแล้ว กดอีกครั้งเพื่อขอใหม่"}
+  else if(has("SERVICE_DISABLED","accessNotConfigured")||/has not been used|is disabled/i.test(e.message||""))m="ยังไม่ได้เปิด Google Drive API ในโปรเจกต์ Firebase ของเว็บนี้ เจ้าของเว็บต้องเปิดใน Google Cloud Console ก่อน (เปิดแล้วรอ 2 ถึง 5 นาที)";
+  else if(has("insufficientPermissions","ACCESS_TOKEN_SCOPE_INSUFFICIENT","insufficientScopes")){SK.driveReset&&SK.driveReset(true);m="ยังไม่ได้อนุญาตให้ใช้ Google Drive กดอีกครั้ง แล้วติ๊กช่อง Google ไดรฟ์ในหน้าต่างของ Google ด้วย"}
+  else if(has("storageQuotaExceeded","quotaExceeded"))m="พื้นที่ Google Drive ของบัญชีนี้เต็ม";
+  else if(has("rateLimitExceeded","userRateLimitExceeded","RATE_LIMIT_EXCEEDED"))m="ส่งคำขอถี่เกินไป รอสักครู่แล้วลองใหม่";
+  else if(has("domainPolicy"))m="บัญชีองค์กรนี้ปิดการใช้ Google Drive กับแอปภายนอก ลองใช้บัญชี Gmail ส่วนตัว";
+  else m=what+" (HTTP "+r.status+(rs[0]?" "+rs[0]:"")+")";
+  const er=new Error(m);er.code="drive/"+(rs[0]||r.status);return er}
 const isPreview=/-git-.*\.vercel\.app$/.test(location.hostname)||/^[\w-]+-[a-z0-9]{9}-[\w-]+\.vercel\.app$/.test(location.hostname);
 async function driveBackup(d){
   const tok=await SK.driveToken(),H={Authorization:"Bearer "+tok}; // ขอสิทธิ์ก่อน ให้ popup เปิดทันทีที่กด
@@ -1293,19 +1309,19 @@ async function driveBackup(d){
   const map=jl("sk.drivefp",{});let id=DID.test(map[d.pdf.fp]||"")?map[d.pdf.fp]:"";
   if(id){const c=await fetch(`${DRV}/drive/v3/files/${id}?fields=id,trashed`,{headers:H});if(!c.ok||(await c.json()).trashed)id=""}
   if(!id){const meta={name:d.pdf.name||"lecture.pdf",mimeType:"application/pdf",description:"สำรองจาก Study Kit"};
-    try{meta.parents=[await driveDir(H)]}catch(e){}
+    try{meta.parents=[await driveDir(H)]}catch(e){if(/^drive\/(401|SERVICE_DISABLED|accessNotConfigured|insufficient|ACCESS_TOKEN)/.test(e.code||""))throw e}
     const s0=await fetch(`${DRV}/upload/drive/v3/files?uploadType=resumable&fields=id`,{method:"POST",headers:{...H,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":"application/pdf"},body:JSON.stringify(meta)});
-    if(!s0.ok)throw new Error("เริ่มอัปโหลดไม่ได้ (HTTP "+s0.status+")");const loc=s0.headers.get("Location");let u;
+    if(!s0.ok)throw await drvFail(s0,"เริ่มอัปโหลดไม่ได้");const loc=s0.headers.get("Location");let u;
     if(loc)u=await fetch(loc,{method:"PUT",headers:{"Content-Type":"application/pdf"},body:rec.data});
     else{const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",new Blob([rec.data],{type:"application/pdf"}));
       u=await fetch(`${DRV}/upload/drive/v3/files?uploadType=multipart&fields=id`,{method:"POST",headers:H,body:fd})}
-    if(!u.ok)throw new Error("อัปโหลดไม่สำเร็จ (HTTP "+u.status+")");id=(await u.json()).id;
+    if(!u.ok)throw await drvFail(u,"อัปโหลดไม่สำเร็จ");id=(await u.json()).id;
     map[d.pdf.fp]=id;js("sk.drivefp",map)}
   d.pdf.drive=id;saveDecks(d);return id}
 async function driveFetch(d){
   const tok=await SK.driveToken();
   const r=await fetch(`${DRV}/drive/v3/files/${d.pdf.drive}?alt=media`,{headers:{Authorization:"Bearer "+tok}});
-  if(!r.ok)throw new Error(r.status===404?"ไม่เจอไฟล์ใน Drive (อาจถูกลบไปแล้ว)":"Drive ตอบ HTTP "+r.status);
+  if(!r.ok)throw r.status===404?new Error("ไม่เจอไฟล์ใน Drive (อาจถูกลบไปแล้ว)"):await drvFail(r,"ดึงไฟล์จาก Drive ไม่ได้");
   return new File([await r.blob()],d.pdf.name||"lecture.pdf",{type:"application/pdf"})}
 /* รูปที่อัปโหลดเอง (เช่นการ์ดปักหมุด) เก็บใน IndexedDB เป็น idb:… เหมือน PDF จึงไม่ข้ามเครื่อง
    สำรองแต่ละรูปไว้ในโฟลเดอร์ "Study Kit" ใน Drive ของเจ้าของ (ย่อรูปใหญ่ก่อน) แล้วเก็บรหัสไฟล์ที่ d.pics[ref] ซึ่งซิงก์ไปกับเด็ค
@@ -1327,7 +1343,7 @@ async function driveDir(H){
   const l=await fetch(`${DRV}/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`,{headers:H});
   if(l.ok){const f=((await l.json()).files||[])[0];if(f&&DID.test(f.id)){localStorage.setItem("sk.drivedir",f.id);return f.id}}
   const c=await fetch(`${DRV}/drive/v3/files?fields=id`,{method:"POST",headers:{...H,"Content-Type":"application/json; charset=UTF-8"},body:JSON.stringify({name:"Study Kit",mimeType:"application/vnd.google-apps.folder",description:"ไฟล์สำรองจาก Study Kit"})});
-  if(!c.ok)throw new Error("สร้างโฟลเดอร์ใน Drive ไม่ได้ (HTTP "+c.status+")");
+  if(!c.ok)throw await drvFail(c,"สร้างโฟลเดอร์ใน Drive ไม่ได้");
   id=(await c.json()).id;if(!DID.test(id||""))throw new Error("สร้างโฟลเดอร์ใน Drive ไม่ได้");localStorage.setItem("sk.drivedir",id);return id}
 async function shrinkPic(b){ // รูปเล็กอยู่แล้ว (รูปจากคำสั่งปักหมุดย่อไว้ 1024px) ส่งตามเดิม รูปมือถือขนาดเต็มย่อเหลือด้านยาว 1600px
   if(b.size<=400000)return b;
@@ -1339,7 +1355,7 @@ async function shrinkPic(b){ // รูปเล็กอยู่แล้ว (�
   catch(e){return b}finally{URL.revokeObjectURL(u)}}
 async function drivePics(d,tok,onProg){
   const H={Authorization:"Bearer "+tok},refs=(await picState(d)).up;if(!refs.length)return 0;
-  let dir=null;try{dir=await driveDir(H)}catch(e){}
+  let dir=null;try{dir=await driveDir(H)}catch(e){if(/^drive\/(401|SERVICE_DISABLED|accessNotConfigured|insufficient|ACCESS_TOKEN)/.test(e.code||""))throw e}
   const ext=t=>t==="image/png"?".png":t==="image/webp"?".webp":".jpg";let n=0;
   try{for(const r of refs){if(onProg)onProg(n+1,refs.length);
       const b0=await DB.get("imgs",r).catch(()=>null);if(!b0)continue;
@@ -1347,7 +1363,7 @@ async function drivePics(d,tok,onProg){
       const meta={name:String(d.name||"deck").slice(0,60)+" "+r.slice(4)+ext(ty),mimeType:ty,description:"รูปการ์ดสำรองจาก Study Kit"};if(dir)meta.parents=[dir];
       const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",new Blob([b],{type:ty}));
       const u=await fetch(`${DRV}/upload/drive/v3/files?uploadType=multipart&fields=id`,{method:"POST",headers:H,body:fd});
-      if(!u.ok)throw new Error("อัปโหลดรูปไม่สำเร็จ (HTTP "+u.status+")");
+      if(!u.ok)throw await drvFail(u,"อัปโหลดรูปไม่สำเร็จ");
       const id=(await u.json()).id;if(DID.test(id||"")){(d.pics=d.pics||{})[r]=id;n++}}}
   finally{if(n)saveDecks(d);st.pics=null}
   return n}

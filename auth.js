@@ -1,7 +1,7 @@
 import { firebaseConfig } from "/firebase-config.js";
 const V = "10.12.2", B = `https://www.gstatic.com/firebasejs/${V}/`;
 const ready = !String(firebaseConfig.apiKey || "").startsWith("YOUR");
-let dTok = null, dExp = 0;
+let dTok = null, dExp = 0, dForce = false;
 // โปรไฟล์ที่ตั้งเองในหน้าตั้งค่า (ชื่อ + รูป) เก็บที่ users/{uid}/data/profile และจำไว้ในเครื่องให้ขึ้นทันที
 let prof = {};
 const PIC = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
@@ -29,12 +29,20 @@ const SK = window.SK = {
     if (!auth || !auth.currentUser) throw new Error("ต้อง login ก่อน");
     const p = new fa.GoogleAuthProvider();
     p.addScope("https://www.googleapis.com/auth/drive.file");
-    p.setCustomParameters({ login_hint: auth.currentUser.email || "" });
+    // ถ้าครั้งก่อนไม่ได้ติ๊กช่อง Google Drive ให้ Google ถามใหม่ทั้งหน้า (ไม่งั้นจะได้สิทธิ์เดิมที่ไม่มี Drive กลับมา)
+    p.setCustomParameters(dForce ? { login_hint: auth.currentUser.email || "", prompt: "consent" } : { login_hint: auth.currentUser.email || "" });
     const r = await fa.reauthenticateWithPopup(auth.currentUser, p);
     const c = fa.GoogleAuthProvider.credentialFromResult(r);
     if (!c || !c.accessToken) throw new Error("ไม่ได้รับสิทธิ์ Drive");
-    dTok = c.accessToken; dExp = Date.now() + 50 * 60 * 1000; return dTok;
+    // หน้าต่างของ Google ให้เลือกติ๊กสิทธิ์ทีละข้อได้ เช็กว่าได้สิทธิ์ Drive มาจริงก่อนใช้
+    try {
+      const ti = await fetch("https://oauth2.googleapis.com/tokeninfo?access_token=" + encodeURIComponent(c.accessToken));
+      if (ti.ok) { const j = await ti.json(); if (!String(j.scope || "").split(" ").includes("https://www.googleapis.com/auth/drive.file")) { dForce = true; const e = new Error("ยังไม่ได้อนุญาตให้ใช้ Google Drive กดอีกครั้ง แล้วติ๊กช่อง \"ดู แก้ไข สร้าง และลบไฟล์ Google ไดรฟ์ที่คุณใช้กับแอปนี้\" ในหน้าต่างของ Google ด้วย"); e.code = "drive/scope"; throw e; } }
+    } catch (e) { if (e.code === "drive/scope") throw e; }
+    dForce = false; dTok = c.accessToken; dExp = Date.now() + 50 * 60 * 1000; return dTok;
   },
+  // ล้างสิทธิ์ Drive ที่เก็บไว้ (หมดอายุ หรือสิทธิ์ไม่พอ) ครั้งหน้าจะขอใหม่
+  driveReset(force) { dTok = null; dExp = 0; if (force) dForce = true; },
   // สิทธิ์ Drive ที่ขอไว้แล้วในรอบนี้ (ไม่เปิดหน้าต่างใหม่) ใช้สำรอง/ดึงรูปเงียบๆ หลังจากผู้ใช้กดอนุญาตครั้งแรก
   driveTokenNow() { return dTok && Date.now() < dExp && auth && auth.currentUser ? dTok : null; },
   get apiKey() { return firebaseConfig.apiKey; },
