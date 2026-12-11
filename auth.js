@@ -41,6 +41,19 @@ const SK = window.SK = {
     } catch (e) { if (e.code === "drive/scope") throw e; }
     dForce = false; dTok = c.accessToken; dExp = Date.now() + 50 * 60 * 1000; return dTok;
   },
+  // แปลงคำตอบ error ของ Drive เป็นข้อความไทยที่บอกสาเหตุจริง ใช้ทั้งหน้าการ์ดและหน้ากลุ่ม
+  async driveFail(r, what) {
+    let j=null;try{j=await r.json()}catch(e){}
+    const e=(j&&j.error)||{},rs=[...(e.errors||[]).map(x=>x&&x.reason),...(e.details||[]).map(x=>x&&x.reason)].filter(Boolean),has=(...k)=>k.some(x=>rs.includes(x));
+    console.warn("drive",r.status,j);let m;
+    if(r.status===401){SK.driveReset();m="สิทธิ์ Google Drive หมดอายุแล้ว กดอีกครั้งเพื่อขอใหม่"}
+    else if(has("SERVICE_DISABLED","accessNotConfigured")||/has not been used|is disabled/i.test(e.message||""))m="ยังไม่ได้เปิด Google Drive API ในโปรเจกต์ Firebase ของเว็บนี้ เจ้าของเว็บต้องเปิดใน Google Cloud Console ก่อน (เปิดแล้วรอ 2 ถึง 5 นาที)";
+    else if(has("insufficientPermissions","ACCESS_TOKEN_SCOPE_INSUFFICIENT","insufficientScopes")){SK.driveReset(true);m="ยังไม่ได้อนุญาตให้ใช้ Google Drive กดอีกครั้ง แล้วติ๊กช่อง Google ไดรฟ์ในหน้าต่างของ Google ด้วย"}
+    else if(has("storageQuotaExceeded","quotaExceeded"))m="พื้นที่ Google Drive ของบัญชีนี้เต็ม";
+    else if(has("rateLimitExceeded","userRateLimitExceeded","RATE_LIMIT_EXCEEDED"))m="ส่งคำขอถี่เกินไป รอสักครู่แล้วลองใหม่";
+    else if(has("domainPolicy"))m="บัญชีองค์กรนี้ปิดการใช้ Google Drive กับแอปภายนอก ลองใช้บัญชี Gmail ส่วนตัว";
+    else m=what+" (HTTP "+r.status+(rs[0]?" "+rs[0]:"")+")";
+    const er=new Error(m);er.code="drive/"+(rs[0]||r.status);return er},
   // ล้างสิทธิ์ Drive ที่เก็บไว้ (หมดอายุ หรือสิทธิ์ไม่พอ) ครั้งหน้าจะขอใหม่
   driveReset(force) { dTok = null; dExp = 0; if (force) dForce = true; },
   // สิทธิ์ Drive ที่ขอไว้แล้วในรอบนี้ (ไม่เปิดหน้าต่างใหม่) ใช้สำรอง/ดึงรูปเงียบๆ หลังจากผู้ใช้กดอนุญาตครั้งแรก

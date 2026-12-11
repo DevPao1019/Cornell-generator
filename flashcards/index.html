@@ -210,11 +210,12 @@ kbd{font:600 11px system-ui,sans-serif;background:var(--card);border-radius:5px;
 .btn.ag{background:#c99a00}.btn kbd{font:600 11px system-ui,sans-serif;background:rgba(255,255,255,.25);border-radius:5px;padding:1px 6px}
 .qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.qtop .sp{flex:1}
 .qwrap{display:block}
-#main.fsq{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:18px 22px;max-width:none;margin:0}
+#main.fsq{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 22px;max-width:none;margin:0}
+html.fsl,html.fsl body{overflow:hidden}
 #main:fullscreen{background:var(--bg);overflow:auto;padding:18px 22px}
 #main.fsq>.card{min-height:calc(100% - 4px);box-sizing:border-box}
 @media(min-width:900px){#main.fsq .qwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:22px;align-items:start}#main.fsq .qside{position:sticky;top:0}}
-#main.fsq .qfig .zv{max-width:none;width:min(100%,calc((100vh - 150px) * var(--ar,1.4)));margin:6px auto}
+#main.fsq .qfig .zv{max-width:none;width:min(100%,calc((100vh - 150px) * var(--ar,1.4)));width:min(100%,calc((100dvh - 150px) * var(--ar,1.4)));margin:6px auto}
 /* ซูมรูปตอนทวน: ขยายทั้งรูปและกล่อง แต่ป้ายตัวอักษรกับเส้นวงคงขนาดเดิม หมุดที่อยู่ใกล้กันจึงแยกออกจากกัน */
 .zv{position:relative;overflow:hidden;border-radius:10px;max-width:760px;margin:6px 0;box-shadow:0 0 0 1.5px var(--line)}
 .zv>.fig{margin:0;max-width:none;box-shadow:none;border-radius:0;transform-origin:0 0}
@@ -564,7 +565,13 @@ function fig(c,fn){ // fn(i)=>{cls,txt}
     return `<button type="button" class="occ ${o.cls}" data-i="${i}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}" aria-label="${op?esc(b.ans):"ช่องที่ปิดอยู่ "+(i+1)}"></button>`}).join("")}</div>`;
 }
 const zfig=(c,fn,key)=>`<div class="zv" data-zk="${esc(key)}">${fig(c,fn)}<div class="zbar"><button type="button" data-z="in" aria-label="ซูมเข้า">+</button><button type="button" data-z="out" aria-label="ซูมออก">−</button><button type="button" class="zr" data-z="0">รีเซ็ต</button></div></div>`;
-const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||$("#main").classList.contains("fsq"));
+/* iPad/iPhone: Safari ออกจากเต็มจอจริงเองเมื่อคีย์บอร์ดขึ้นหรือพิมพ์ จึงใช้แบบเต็มหน้าอย่างเดียว */
+const IOS=/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const TOUCH=IOS||!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+const realFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const exitReal=()=>{try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(()=>0)}catch(e){}};
+const fsOn=()=>!!(realFs()||$("#main").classList.contains("fsq"));
+function setFs(on){$("#main").classList.toggle("fsq",on);document.documentElement.classList.toggle("fsl",on)}
 /* ซูม: สองนิ้วถ่าง, ล้อเมาส์ (ตอนเต็มจอ หรือกด Ctrl / ถ่างบนแทร็กแพด), ปุ่ม + − รีเซ็ต, แตะสองครั้ง, ลากเพื่อเลื่อนตอนซูมอยู่
    จำระดับซูมไว้ต่อรูป (ตอนกดเฉลยแล้วหน้าวาดใหม่ ซูมไม่หาย) */
 function bindZoom(){
@@ -618,7 +625,7 @@ function txtCard(c){
   return `<div class="tc">${head}<details class="qa"><summary><b>${esc(c.q)}</b><span class="sub"> แตะเพื่อดูคำตอบ</span></summary><div class="ans">${esc(c.a)}</div></details></div>`;
 }
 function ansList(c){const cov=st.cov[c.id]||[];return c.boxes.map((b,i)=>cov[i]||b.k==="fix"?"":`<div>${b.k==="pin"&&b.lb?`<b>${esc(b.lb)}.</b> `:b.k==="pin"?`<span class="dot" style="background:${esc(b.col||"#999")}"></span>`:""}<b>${esc(b.ans)}</b>${b.why?`: ${esc(b.why)}`:""}</div>`).join("")}
-function paint(c){const cov=st.cov[c.id];document.querySelectorAll(`.fig[data-c="${CSS.escape(c.id)}"] .occ, .fig[data-c="${CSS.escape(c.id)}"] .rg, .fig[data-c="${CSS.escape(c.id)}"] .plb`).forEach(b=>{const o=!cov[+b.dataset.i];b.classList.toggle("open",o);b.setAttribute("aria-label",o?c.boxes[+b.dataset.i].ans:"ช่องที่ปิดอยู่ "+(+b.dataset.i+1))});const a=document.querySelector(`.ansl[data-c="${CSS.escape(c.id)}"]`);if(a)a.innerHTML=ansList(c)}
+function paint(c){const cov=st.cov[c.id],f=`.fig[data-c="${CSS.escape(c.id)}"]`;document.querySelectorAll(`${f} .occ, ${f} .rg, ${f} .plb`).forEach(b=>{const o=!cov[+b.dataset.i];b.classList.toggle("open",o);b.setAttribute("aria-label",o?c.boxes[+b.dataset.i].ans:"ช่องที่ปิดอยู่ "+(+b.dataset.i+1))});const a=document.querySelector(`.ansl[data-c="${CSS.escape(c.id)}"]`);if(a)a.innerHTML=ansList(c)}
 function renderStudy(){
   const all=cards();if(!all.length)return `<div class="card empty">ไม่มีการ์ดในโฟลเดอร์ที่เลือก</div>`;
   const im=all.filter(isImg),tx=all.filter(c=>!isImg(c));
@@ -645,24 +652,27 @@ function bindStudy(){
   $("#goEdit")&&($("#goEdit").onclick=()=>{ui.tab="edit";saveUi();render()});
   const ts=$("#txtSec");if(ts)ts.ontoggle=()=>{st.txtOpen=ts.open};if(ts&&st.txtOpen)ts.open=true;
   document.querySelectorAll(".fig .occ, .fig .rg, .fig .plb").forEach(b=>b.onclick=()=>{const id=b.closest(".fig").dataset.c,c=cards().find(x=>x.id===id),arr=st.cov[id];if(!c||!arr)return;arr[+b.dataset.i]=!arr[+b.dataset.i];paint(c)});
-  $("#fsB")&&($("#fsB").onclick=toggleFs);
+  clk("#fsB",toggleFs);
   document.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{st.si=+b.dataset.fs;toggleFs()});
-  $("#sPrev")&&($("#sPrev").onclick=()=>{st.si--;render()});$("#sNext")&&($("#sNext").onclick=()=>{st.si++;render()});
+  clk("#sPrev",()=>{st.si--;render()});clk("#sNext",()=>{st.si++;render()});
   bindZoom();
 }
 /* ---------- Quiz ---------- */
 /* โหมด Quiz: "mix" สุ่มจุดจากทุกรูปสลับกันทุกข้อ, "card" ทีละรูป ตอบครบทุกจุดในรูปนั้นก่อน แล้วดูสรุปของรูปนั้น */
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const lbKey=u=>{const b=u.c.type==="occlusion"&&u.c.boxes[u.i];return b&&b.lb?(b.lb.length+":"+b.lb):"~"+String(u.i).padStart(4,"0")};
+const byLb=(arr,key)=>arr.map(x=>[key(x),x]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1]);
+const clk=(sel,fn)=>{const e=$(sel);if(e)e.onclick=fn};
 function startQuiz(all){
   let us=qcards().flatMap(units).filter(u=>all||isDue(u));const mode=ui.qm==="card"?"card":"mix";
   if(mode==="card"){const g=new Map();us.forEach(u=>{if(!g.has(u.c.id))g.set(u.c.id,[]);g.get(u.c.id).push(u)});
-    us=shuf([...g.values()]).flatMap(x=>x.sort((a,b)=>lbKey(a)<lbKey(b)?-1:lbKey(a)>lbKey(b)?1:0))}
+    us=shuf([...g.values()]).flatMap(x=>byLb(x,lbKey))}
   else shuf(us);
+  if(st.zm)for(const k in st.zm)if(k[0]==="q")delete st.zm[k];
   st.quiz={q:us,n:us.length,i:0,rev:false,typed:"",ok:0,bad:0,all,mode};render();
 }
 const gEnd=q=>{const id=q.q[q.i].c.id;let j=q.i+1;while(j<q.q.length&&q.q[j].c.id===id)j++;return j};
-function renderSum(q){const s=q.sum,c=s.c,ks=Object.keys(s.r).map(Number).sort((a,b)=>{const x=lbKey({c,i:a}),y=lbKey({c,i:b});return x<y?-1:x>y?1:0}),CL={1:"sg",2:"sr",3:"sy"};
+function renderSum(q){const s=q.sum,c=s.c,ks=byLb(Object.keys(s.r).map(Number),i=>lbKey({c,i})),CL={1:"sg",2:"sr",3:"sy"};
   const n={1:0,2:0,3:0};ks.forEach(i=>n[s.r[i].k]++);
   const ids=[...new Set(q.q.map(u=>u.c.id))],ci=ids.indexOf(c.id),last=q.i>=q.q.length,fs=fsOn();
   const rows=ks.map(i=>{const b=c.boxes[i],r=s.r[i];return `<div class="srow ${CL[r.k]}"><span class="sic">${r.k===1?"✓":r.k===2?"✗":"↻"}</span>${b.k==="pin"&&b.lb?`<b>${esc(b.lb)}.</b>`:b.k==="pin"?`<span class="dot" style="background:${esc(b.col||"#999")}"></span>`:""}<b>${esc(b.ans)}</b>${r.t?`<small>คุณตอบ: ${esc(r.t)}${r.lv?" ("+{g:"ถูก",y:"เกือบถูก",r:"ผิด"}[r.lv]+")":""}</small>`:""}</div>`}).join("");
@@ -703,12 +713,12 @@ function bindQuiz(){
   $("#incTxt")&&($("#incTxt").onchange=e=>{ui.txt=e.target.checked;saveUi();render()});
   $("#go")&&($("#go").onclick=()=>startQuiz(false));$("#goAll")&&($("#goAll").onclick=()=>startQuiz(true));$("#done")&&($("#done").onclick=()=>{st.quiz=null;render()});
   document.querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{ui.qm=b.dataset.qm;saveUi();render()});
-  if(q&&q.sum){$("#fsB")&&($("#fsB").onclick=toggleFs);$("#nextImg").onclick=()=>{q.sum=null;render()};bindZoom();return}
+  clk("#fsB",toggleFs);
+  if(q&&q.sum){clk("#nextImg",()=>{q.sum=null;render()});bindZoom();return}
   if(!q||q.i>=q.q.length)return;
-  const t=$("#typed");if(t){t.focus();t.oninput=()=>q.typed=t.value;t.onkeydown=e=>{if(e.key==="Enter"){q.typed=t.value;q.rev=true;render()}}}
+  const t=$("#typed");if(t){if(!TOUCH)t.focus();t.oninput=()=>q.typed=t.value;t.onkeydown=e=>{if(e.key==="Enter"){q.typed=t.value;q.rev=true;render()}}}
   $("#rev")&&($("#rev").onclick=()=>{q.typed=t?t.value:"";q.rev=true;render()});
-  $("#fsB")&&($("#fsB").onclick=toggleFs);
-  $("#good")&&($("#good").onclick=()=>gradeQ(1));$("#bad")&&($("#bad").onclick=()=>gradeQ(2));$("#again")&&($("#again").onclick=()=>gradeQ(3));
+  clk("#good",()=>gradeQ(1));clk("#bad",()=>gradeQ(2));clk("#again",()=>gradeQ(3));
   bindZoom();
 }
 /* 1 = รู้แล้ว: เลื่อนรอบทวนห่างขึ้น
@@ -725,14 +735,18 @@ function gradeQ(k){const q=st.quiz;if(!q||q.i>=q.q.length||!q.rev||q.sum)return;
   q.i++;q.rev=false;q.typed="";
   if(cm&&q.cr&&(q.i>=q.q.length||q.q[q.i].c.id!==q.cr.id)){if(isImg(q.cr.c)&&Object.keys(q.cr.r).length>1)q.sum=q.cr;q.cr=null}
   render()}
-/* เต็มจอ: ใช้ Fullscreen API ถ้าเบราว์เซอร์รองรับ (iPhone ไม่รองรับ จะใช้โหมดเต็มหน้าแทน) */
-function toggleFs(){const m=$("#main"),on=document.fullscreenElement||document.webkitFullscreenElement;
-  if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
-  if(m.classList.contains("fsq")){m.classList.remove("fsq");render();return}
-  m.classList.add("fsq");const rq=m.requestFullscreen||m.webkitRequestFullscreen;
+/* เต็มจอ: ใช้ Fullscreen API ถ้ามี (ยกเว้น iPad/iPhone ที่ใช้แบบเต็มหน้า) */
+function toggleFs(){
+  if(realFs()){exitReal();return} // ตัวฟัง fullscreenchange ปิด fsq ให้
+  const on=!$("#main").classList.contains("fsq");setFs(on);
+  const m=$("#main"),rq=on&&!IOS&&(m.requestFullscreen||m.webkitRequestFullscreen);
   if(rq){try{const r=rq.call(m);if(r&&r.catch)r.catch(()=>0)}catch(e){}}
   render()}
-["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)){const m=$("#main");if(m.classList.contains("fsq")){m.classList.remove("fsq");render()}}}));
+/* ออกจากเต็มจอจริง (Esc, ปุ่มของเบราว์เซอร์) ให้ออกจากแบบเต็มหน้าด้วย แต่ไม่สนเหตุการณ์ที่ไม่ได้มาจากหน้านี้ เช่นวิดีโอ */
+let fsWasReal=false;
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{
+  if(realFs()){fsWasReal=realFs()===$("#main");return}
+  if(fsWasReal&&$("#main").classList.contains("fsq")){setFs(false);render()}fsWasReal=false}));
 /* คีย์ลัดตอนทวน: 1/2/3 หลังเปิดเฉลย, Enter/Space เปิดเฉลย, F เต็มจอ, Esc ออกจากเต็มหน้า, + − 0 ซูมรูป, ← → เปลี่ยนการ์ดตอน Study เต็มจอ
    ไม่ทำงานตอนกำลังพิมพ์ในช่อง */
 addEventListener("keydown",e=>{
@@ -740,17 +754,18 @@ addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;
   const q=st.quiz,m=$("#main");
-  if(e.key==="Escape"&&m.classList.contains("fsq")&&!document.fullscreenElement){m.classList.remove("fsq");render();return}
+  if(e.key==="Escape"&&m.classList.contains("fsq")&&!realFs()){setFs(false);render();return}
   const zk={"+":1.6,"=":1.6,"-":1/1.6,"0":0}[e.key];
   if(zk!==undefined&&(ui.tab==="quiz"||fsOn())){if(zoomKey(zk))e.preventDefault();return}
   if(e.repeat)return;
+  const F=e.key==="f"||e.key==="F";
   if(ui.tab==="study"){if(!cards().some(isImg))return;
-    if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFs();return}
+    if(F){e.preventDefault();toggleFs();return}
     if(fsOn()&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();st.si=(st.si||0)+(e.key==="ArrowRight"?1:-1);render()}
     return}
-  if(q&&q.sum){if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFs()}else if((e.key==="Enter"||e.key===" ")&&!/^(BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();q.sum=null;render()}return}
+  if(q&&q.sum){if(F){e.preventDefault();toggleFs()}else if((e.key==="Enter"||e.key===" ")&&!/^(BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();q.sum=null;render()}return}
   if(!q||q.i>=q.q.length)return;
-  if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFs();return}
+  if(F){e.preventDefault();toggleFs();return}
   if(q.rev){const k={"1":1,"2":2,"3":3}[e.key];if(k){e.preventDefault();gradeQ(k)}return}
   if((e.key==="Enter"||e.key===" ")&&!/^(BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();q.rev=true;render()}
 });
@@ -1290,18 +1305,7 @@ async function refreshPdf(){
    เก็บรหัสไฟล์ไว้ที่ d.pdf.drive ซึ่งซิงก์ไปกับเด็ค เครื่องอื่นกด "ดึงจาก Google Drive" ได้เลย */
 const DRV="https://www.googleapis.com",DID=/^[\w-]{10,200}$/;
 /* แปลงคำตอบ error ของ Drive เป็นข้อความไทยที่บอกสาเหตุจริง (เดิมขึ้นแค่ HTTP 403 ซึ่งมีได้หลายสาเหตุ) */
-async function drvFail(r,what){
-  let j=null;try{j=await r.json()}catch(e){}
-  const e=(j&&j.error)||{},rs=[...(e.errors||[]).map(x=>x&&x.reason),...(e.details||[]).map(x=>x&&x.reason)].filter(Boolean),has=(...k)=>k.some(x=>rs.includes(x));
-  console.warn("drive",r.status,j);let m;
-  if(r.status===401){SK.driveReset&&SK.driveReset();m="สิทธิ์ Google Drive หมดอายุแล้ว กดอีกครั้งเพื่อขอใหม่"}
-  else if(has("SERVICE_DISABLED","accessNotConfigured")||/has not been used|is disabled/i.test(e.message||""))m="ยังไม่ได้เปิด Google Drive API ในโปรเจกต์ Firebase ของเว็บนี้ เจ้าของเว็บต้องเปิดใน Google Cloud Console ก่อน (เปิดแล้วรอ 2 ถึง 5 นาที)";
-  else if(has("insufficientPermissions","ACCESS_TOKEN_SCOPE_INSUFFICIENT","insufficientScopes")){SK.driveReset&&SK.driveReset(true);m="ยังไม่ได้อนุญาตให้ใช้ Google Drive กดอีกครั้ง แล้วติ๊กช่อง Google ไดรฟ์ในหน้าต่างของ Google ด้วย"}
-  else if(has("storageQuotaExceeded","quotaExceeded"))m="พื้นที่ Google Drive ของบัญชีนี้เต็ม";
-  else if(has("rateLimitExceeded","userRateLimitExceeded","RATE_LIMIT_EXCEEDED"))m="ส่งคำขอถี่เกินไป รอสักครู่แล้วลองใหม่";
-  else if(has("domainPolicy"))m="บัญชีองค์กรนี้ปิดการใช้ Google Drive กับแอปภายนอก ลองใช้บัญชี Gmail ส่วนตัว";
-  else m=what+" (HTTP "+r.status+(rs[0]?" "+rs[0]:"")+")";
-  const er=new Error(m);er.code="drive/"+(rs[0]||r.status);return er}
+const drvFail=(r,what)=>SK.driveFail(r,what);
 const isPreview=/-git-.*\.vercel\.app$/.test(location.hostname)||/^[\w-]+-[a-z0-9]{9}-[\w-]+\.vercel\.app$/.test(location.hostname);
 async function driveBackup(d){
   const tok=await SK.driveToken(),H={Authorization:"Bearer "+tok}; // ขอสิทธิ์ก่อน ให้ popup เปิดทันทีที่กด
@@ -1309,12 +1313,11 @@ async function driveBackup(d){
   const map=jl("sk.drivefp",{});let id=DID.test(map[d.pdf.fp]||"")?map[d.pdf.fp]:"";
   if(id){const c=await fetch(`${DRV}/drive/v3/files/${id}?fields=id,trashed`,{headers:H});if(!c.ok||(await c.json()).trashed)id=""}
   if(!id){const meta={name:d.pdf.name||"lecture.pdf",mimeType:"application/pdf",description:"สำรองจาก Study Kit"};
-    try{meta.parents=[await driveDir(H)]}catch(e){if(/^drive\/(401|SERVICE_DISABLED|accessNotConfigured|insufficient|ACCESS_TOKEN)/.test(e.code||""))throw e}
+    const dir=await dirSoft(H);if(dir)meta.parents=[dir];
     const s0=await fetch(`${DRV}/upload/drive/v3/files?uploadType=resumable&fields=id`,{method:"POST",headers:{...H,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":"application/pdf"},body:JSON.stringify(meta)});
     if(!s0.ok)throw await drvFail(s0,"เริ่มอัปโหลดไม่ได้");const loc=s0.headers.get("Location");let u;
     if(loc)u=await fetch(loc,{method:"PUT",headers:{"Content-Type":"application/pdf"},body:rec.data});
-    else{const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",new Blob([rec.data],{type:"application/pdf"}));
-      u=await fetch(`${DRV}/upload/drive/v3/files?uploadType=multipart&fields=id`,{method:"POST",headers:H,body:fd})}
+    else u=await upMulti(H,meta,rec.data);
     if(!u.ok)throw await drvFail(u,"อัปโหลดไม่สำเร็จ");id=(await u.json()).id;
     map[d.pdf.fp]=id;js("sk.drivefp",map)}
   d.pdf.drive=id;saveDecks(d);return id}
@@ -1336,6 +1339,10 @@ async function picState(d){
   return st.pics={k,up,miss,lost};
 }
 const picsOf=d=>st.pics&&st.pics.k.startsWith(d.id+":")?st.pics:{up:[],miss:[],lost:[]};
+/* โฟลเดอร์ไม่สำคัญ (สร้างไม่ได้ก็อัปโหลดไว้ที่หน้าแรกของ Drive) ยกเว้นปัญหาสิทธิ์หรือ API ที่อัปโหลดต่อไปก็ไม่ผ่าน */
+async function dirSoft(H){try{return await driveDir(H)}catch(e){if(/^drive\/(401|SERVICE_DISABLED|accessNotConfigured|insufficient|ACCESS_TOKEN)/.test(e.code||""))throw e;return null}}
+function upMulti(H,meta,data){const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",new Blob([data],{type:meta.mimeType}));
+  return fetch(`${DRV}/upload/drive/v3/files?uploadType=multipart&fields=id`,{method:"POST",headers:H,body:fd})}
 async function driveDir(H){
   let id=localStorage.getItem("sk.drivedir")||"";
   if(DID.test(id)){const c=await fetch(`${DRV}/drive/v3/files/${id}?fields=id,trashed`,{headers:H});if(c.ok&&!(await c.json()).trashed)return id}
@@ -1355,24 +1362,24 @@ async function shrinkPic(b){ // รูปเล็กอยู่แล้ว (�
   catch(e){return b}finally{URL.revokeObjectURL(u)}}
 async function drivePics(d,tok,onProg){
   const H={Authorization:"Bearer "+tok},refs=(await picState(d)).up;if(!refs.length)return 0;
-  let dir=null;try{dir=await driveDir(H)}catch(e){if(/^drive\/(401|SERVICE_DISABLED|accessNotConfigured|insufficient|ACCESS_TOKEN)/.test(e.code||""))throw e}
+  const dir=await dirSoft(H);
   const ext=t=>t==="image/png"?".png":t==="image/webp"?".webp":".jpg";let n=0;
   try{for(const r of refs){if(onProg)onProg(n+1,refs.length);
       const b0=await DB.get("imgs",r).catch(()=>null);if(!b0)continue;
       const b=await shrinkPic(b0),ty=/^image\/(jpeg|png|webp|gif)$/.test(b.type)?b.type:"image/jpeg";
       const meta={name:String(d.name||"deck").slice(0,60)+" "+r.slice(4)+ext(ty),mimeType:ty,description:"รูปการ์ดสำรองจาก Study Kit"};if(dir)meta.parents=[dir];
-      const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",new Blob([b],{type:ty}));
-      const u=await fetch(`${DRV}/upload/drive/v3/files?uploadType=multipart&fields=id`,{method:"POST",headers:H,body:fd});
+      const u=await upMulti(H,meta,b);
       if(!u.ok)throw await drvFail(u,"อัปโหลดรูปไม่สำเร็จ");
       const id=(await u.json()).id;if(DID.test(id||"")){(d.pics=d.pics||{})[r]=id;n++}}}
   finally{if(n)saveDecks(d);st.pics=null}
   return n}
 async function fetchPics(d,tok,onProg){
-  const H={Authorization:"Bearer "+tok},refs=(await picState(d)).miss;let n=0,bad=0;
-  for(const r of refs){if(onProg)onProg(n+bad+1,refs.length);
-    try{const x=await fetch(`${DRV}/drive/v3/files/${d.pics[r]}?alt=media`,{headers:H});if(!x.ok){bad++;continue}
-      const b=await x.blob();if(!/^image\//.test(b.type)||!b.size){bad++;continue}
-      await DB.put("imgs",r,b);URLS.delete(r);n++}catch(e){bad++}}
+  const H={Authorization:"Bearer "+tok},refs=(await picState(d)).miss.slice();let n=0,bad=0;
+  const one=async r=>{try{const x=await fetch(`${DRV}/drive/v3/files/${d.pics[r]}?alt=media`,{headers:H});if(!x.ok)return bad++;
+      const b=await x.blob();if(!/^image\//.test(b.type)||!b.size)return bad++;
+      await DB.put("imgs",r,b);URLS.delete(r);n++}catch(e){bad++}};
+  const k=refs.length,work=async()=>{for(let r;(r=refs.shift());){if(onProg)onProg(n+bad+1,k);await one(r)}}; // ดึงพร้อมกันทีละ 4 รูป
+  await Promise.all(Array.from({length:Math.min(4,k)},work));
   st.pics=null;return{n,bad}}
 const picBusy=new Set();
 async function autoPics(d){ // เงียบๆ: ใช้เฉพาะสิทธิ์ที่ได้มาแล้วในรอบนี้ ไม่เปิดหน้าต่างขออนุญาตเอง
@@ -1630,6 +1637,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ui.tab=t.dataset.t;s
 function render(){
   const inDeck=ui.view==="deck"&&decks.some(d=>d.id===ui.deck);
   $("#libView").hidden=inDeck;$("#deckView").hidden=!inDeck;
+  if(!inDeck||ui.tab==="edit"){if(realFs())exitReal();if($("#main").classList.contains("fsq"))setFs(false)}
   if(!inDeck){renderLib();return}
   renderCrumb();
   document.querySelector(".layout").classList.toggle("solo",ui.tab==="edit");
