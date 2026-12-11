@@ -200,6 +200,21 @@ input[type=search]{border:1.5px solid var(--bd);border-radius:10px;padding:7px 1
 kbd{font:600 11px system-ui,sans-serif;background:var(--card);border-radius:5px;padding:1px 5px;box-shadow:0 0 0 1px var(--bd),0 1px 0 1px var(--bd);color:var(--ink)}
 .ix.colp{position:relative;cursor:pointer}.ix.colp span{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--bd)}
 .ix.colp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
+.plw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.plw line{stroke:#f4e3b5;stroke-width:2.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.75))}.plw line.dim{opacity:.45}
+.plb{position:absolute;transform:translate(-50%,-50%);width:clamp(22px,4.2%,44px);aspect-ratio:1;border-radius:50%;background:#fde7a8;color:#1c2b3a;border:2.5px solid #1c2b3a;box-shadow:0 0 0 2px #fff;font:700 clamp(12px,1.6vw,20px)/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer}
+.plb.act{background:#fff3c4;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pink)}.plb.dim{opacity:.6}.plb.open{background:#dfeedd}
+.pq .lt{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fde7a8;color:#1c2b3a;border:2px solid #1c2b3a;font-weight:700}
+.res{font-weight:600;border-radius:10px;padding:8px 12px;margin-top:8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.res small{font-weight:400}
+.res.g{background:#e3f4e4;color:#1b5e20}.res.y{background:#fff4c2;color:#7a5600}.res.r{background:#fde4e9;color:#b0003a}
+.ans.g{box-shadow:inset 0 0 0 2px #2e7d32}.ans.y{box-shadow:inset 0 0 0 2px #c99a00}.ans.r{box-shadow:inset 0 0 0 2px var(--pink)}
+.btn.ag{background:#c99a00}.btn kbd{font:600 11px system-ui,sans-serif;background:rgba(255,255,255,.25);border-radius:5px;padding:1px 6px}
+.qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.qtop .sp{flex:1}
+.qwrap{display:block}
+#main.fsq{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:18px 22px;max-width:none;margin:0}
+#main:fullscreen{background:var(--bg);overflow:auto;padding:18px 22px}
+#main.fsq>.card{min-height:calc(100% - 4px);box-sizing:border-box}
+@media(min-width:900px){#main.fsq .qwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:22px;align-items:start}#main.fsq .qside{position:sticky;top:0}}
+#main.fsq .qfig .fig{max-width:none;width:min(100%,calc((100vh - 150px) * var(--ar,1.4)));margin:6px auto}
 </style>
 </head><body><div class="wrap">
 <h1>Flashcards <span class="mk">จากสไลด์</span></h1>
@@ -252,7 +267,7 @@ kbd{font:600 11px system-ui,sans-serif;background:var(--card);border-radius:5px;
       <ol class="sub"><li>กด "คัดลอกคำสั่ง" แล้วไปวางใน Claude พร้อมแนบไฟล์สไลด์ PDF</li><li>Claude จะตอบกลับมาเป็นข้อความยาวๆ ให้คัดลอกทั้งหมด</li><li>กลับมาวางในช่องข้างล่าง แล้วกด "ตรวจสอบ"</li></ol>
       <fieldset class="pk"><legend>อยากได้การ์ดแบบไหน (เลือกได้หลายแบบ)</legend>
         <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="img"><span><b>การ์ดรูป ซ่อน label บนสไลด์</b><i>แบบ Lec 2 ต้องใช้แชท Claude ที่รันโค้ดได้ (เปิด code execution) เพราะพิกัดต้องอ่านจากไฟล์ PDF</i></span></label>
-        <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="pin"><span><b>การ์ดหมุดจากรูปถ่าย / ใบงานแล็บ</b><i>รูปโมเดลหรือชิ้นเนื้อที่ปักหมุดสี + ใบงานบอกว่าสีไหนคืออะไร ต้องใช้แชทที่รันโค้ดได้ (OCR + หาหมุดด้วยโค้ด) ถามว่า "หมุดสีนี้คืออะไร"</i></span></label>
+        <label style="grid-column:1/-1"><input type="checkbox" name="ty" value="pin"><span><b>การ์ดหมุดจากรูปถ่าย / ใบงานแล็บ</b><i>รูปโมเดลหรือชิ้นเนื้อที่ปักหมุด แนบได้หลายรูปพร้อมกัน ใบงานหรือเฉลยมีหรือไม่มีก็ได้ หมุดแต่ละอันได้ป้าย A, B, C แล้วถามว่า "จุด A คือโครงสร้างอะไร" ต้องใช้แชทที่รันโค้ดได้ (เปิด Code execution) แนะนำโมเดล Opus</i></span></label>
         <label><input type="checkbox" name="ty" value="why" checked><span><b>ทำไม / กลไก</b><i>ทำไม X ถึงทำให้เกิด Y</i></span></label>
         <label><input type="checkbox" name="ty" value="clin" checked><span><b>ถ้าเกิด… / เคสคลินิก</b><i>รอยโรคตรงนี้ คนไข้จะมีอาการอะไร</i></span></label>
         <label><input type="checkbox" name="ty" value="cmp" checked><span><b>เปรียบเทียบ</b><i>A ต่างจาก B ยังไง</i></span></label>
@@ -367,6 +382,24 @@ if(window.SK)SK.onUser(async u=>{if(u){try{mergeProg(await SK.load("flash-prog")
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9ก-๙]/g,"");
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 const close=(t,a)=>{t=norm(t);a=norm(a);if(!t)return false;return lev(t,a)<=Math.max(1,Math.floor(a.length*.2))};
+/* ตรวจคำตอบ 3 ระดับ: ไม่สนตัวพิมพ์ใหญ่เล็ก ช่องว่าง และเครื่องหมาย
+   g = ตรงทุกตัว, y = เกือบถูก (พิมพ์ผิดเล็กน้อย), r = ผิด
+   คำตอบที่มีชื่อเรียกอื่นในวงเล็บหรือคั่นด้วย / , หรือ ใช้ได้ทุกชื่อ */
+const ALMOST=.85;
+function ansAlts(a){const s=String(a||"");const parts=s.split(/[\/,;()]|\bor\b|หรือ/i).map(x=>x.trim()).filter(Boolean);return[s,s.replace(/\([^)]*\)/g," "),...parts]}
+// คู่คำที่สะกดคล้ายแต่เป็นคนละโครงสร้าง ถ้าสลับกันถือว่าผิด ไม่ใช่สะกดผิด
+const OPP=[["superior","inferior"],["medial","lateral"],["anterior","posterior"],["dorsal","ventral"],["rostral","caudal"],["pre","post"],["internal","external"],["afferent","efferent"],["sensory","motor"],["left","right"],["major","minor"],["greater","lesser"],["ascending","descending"],["upper","lower"],["inner","outer"],["proximal","distal"],["deep","superficial"],["sup","inf"],["ant","post"],["med","lat"]];
+const wds=x=>String(x).toLowerCase().split(/[^a-z0-9ก-๙]+/).filter(Boolean);
+const nums=x=>wds(x).filter(w=>/^(\d+|i{1,3}|iv|vi{0,3}|ix|xi{0,2})$/.test(w)).sort().join(",");
+function swapped(t,a){const T=wds(t),A=wds(a),has=(W,p)=>W.some(w=>w.startsWith(p));
+  return OPP.some(([x,y])=>(has(T,x)&&!has(T,y)&&has(A,y)&&!has(A,x))||(has(T,y)&&!has(T,x)&&has(A,x)&&!has(A,y)))||nums(t)!==nums(a)}
+function osa(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>{const r=new Array(n+1).fill(0);r[0]=i;return r});for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function grade3(t,a){const T=norm(t);if(!T)return null;let best={lv:"r",sim:0};
+  for(const alt of ansAlts(a)){const A=norm(alt);if(!A||(A.length<2&&norm(a).length>=2))continue;if(A===T)return{lv:"g",sim:1};
+    const d=osa(T,A),sim=1-d/Math.max(T.length,A.length),lv=(sim>=ALMOST||(d===1&&A.length>=4))&&!swapped(t,alt)?"y":"r";
+    if((lv==="y"&&best.lv!=="y")||(lv===best.lv&&sim>best.sim))best={lv,sim}}
+  return best}
 const safeImg=s=>typeof s==="string"&&(/^pdf:[\w-]+#\d+$/.test(s)||/^data:image\/(png|jpe?g|webp|gif);base64,/.test(s)||/^https?:\/\//.test(s)||/^\/[^\/]/.test(s));
 const pc=v=>(v*100).toFixed(3)+"%";
 /* ---------- รูป: idb:<key> = รูปที่เก็บในเครื่อง, pdf:<fingerprint>#<หน้า> = ดึงจาก PDF ในเครื่อง ---------- */
@@ -376,7 +409,7 @@ const BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 const ASP=new Map(); // อัตราส่วนรูปที่เคยโหลด กันหน้ากระโดดตอน render ใหม่
 const imgAttr=(ref,alt)=>{const a=ASP.get(ref),st=a?` style="aspect-ratio:${a}"`:"",on=` onload="this.naturalWidth>1&&window.__asp&&__asp(this,'${esc(ref)}')"`;
   return isRef(ref)?(URLS.get(ref)?`src="${URLS.get(ref)}" alt="${esc(alt)}"${st}${on}`:`src="${BLANK}" data-ref="${esc(ref)}" alt="${esc(alt)}"${st}${on}`):`src="${esc(ref)}" alt="${esc(alt)}"${st}${on}`};
-window.__asp=(im,ref)=>{if(!ASP.has(ref))ASP.set(ref,im.naturalWidth+"/"+im.naturalHeight)};
+window.__asp=(im,ref)=>{if(!ASP.has(ref))ASP.set(ref,im.naturalWidth+"/"+im.naturalHeight);const f=im.parentElement;if(f&&f.classList.contains("fig"))f.style.setProperty("--ar",(im.naturalWidth/im.naturalHeight).toFixed(4))};
 async function lib(){if(!window.pdfjsLib)await new Promise((r,j)=>{const s=document.createElement("script");s.src="/generator/pdf.min.js";s.onload=r;s.onerror=j;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc="/generator/pdf.worker.min.js";return pdfjsLib}
 async function openPdf(fp){if(DOCS.has(fp))return DOCS.get(fp);const rec=await DB.get("pdfs",fp).catch(()=>null);if(!rec)return null;const L=await lib();const doc=await L.getDocument({data:new Uint8Array(rec.data.slice(0))}).promise;DOCS.set(fp,doc);return doc}
 async function addPdf(file){
@@ -493,10 +526,17 @@ function missing(ref){
   return d;
 }
 function hydrate(){document.querySelectorAll("img[data-ref]").forEach(async im=>{const ref=im.dataset.ref,u=await resolveRef(ref);if(!im.isConnected)return;if(u){im.src=u;im.removeAttribute("data-ref")}else{const f=im.closest(".fig");if(f)f.replaceWith(missing(ref))}})}
+function lbPos(b){const p=b.pts[0],cl=v=>Math.min(.95,Math.max(.05,v));
+  if(Array.isArray(b.lp)&&b.lp.length===2)return[cl(b.lp[0]),cl(b.lp[1])];
+  return[cl(p[0]+(p[0]>.8?-.07:.07)),cl(p[1]+(p[1]<.15?.08:-.08))]}
 function fig(c,fn){ // fn(i)=>{cls,txt}
-  return `<div class="fig" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปสไลด์ "+(c.src||""))}>${(c.boxes||[]).map((b,i)=>{
+  const lines=(c.boxes||[]).map((b,i)=>{if(b.k!=="pin"||!b.lb||!(b.pts||[]).length)return"";const o=fn(i),l=lbPos(b),p=b.pts[0];
+    return `<line class="${o.cls.includes("dim")?"dim":""}" x1="${(p[0]*100).toFixed(2)}" y1="${(p[1]*100).toFixed(2)}" x2="${(l[0]*100).toFixed(2)}" y2="${(l[1]*100).toFixed(2)}"/>`}).join("");
+  return `<div class="fig" data-c="${esc(c.id)}"><img ${imgAttr(c.img,"รูปสไลด์ "+(c.src||""))}>${lines?`<svg class="plw" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`:""}${(c.boxes||[]).map((b,i)=>{
     if(b.k==="fix")return `<div class="fixc" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}"></div>`;
     const o=fn(i),op=o.cls.includes("open");
+    if(b.k==="pin"&&b.lb&&(b.pts||[]).length){const l=lbPos(b),p=b.pts[0];
+      return `<button type="button" class="rg ${o.cls.includes("dim")?"":o.cls}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))};--pc:${esc(b.col||"#999999")}" aria-label="${op?esc(b.ans):"จุด "+esc(b.lb)}"></button><button type="button" class="plb ${o.cls}" data-i="${i}" style="left:${pc(l[0])};top:${pc(l[1])}" aria-label="${op?esc(b.lb+" "+b.ans):"จุด "+esc(b.lb)}">${esc(b.lb)}</button>`}
     if(b.k==="pin")return (b.pts||[]).map(p=>`<button type="button" class="rg ${o.cls}" data-i="${i}" style="left:${pc(p[0])};top:${pc(p[1])};width:${pc(2*(b.r||.02))};--pc:${esc(b.col||"#999999")}" aria-label="${op?esc(b.ans):"หมุดสี"+esc(b.cn||colName(b.col))+" กลุ่ม "+(i+1)}"></button>`).join("");
     return `<button type="button" class="occ ${o.cls}" data-i="${i}" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}" aria-label="${op?esc(b.ans):"ช่องที่ปิดอยู่ "+(i+1)}"></button>`}).join("")}</div>`;
 }
@@ -513,8 +553,8 @@ function txtCard(c){
   if(c.type==="flow")return `<div class="tc">${head}<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+`<div class="st">${esc(s)}</div>`).join("")}</div></div>`;
   return `<div class="tc">${head}<details class="qa"><summary><b>${esc(c.q)}</b><span class="sub"> แตะเพื่อดูคำตอบ</span></summary><div class="ans">${esc(c.a)}</div></details></div>`;
 }
-function ansList(c){const cov=st.cov[c.id]||[];return c.boxes.map((b,i)=>cov[i]||b.k==="fix"?"":`<div>${b.k==="pin"?`<span class="dot" style="background:${esc(b.col||"#999")}"></span>`:""}<b>${esc(b.ans)}</b>${b.why?`: ${esc(b.why)}`:""}</div>`).join("")}
-function paint(c){const cov=st.cov[c.id];document.querySelectorAll(`.fig[data-c="${CSS.escape(c.id)}"] .occ, .fig[data-c="${CSS.escape(c.id)}"] .rg`).forEach(b=>{const o=!cov[+b.dataset.i];b.classList.toggle("open",o);b.setAttribute("aria-label",o?c.boxes[+b.dataset.i].ans:"ช่องที่ปิดอยู่ "+(+b.dataset.i+1))});const a=document.querySelector(`.ansl[data-c="${CSS.escape(c.id)}"]`);if(a)a.innerHTML=ansList(c)}
+function ansList(c){const cov=st.cov[c.id]||[];return c.boxes.map((b,i)=>cov[i]||b.k==="fix"?"":`<div>${b.k==="pin"&&b.lb?`<b>${esc(b.lb)}.</b> `:b.k==="pin"?`<span class="dot" style="background:${esc(b.col||"#999")}"></span>`:""}<b>${esc(b.ans)}</b>${b.why?`: ${esc(b.why)}`:""}</div>`).join("")}
+function paint(c){const cov=st.cov[c.id];document.querySelectorAll(`.fig[data-c="${CSS.escape(c.id)}"] .occ, .fig[data-c="${CSS.escape(c.id)}"] .rg, .fig[data-c="${CSS.escape(c.id)}"] .plb`).forEach(b=>{const o=!cov[+b.dataset.i];b.classList.toggle("open",o);b.setAttribute("aria-label",o?c.boxes[+b.dataset.i].ans:"ช่องที่ปิดอยู่ "+(+b.dataset.i+1))});const a=document.querySelector(`.ansl[data-c="${CSS.escape(c.id)}"]`);if(a)a.innerHTML=ansList(c)}
 function renderStudy(){
   const all=cards();if(!all.length)return `<div class="card empty">ไม่มีการ์ดในโฟลเดอร์ที่เลือก</div>`;
   const im=all.filter(isImg),tx=all.filter(c=>!isImg(c));
@@ -536,7 +576,7 @@ function bindStudy(){
   $("#hideAll")&&($("#hideAll").onclick=()=>set(true));$("#showAll")&&($("#showAll").onclick=()=>set(false));
   $("#goEdit")&&($("#goEdit").onclick=()=>{ui.tab="edit";saveUi();render()});
   const ts=$("#txtSec");if(ts)ts.ontoggle=()=>{st.txtOpen=ts.open};if(ts&&st.txtOpen)ts.open=true;
-  document.querySelectorAll(".fig .occ, .fig .rg").forEach(b=>b.onclick=()=>{const id=b.closest(".fig").dataset.c,c=cards().find(x=>x.id===id),arr=st.cov[id];if(!c||!arr)return;arr[+b.dataset.i]=!arr[+b.dataset.i];paint(c)});
+  document.querySelectorAll(".fig .occ, .fig .rg, .fig .plb").forEach(b=>b.onclick=()=>{const id=b.closest(".fig").dataset.c,c=cards().find(x=>x.id===id),arr=st.cov[id];if(!c||!arr)return;arr[+b.dataset.i]=!arr[+b.dataset.i];paint(c)});
 }
 /* ---------- Quiz ---------- */
 function startQuiz(all){
@@ -549,20 +589,23 @@ function renderQuiz(){
   if(!q){const us=qcards().flatMap(units),due=us.filter(isDue).length,nt=cards().filter(c=>!isImg(c)).length,ni=cards().filter(isImg).length;
     const opt=ni&&nt?`<label class="fo" style="justify-content:center;border:0"><input type="checkbox" id="incTxt" ${ui.txt?"checked":""}><span>รวมการ์ดข้อความด้วย (${nt} ใบ)<small>ปกติทวนเฉพาะการ์ดรูป</small></span></label>`:"";
     return `<div class="card empty"><div style="font-size:18px;color:var(--dark);font-weight:600">${due} ข้อถึงรอบทวน จาก ${us.length} ข้อ</div>${opt}<p>ซ่อนทุก label แล้วทายทีละอัน ตอบถูกจะเว้นรอบห่างขึ้น (1 → 3 → 7 → 21 วัน)</p><div class="row" style="justify-content:center"><button class="btn" id="go" type="button" ${due?"":"disabled"}>เริ่มทวนข้อที่ถึงรอบ</button><button class="btn alt" id="goAll" type="button" ${us.length?"":"disabled"}>ทวนทั้งหมด</button></div></div>`}
-  if(q.i>=q.q.length)return `<div class="card empty"><div style="font-size:20px;color:var(--dark);font-weight:600">จบรอบนี้แล้ว</div><p>รู้ ${q.ok} ข้อ ยังไม่รู้ ${q.bad} ข้อ</p><button class="btn" id="done" type="button">กลับ</button></div>`;
+  if(q.i>=q.q.length)return `<div class="card empty"><div style="font-size:20px;color:var(--dark);font-weight:600">จบรอบนี้แล้ว</div><p>รู้ ${q.ok} ข้อ ยังไม่รู้ ${q.bad} ข้อ${q.again?` ขอดูอีก ${q.again} ครั้ง`:""}</p><button class="btn" id="done" type="button">กลับ</button></div>`;
   const u=q.q[q.i],c=u.c,pct=Math.round(q.i/Math.max(q.n,1)*100);
   let body="",ans="";
   if(c.type==="occlusion"){const b=c.boxes[u.i];
-    body=(b.k==="pin"?`<div class="pq"><span>หมุดสี</span><i class="sw" style="background:${esc(b.col||"#999")}"></i><b>${esc(b.cn||colName(b.col)||"ที่วงไว้")}</b><span>ที่ปักอยู่คืออะไร</span>${b.pts&&b.pts.length>1?`<small>มี ${b.pts.length} หมุดสีนี้ วงไว้ทุกอัน</small>`:""}</div>`:"")+fig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}));
+    body=(b.k==="pin"&&b.lb?`<div class="pq"><span>จุด</span><i class="lt">${esc(b.lb)}</i><span>คือโครงสร้างอะไร</span></div>`:b.k==="pin"?`<div class="pq"><span>หมุดสี</span><i class="sw" style="background:${esc(b.col||"#999")}"></i><b>${esc(b.cn||colName(b.col)||"ที่วงไว้")}</b><span>ที่ปักอยู่คืออะไร</span>${b.pts&&b.pts.length>1?`<small>มี ${b.pts.length} หมุดสีนี้ วงไว้ทุกอัน</small>`:""}</div>`:"")+fig(c,i=>({cls:(i===u.i?(q.rev?"open":"act"):"dim")}));
     ans=`<b>${esc(b.ans)}</b>${b.why?`<div class="sub">${esc(b.why)}</div>`:""}`}
   else if(c.type==="flow"){
     body=`<div class="flow">${c.steps.map((s,i)=>(i?`<div class="ar">↓</div>`:"")+((c.hide&&c.hide.length?c.hide:c.steps.map((_,k)=>k)).includes(i)&&i!==u.i?`<div class="st">${esc(s)}</div>`:(i===u.i?`<div class="st q">${q.rev?esc(s):"?"}</div>`:`<div class="st">${esc(s)}</div>`))).join("")}</div>`;
     ans=`<b>${esc(c.steps[u.i])}</b>`}
   else{body=`<div style="font-size:18px;color:var(--dark);font-weight:600;margin:8px 0">${esc(c.q)}</div>`;ans=esc(c.a)}
-  const typedOk=q.rev&&q.typed&&(c.type==="occlusion"?close(q.typed,c.boxes[u.i].ans):c.type==="flow"?close(q.typed,c.steps[u.i]):false);
-  return `<div class="card"><div class="sub">${q.i+1} / ${q.q.length} <span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}</div><div class="prog"><i style="width:${pct}%"></i></div>${body}
-  ${q.rev?`<div class="ans">${ans}${q.typed&&c.type!=="basic"?`<div class="res ${typedOk?"y":"n"}">คุณตอบ: ${esc(q.typed)} ${typedOk?"✓ ใกล้เคียง":"✗"}</div>`:""}</div><div class="row"><button class="btn no" id="bad" type="button">ยังไม่รู้</button><button class="btn ok" id="good" type="button">รู้แล้ว</button></div>`
-  :`<div class="row" style="margin-top:8px">${c.type!=="basic"?`<input type="text" id="typed" placeholder="พิมพ์คำตอบ (ไม่บังคับ)" autocomplete="off" style="flex:1;min-width:200px">`:""}<button class="btn" id="rev" type="button">เฉลย</button></div>`}</div>`;
+  const g=q.rev&&q.typed&&c.type!=="basic"?grade3(q.typed,c.type==="occlusion"?c.boxes[u.i].ans:c.steps[u.i]):null;
+  const RES={g:["✓ ถูกต้อง",""],y:["≈ เกือบถูก","สะกดผิดนิดหน่อย ดูตัวสะกดที่ถูกด้านบน"],r:["✗ ผิด",""]};
+  const fs=!!(document.fullscreenElement||document.webkitFullscreenElement||$("#main").classList.contains("fsq"));
+  return `<div class="card"><div class="qtop"><span class="sub">${q.i+1} / ${q.q.length}</span><span class="chip pk">${esc(fk(c))}</span>${c.src?`<span class="chip yl">${esc(c.src)}</span>`:""}<span class="sp"></span><button class="btn alt sm" id="fsB" type="button" aria-pressed="${fs}">${fs?"ออกจากเต็มจอ":"เต็มจอ"}</button></div><div class="prog"><i style="width:${pct}%"></i></div>
+  <div class="qwrap"><div class="qfig">${body}</div><div class="qside">
+  ${q.rev?`<div class="ans ${g?g.lv:""}">${ans}${g?`<div class="res ${g.lv}"><span>${RES[g.lv][0]}</span><span>คุณตอบ: ${esc(q.typed)}</span>${RES[g.lv][1]?`<small>${RES[g.lv][1]}</small>`:""}</div>`:""}</div><div class="row"><button class="btn ok" id="good" type="button"><kbd>1</kbd> รู้แล้ว</button><button class="btn no" id="bad" type="button"><kbd>2</kbd> ยังไม่รู้</button><button class="btn ag" id="again" type="button"><kbd>3</kbd> อีกครั้ง</button></div><div class="sub" style="margin-top:6px">กด 1 รู้แล้ว, 2 ยังไม่รู้, 3 ขอดูอีกครั้งในรอบนี้</div>`
+  :`<div class="row" style="margin-top:8px">${c.type!=="basic"?`<input type="text" id="typed" placeholder="พิมพ์คำตอบ (ไม่บังคับ)" autocomplete="off" style="flex:1;min-width:200px">`:""}<button class="btn" id="rev" type="button">เฉลย</button></div>${c.type==="basic"?`<div class="sub" style="margin-top:6px">กด Enter หรือ Space เพื่อดูเฉลย</div>`:""}`}</div></div></div>`;
 }
 function bindQuiz(){
   const q=st.quiz;
@@ -571,12 +614,38 @@ function bindQuiz(){
   if(!q||q.i>=q.q.length)return;
   const t=$("#typed");if(t){t.focus();t.oninput=()=>q.typed=t.value;t.onkeydown=e=>{if(e.key==="Enter"){q.typed=t.value;q.rev=true;render()}}}
   $("#rev")&&($("#rev").onclick=()=>{q.typed=t?t.value:"";q.rev=true;render()});
-  const grade=ok=>{const u=q.q[q.i],p=prog[u.id]||{b:0};
-    if(ok){const b=Math.min((p.b||0)+1,4);prog[u.id]={b,d:addDays(INT[b]),t:Date.now()};q.ok++}
-    else{prog[u.id]={b:0,d:today(),t:Date.now()};q.bad++;q.q.push(u)}
-    js("flash.prog.v1",prog);syncUp();q.i++;q.rev=false;q.typed="";render()};
-  $("#good")&&($("#good").onclick=()=>grade(true));$("#bad")&&($("#bad").onclick=()=>grade(false));
+  $("#fsB")&&($("#fsB").onclick=toggleFs);
+  $("#good")&&($("#good").onclick=()=>gradeQ(1));$("#bad")&&($("#bad").onclick=()=>gradeQ(2));$("#again")&&($("#again").onclick=()=>gradeQ(3));
 }
+/* 1 = รู้แล้ว: เลื่อนรอบทวนห่างขึ้น
+   2 = ยังไม่รู้: กลับไปเริ่มรอบใหม่ ถามซ้ำท้ายรอบนี้
+   3 = อีกครั้ง: ยังไม่ตัดสิน ไม่เปลี่ยนรอบทวน แค่เอากลับมาถามอีกใน 3 ข้อถัดไป */
+function gradeQ(k){const q=st.quiz;if(!q||q.i>=q.q.length||!q.rev)return;const u=q.q[q.i],p=prog[u.id]||{b:0};
+  if(k===1){const b=Math.min((p.b||0)+1,4);prog[u.id]={b,d:addDays(INT[b]),t:Date.now()};q.ok++}
+  else if(k===2){prog[u.id]={b:0,d:today(),t:Date.now()};q.bad++;q.q.push(u)}
+  else{q.again=(q.again||0)+1;q.q.splice(Math.min(q.i+4,q.q.length),0,u)}
+  if(k!==3){js("flash.prog.v1",prog);syncUp()}
+  q.i++;q.rev=false;q.typed="";render()}
+/* เต็มจอ: ใช้ Fullscreen API ถ้าเบราว์เซอร์รองรับ (iPhone ไม่รองรับ จะใช้โหมดเต็มหน้าแทน) */
+function toggleFs(){const m=$("#main"),on=document.fullscreenElement||document.webkitFullscreenElement;
+  if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  if(m.classList.contains("fsq")){m.classList.remove("fsq");render();return}
+  m.classList.add("fsq");const rq=m.requestFullscreen||m.webkitRequestFullscreen;
+  if(rq){try{const r=rq.call(m);if(r&&r.catch)r.catch(()=>0)}catch(e){}}
+  render()}
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)){const m=$("#main");if(m.classList.contains("fsq")){m.classList.remove("fsq");render()}}}));
+/* คีย์ลัดตอนทวน: 1/2/3 หลังเปิดเฉลย, Enter/Space เปิดเฉลย, F เต็มจอ, Esc ออกจากเต็มหน้า ไม่ทำงานตอนกำลังพิมพ์ในช่อง */
+addEventListener("keydown",e=>{
+  if(ui.view!=="deck"||ui.tab!=="quiz"||document.querySelector("dialog[open]"))return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;
+  const q=st.quiz,m=$("#main");
+  if(e.key==="Escape"&&m.classList.contains("fsq")&&!document.fullscreenElement){m.classList.remove("fsq");render();return}
+  if(!q||q.i>=q.q.length)return;
+  if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFs();return}
+  if(q.rev){const k={"1":1,"2":2,"3":3}[e.key];if(k){e.preventDefault();gradeQ(k)}return}
+  if((e.key==="Enter"||e.key===" ")&&!/^(BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();q.rev=true;render()}
+});
 /* ---------- Edit ---------- */
 function renderEdit(){
   const d=cur();
@@ -606,7 +675,7 @@ function renderEdit(){
     const LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const ULK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
     const rows=c.boxes.map((b,i)=>`<div class="er2 ${b.k||""} ${i===sel?"sel":""}" data-row="${i}">
-      <button type="button" class="num ${b.k||""}" data-pick="${i}" ${b.k==="pin"?`style="background:${esc(b.col||"#999")}"`:""} aria-label="เลือกข้อ ${i+1}">${i+1}</button>
+      <button type="button" class="num ${b.k||""}" data-pick="${i}" ${b.k==="pin"?`style="background:${esc(b.col||"#999")}"`:""} aria-label="เลือกข้อ ${i+1}">${b.k==="pin"&&b.lb?esc(b.lb):i+1}</button>
       <div class="fl"><input type="text" data-f="ans" data-i="${i}" value="${esc(b.ans)}" ${b.k==="pin"?'list="nmList"':""} placeholder="${b.k==="pin"?"หมุดสีนี้คืออะไร ("+(b.pts||[]).length+" อัน)":b.k==="fix"?"ข้อความที่ปิดไว้ (ไม่ถูกถาม)":"คำตอบ"}" aria-label="คำตอบข้อ ${i+1}">
       ${b.k==="fix"?"":`<input type="text" class="why" data-f="why" data-i="${i}" value="${esc(b.why||"")}" placeholder="ทำไม / จุดสังเกต (ไม่บังคับ)" aria-label="หมายเหตุข้อ ${i+1}">`}</div>
       <div class="ac">${b.k==="pin"?`<label class="ix colp" title="เปลี่ยนสีหมุด" style="--c:${esc(b.col||"#999")}"><input type="color" data-col="${i}" value="${esc(/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999")}" aria-label="เปลี่ยนสีหมุดกลุ่ม ${i+1}"><span></span></label>`:`<button class="ix" type="button" data-fixt="${i}" title="${b.k==="fix"?"เปลี่ยนเป็นกล่องถาม":"เปลี่ยนเป็นปิดถาวร (ไม่ถาม)"}" aria-label="${b.k==="fix"?"เปลี่ยนข้อ "+(i+1)+" เป็นกล่องถาม":"เปลี่ยนข้อ "+(i+1)+" เป็นปิดถาวร"}">${b.k==="fix"?LK:ULK}</button>`}<button class="ix" type="button" data-del="${i}" aria-label="ลบข้อ ${i+1}">✕</button></div></div>`).join("");
@@ -685,7 +754,8 @@ function pinFields(b){
   if(b.k!=="pin"||!Array.isArray(b.pts))return{};
   const pts=b.pts.filter(p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==="number"&&v>=0&&v<=1)).slice(0,60);
   if(!pts.length)return{};
-  return{k:"pin",pts,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02,col:/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999",...(typeof b.cn==="string"&&b.cn.trim()?{cn:b.cn.trim().slice(0,16)}:{})};
+  return{k:"pin",pts,r:typeof b.r==="number"&&b.r>0&&b.r<.2?b.r:.02,col:/^#[0-9a-f]{6}$/i.test(b.col||"")?b.col:"#999999",...(typeof b.cn==="string"&&b.cn.trim()?{cn:b.cn.trim().slice(0,16)}:{}),
+    ...(typeof b.lb==="string"&&b.lb.trim()?{lb:b.lb.trim().slice(0,3)}:{}),...(Array.isArray(b.lp)&&b.lp.length===2&&b.lp.every(v=>typeof v==="number"&&v>=0&&v<=1)?{lp:b.lp}:{})};
 }
 function pickCol(im,p){const cv=document.createElement("canvas");cv.width=cv.height=7;const g=cv.getContext("2d",{willReadFrequently:true});
   const X=p[0]*im.naturalWidth,Y=p[1]*im.naturalHeight;g.drawImage(im,X-3,Y-3,7,7,0,0,7,7);const d=g.getImageData(0,0,7,7).data;let r=0,gg=0,b=0;
@@ -866,30 +936,43 @@ function buildPrompt(){
   const img=all.includes("img"),pin=all.includes("pin"),ty=all.filter(k=>k!=="img"&&k!=="pin");
   const n=$("#pN").value,en=$("#pL").value==="en";
   const list=ty.map(k=>"- "+PT[k].n+": "+PT[k].r).join("\n");
-  const ex=[...(pin?['    {"id":"p4743","type":"occlusion","folder":["Lab 2 Brain stem"],"src":"IMG_4743","img":"data:image/jpeg;base64,…","boxes":[{"k":"pin","col":"#d32f2f","cn":"แดง","r":0.021,"pts":[[0.4123,0.3345],[0.5871,0.3302]],"ans":"Cerebral peduncle","why":""}]}']:[]),...(img?['    {"id":"p8","type":"occlusion","folder":["Brainstem","ผิวด้านหน้า"],"src":"S8","img":"pdf:lec#8","boxes":[{"x":0.1234,"y":0.2345,"w":0.15,"h":0.03,"ans":"Basilar sulcus","why":""}]}']:[]),...ty.map(k=>"    "+PT[k].ex)].join(",\n");
+  const ex=[...(pin?['    {"id":"p4743","type":"occlusion","folder":["Lab 3 Forebrain"],"src":"IMG_4743","img":"data:image/jpeg;base64,…","boxes":[{"k":"pin","lb":"A","lp":[0.4421,0.0712],"col":"#f4f4f4","r":0.018,"pts":[[0.5806,0.2109]],"ans":"Precentral gyrus","why":""},{"k":"pin","lb":"B","lp":[0.8312,0.0533],"col":"#d32f2f","r":0.018,"pts":[[0.7464,0.0891]],"ans":"Central sulcus","why":""}]}']:[]),...(img?['    {"id":"p8","type":"occlusion","folder":["Brainstem","ผิวด้านหน้า"],"src":"S8","img":"pdf:lec#8","boxes":[{"x":0.1234,"y":0.2345,"w":0.15,"h":0.03,"ans":"Basilar sulcus","why":""}]}']:[]),...ty.map(k=>"    "+PT[k].ex)].join(",\n");
   const mix=ty.length>1?`- กระจายการ์ดให้ครบทุกแบบที่เลือก แต่ให้น้ำหนักตามเนื้อหาของสไลด์ (เช่น สไลด์ที่เป็นเส้นทางเหมาะกับ flow)`:"";
   const PINP=pin?`
-การ์ดหมุดจากรูปถ่าย (type "occlusion" กล่อง k:"pin") ใช้กับรูปถ่ายโมเดล/ชิ้นเนื้อที่ปักหมุดสี และใบงานที่บอกว่าหมุดสีไหน = โครงสร้างอะไร ต้องทำด้วยโค้ดทั้งหมด ห้ามกะตำแหน่งหรือเดาสีจากการดูรูป
-1. แปลงรูปให้เปิดได้ (HEIC: pip install pillow-heif แล้ว ImageOps.exif_transpose เพื่อหมุนรูปให้ตรง) ถ้าเป็น PDF ให้เรนเดอร์หน้าเป็นรูป ข้ามไฟล์วิดีโอ
-2. แยกรูปเป็น 2 ชนิด
-   - ใบงาน/legend: รูปกระดาษที่มีข้อความ ไทยและอังกฤษ เช่น "Gray matter = หมุดสีแดง" ให้ OCR ด้วย Tesseract (pytesseract, lang="tha+eng", ขยายรูปเป็น 2 เท่าและทำ grayscale + threshold ก่อน) แล้วอ่านเป็นคู่ "ชื่อโครงสร้าง → สีหมุด" ถ้า OCR เพี้ยนให้ดูรูปประกอบแล้วแก้เอง และห้ามแต่งชื่อโครงสร้างที่ไม่มีในใบงาน
-   - รูปชิ้นงาน: รูปโมเดลหรือชิ้นเนื้อที่มีหมุด 1 รูป = 1 การ์ด ถ้าใบงานหนึ่งแผ่นใช้กับหลายรูปให้ใช้ legend เดียวกัน
-3. หาหมุดด้วยโค้ด ไม่ใช้ threshold สีตายตัว เพราะรูปมักมืดและสีเพี้ยน
-   - cv2.HoughCircles บนรูปที่ blur แล้ว (ความกว้างรูป ~1600 px, รัศมี 0.75–2.2% ของความกว้าง) หัวหมุดเป็นวงกลมที่ตัดกับพื้นชัดที่สุดในรูป
-   - จำแนกสีจากพื้นที่วงในของวงกลม (HSV) เป็น แดง ส้ม เหลือง เขียว ฟ้า น้ำเงิน ม่วง ชมพู ขาว ลูกปัดสีแดงเข้ม/ม่วงแดงนับเป็นแดง ลูกปัดชมพูอ่อนแบบมุกนับเป็นชมพู ขาวต้องตัดกับพื้นรอบๆ จริง
-   - ตัดวงที่ซ้อนกัน (เก็บวงที่มีสีมากกว่าสีขาว) และจุดสะท้อนแสงเล็กๆ
-   - หมุดที่มีธง/สัญลักษณ์พิเศษตามใบงาน ให้แยกเป็นกลุ่มของมันเองและตั้ง "cn" เป็นชื่อสีพร้อมลักษณะ เช่น "แดงมีธง"
-   - ถ้าโค้ดหาหมุดบางอันไม่เจอ ให้ลิสต์ตำแหน่งโดยประมาณจากรูปกริดที่วาดเส้นไว้ แล้วใช้โค้ด snap เข้าหาวงกลมใกล้สุดและวัดรัศมีหัวหมุดจากพิกเซล
-4. จับคู่สีหมุด → ชื่อโครงสร้างจาก legend แล้วรวมหมุดสีเดียวกันในรูปเดียวเป็น 1 กล่อง
-   {"k":"pin","col":"#d32f2f","cn":"แดง","r":0.021,"pts":[[x,y],[x,y]],"ans":"ชื่อโครงสร้างตาม legend","why":""}
+การ์ดหมุดจากรูปถ่าย (type "occlusion" กล่อง k:"pin") ใช้กับรูปถ่ายโมเดลหรือชิ้นเนื้อที่ปักหมุด ทำงานด้วย Python ในเครื่องรันโค้ดทั้งหมด
+
+ก่อนเริ่ม: นับไฟล์
+0. ลิสต์ไฟล์ที่แนบทั้งหมดด้วยโค้ด (os.listdir ของโฟลเดอร์อัปโหลด) พิมพ์จำนวนและชื่อไฟล์ออกมาก่อนทำอย่างอื่น ทุกไฟล์รูปต้องได้ผลลัพธ์ อย่าเลือกทำแค่บางรูป ประมวลผลทุกรูปในลูปเดียวด้วยสคริปต์ ไม่ใช่ทีละรูปด้วยมือ
+
+1. เปิดรูป: HEIC ใช้ pillow-heif แล้ว ImageOps.exif_transpose ให้รูปตั้งตรง PDF ให้เรนเดอร์ทีละหน้าเป็นรูป ข้ามไฟล์วิดีโอ
+2. แยกชนิดรูป
+   - ใบงาน/เฉลย: กระดาษที่มีข้อความ OCR ด้วย Tesseract (lang="tha+eng" ขยาย 2 เท่า grayscale + threshold) ถ้า OCR เพี้ยนให้ดูรูปแล้วแก้เอง
+   - รูปชิ้นงาน: โมเดลหรือชิ้นเนื้อที่มีหมุด 1 รูป = 1 การ์ด
+3. หาหมุดด้วยโค้ด (ไม่ใช้ threshold สีตายตัว เพราะรูปมักมืดและสีเพี้ยน)
+   - ย่อรูปให้กว้าง ~1600 px แล้ว cv2.HoughCircles บนภาพที่ blur (รัศมี 0.6–2.2% ของความกว้าง) หัวหมุดคือวงกลมที่ตัดกับพื้นชัด
+   - จำแนกสีจากวงในของหัวหมุด (HSV): แดง ส้ม เหลือง เขียว ฟ้า น้ำเงิน ม่วง ชมพู ขาว/มุก ลูกปัดแดงเข้มนับเป็นแดง
+   - ตัดวงซ้อนกันและจุดสะท้อนแสง
+   - วาดผลทับรูปแล้วเปิดดูทุกรูป ถ้ามีหมุดที่โค้ดหาไม่เจอ ให้ดูจากรูปที่ตีเส้นกริด กะตำแหน่งคร่าวๆ แล้วให้โค้ด snap เข้าหาวงกลมที่ใกล้สุดและวัดรัศมีจากพิกเซล ถ้าหาวงไม่เจอจริงๆ ใช้ตำแหน่งที่กะไว้ได้ ห้ามทิ้งหมุด
+
+4. ตั้งคำตอบ เลือกแบบตามเนื้อหา
+   แบบ A ทีละจุด (ค่าเริ่มต้น ใช้เมื่อหมุดสีเดียวกันปักหลายโครงสร้าง หรือใบงานเรียงเป็นลำดับ/ตัวอักษร หรือไม่มีใบงาน)
+   - หมุดแต่ละอัน = 1 กล่อง ติดตัวอักษร A, B, C… เรียงจากบนลงล่าง ซ้ายไปขวา
+     {"k":"pin","lb":"A","lp":[x,y],"col":"#f4f4f4","r":0.018,"pts":[[x,y]],"ans":"Precentral gyrus","why":""}
+   - "lp" คือจุดวางป้ายตัวอักษร (0–1) ให้อยู่บนพื้นว่างหรือขอบรูป ห่างจากหมุดราว 5–10% ของความกว้าง ไม่ทับหมุดอื่นและไม่ทับป้ายอื่น แอปจะลากเส้นจากป้ายไปหาหมุดเอง
+   - ถ้ามีใบงานหรือเฉลย ใช้ชื่อตามนั้น ถ้าไม่มี ให้ระบุโครงสร้างจากตำแหน่งบนรูปด้วยความรู้กายวิภาค แล้วใส่ "why":"AI ระบุจากรูป ตรวจกับชีทก่อนใช้" ถ้าไม่แน่ใจจริงๆ ใส่ชื่อที่น่าจะเป็นที่สุดและบอกในสรุป อย่าข้ามหมุด
+   แบบ B ตามสี (ใช้เมื่อใบงานบอกว่า "สีนี้ = โครงสร้างนี้" และสีเดียวกันหมายถึงโครงสร้างเดียวกันทั้งรูป)
+   - รวมหมุดสีเดียวกันในรูปเดียวเป็น 1 กล่อง: {"k":"pin","col":"#d32f2f","cn":"แดง","r":0.021,"pts":[[x,y],[x,y]],"ans":"ชื่อตาม legend","why":""}
+   - สีที่ไม่มีใน legend ให้เปลี่ยนไปใช้แบบ A กับหมุดสีนั้น ไม่ต้องข้าม
+   ใช้ทั้งสองแบบในเด็คเดียวกันได้ ถ้าไม่แน่ใจให้ใช้แบบ A
    - pts คือจุดกึ่งกลางหัวหมุด (0–1 จากมุมซ้ายบน ทศนิยม 4 ตำแหน่ง) r คือรัศมีหัวหมุดหารความกว้างรูป
-   - col ใช้เลขฐานสิบหกมาตรฐาน ขาว #f4f4f4 แดง #d32f2f ชมพู #f06292 ส้ม #fb8c00 เหลือง #fdd835 เขียว #2e9e5b ฟ้า #4fc3f7 น้ำเงิน #1e40af ม่วง #8e24aa
-   - cn (ไม่บังคับ) คือชื่อสีภาษาไทยที่แสดงในคำถาม ถ้าไม่ใส่แอปจะตั้งชื่อจากสีให้
-   - หมุดที่ไม่มีใน legend หรือสีที่แยกกันไม่ออก ห้ามเดา ให้ข้ามและบอกในสรุป
-5. "img" คือรูปที่ลดเหลือกว้างไม่เกิน 1280 px เป็น JPEG คุณภาพ 72 ในรูป "data:image/jpeg;base64,…" (ไฟล์เด็คไม่ต้องมี "pdf") "src" ชื่อไฟล์รูป เช่น "IMG_4743" และ "folder" เป็นหัวข้อ เช่น ["Lab 2 Brain stem"]
-6. โครงสร้างที่ใบงานบอกว่าไม่ปักหมุดหรือใช้เชือกผูก ไม่มีรูปให้ชี้ ให้ทำเป็นการ์ด basic เช่น "Cauda equina ในแล็บทำเครื่องหมายด้วยอะไร" ตอบ "เชือกผูก"
-7. ก่อนส่ง วาดวงกลมสีตามกลุ่มทับรูปทุกใบแล้วเปิดดูว่าวงอยู่กลางหัวหมุดจริงและชื่อตรงกับ legend แล้วแก้จนตรง
-8. ส่งเป็นไฟล์ .deck.json แยกตามแล็บหรือหัวข้อ แล้วสรุปสั้นๆ ว่าหมุดไหนที่ไม่แน่ใจ (สีกำกวม, หมุดขาวบนถาดสีเงิน, รูปที่ข้ามไป)
+   - col: ขาว #f4f4f4 แดง #d32f2f ชมพู #f06292 ส้ม #fb8c00 เหลือง #fdd835 เขียว #2e9e5b ฟ้า #4fc3f7 น้ำเงิน #1e40af ม่วง #8e24aa
+   - ans เป็นชื่ออังกฤษตามชีท ถ้ามีชื่อเรียกอื่นใส่ในวงเล็บได้ เช่น "Cerebral peduncle (crus cerebri)" แอปตรวจคำตอบรับได้ทั้งสองชื่อ
+   - โครงสร้างที่ใบงานบอกว่าไม่ปักหมุดหรือใช้เชือกผูก ให้ทำเป็นการ์ด basic เช่น "Cauda equina ในแล็บทำเครื่องหมายด้วยอะไร" ตอบ "เชือกผูก"
+
+5. รูปในการ์ด: "img" คือรูปที่ย่อเหลือกว้างไม่เกิน 1024 px เป็น JPEG คุณภาพ 70 ในรูป "data:image/jpeg;base64,…" "src" คือชื่อไฟล์รูป เช่น "IMG_4743" "folder" คือหัวข้อ เช่น ["Lab 3 Forebrain"]
+6. ตรวจ: วาดวงกลมและป้ายตัวอักษรทับรูปทุกใบ เปิดดูว่าวงอยู่กลางหัวหมุดและป้ายไม่ทับกัน แก้จนผ่าน
+7. ส่งไฟล์: เขียน .deck.json ด้วยโค้ด (json.dump ensure_ascii=False) แล้วให้ลิงก์ดาวน์โหลด ห้ามพิมพ์ JSON หรือ base64 ลงในแชท เพราะยาวจนถูกตัดและเหลือการ์ดแค่ไม่กี่ใบ ถ้ามีรูปเกิน 10 รูป แบ่งเป็นหลายไฟล์ ไฟล์ละไม่เกิน 10 รูป (ชื่อ deck ต่อท้าย "ส่วน 1", "ส่วน 2")
+8. สรุปท้ายเป็นตาราง: ชื่อไฟล์ → จำนวนหมุดที่เจอ → จำนวนกล่องในการ์ด (หรือเหตุผลที่ข้าม เช่น ใบงาน/รูปซ้ำ/เบลอ) จำนวนรูปชิ้นงานต้องเท่ากับจำนวนการ์ดรูป ถ้าไม่เท่าให้กลับไปทำรูปที่ขาดก่อนส่ง แล้วลิสต์หมุดที่ไม่แน่ใจ
 `:"";
   const IMG=img?`
 การ์ดรูป (type "occlusion") ต้องทำด้วยโค้ด ห้ามกะพิกัดจากการดูรูป ดูรูปได้เพื่อเช็กผลและแก้ตัวสะกดเท่านั้น
@@ -951,7 +1034,7 @@ ${mix}
 - ${en?"ใช้ภาษาอังกฤษทั้งหมด":"เขียนเป็นภาษาไทย ใช้ศัพท์แพทย์ภาษาอังกฤษตามสไลด์"}
 ${ty.length?`- การ์ดข้อความทำประมาณ ${n} การ์ด`:"- ทำเฉพาะการ์ดรูป"} ข้ามสไลด์ปก สารบัญ และวัตถุประสงค์${img?"":`
 - ไม่ต้องทำการ์ดชนิดรูป ฉันจะทำจากสไลด์ในเว็บเอง`}
-- ถ้าตอบยาวจนถูกตัด ให้หยุดที่การ์ดที่ครบ แล้วปิด ] } ให้ถูกต้อง`;
+${(img||pin)?"- เขียนไฟล์ด้วยโค้ดเสมอ ห้ามพิมพ์ JSON ยาวๆ ลงในแชท":"- ถ้าตอบยาวจนถูกตัด ให้หยุดที่การ์ดที่ครบ แล้วปิด ] } ให้ถูกต้อง"}`;
 }
 function pkSync(){const k=document.querySelectorAll('input[name=ty]:checked').length;$("#cpPrompt").disabled=!k;$("#pkInfo").textContent=k?"":"เลือกอย่างน้อย 1 แบบ";try{localStorage.setItem("sk.pk",JSON.stringify({ty:[...document.querySelectorAll('input[name=ty]:checked')].map(x=>x.value),n:$("#pN").value,l:$("#pL").value}))}catch(e){}}
 try{const v=JSON.parse(localStorage.getItem("sk.pk")||"null");if(v){document.querySelectorAll('input[name=ty]').forEach(x=>x.checked=v.ty.includes(x.value));if(v.n)$("#pN").value=v.n;if(v.l)$("#pL").value=v.l}}catch(e){}
