@@ -94,7 +94,7 @@ dialog textarea{width:100%;min-height:120px;font-size:13px;margin-top:6px}
 .opt{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}.opt ol{margin:6px 0 10px;padding-left:20px}
 .pv{background:var(--tint2);border-radius:14px;padding:14px 16px}.pv h3{margin:0 0 6px;font-size:18px;color:var(--dark)}.pv .ok{color:var(--chip-gr);font-weight:600}.pv .warn{color:var(--red)}
 .banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--yl);color:var(--dark);border-radius:16px;padding:12px 16px;margin:0 0 14px}.banner b{color:var(--dark)}.banner .sub{color:inherit;opacity:.85}
-.banner.drag{outline:3px dashed var(--pink)}
+.banner.soft{background:var(--tint);border:1.5px dashed var(--bd)}.banner.drag{outline:3px dashed var(--pink)}
 .miss{border:2px dashed var(--line);border-radius:12px;padding:16px;margin:6px 0;color:var(--soft);font-size:14px;max-width:760px}
 .miss b{color:var(--dark)}.miss.compact{padding:22px 16px;text-align:center;min-height:120px;display:grid;place-items:center}
 .fig img[data-ref]{min-height:160px;background:#f1f5ff}
@@ -377,7 +377,7 @@ async function pullDecks(){
     syncSt("ซิงก์แล้ว");if(ch)render();doPush();
   }catch(e){syncSt("โหลดจากบัญชีไม่ได้")}
 }
-if(window.SK)SK.onUser(async u=>{if(u){try{mergeProg(await SK.load("flash-prog"));syncUp()}catch(e){}pullDecks()}else{cloudIdx=null;syncSt("")}});
+if(window.SK)SK.onUser(async u=>{try{if(ui.view==="deck")drawBanner()}catch(e){}if(u){try{mergeProg(await SK.load("flash-prog"));syncUp()}catch(e){}pullDecks()}else{cloudIdx=null;syncSt("")}});
 /* ---------- util ---------- */
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9ก-๙]/g,"");
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
@@ -1108,13 +1108,49 @@ async function refreshPdf(){
   if(!(d.pdf.fp in st.pdf))st.pdf[d.pdf.fp]=!!(await DB.get("pdfs",d.pdf.fp).catch(()=>null));
   drawBanner();
 }
+/* PDF อยู่ใน IndexedDB ของเบราว์เซอร์ ซึ่งแยกตามที่อยู่เว็บ ลิงก์ Preview ของ Vercel เครื่องใหม่ หรือมือถือ จึงไม่มีไฟล์
+   ทางแก้: สำรอง PDF ไว้ใน Google Drive ของเจ้าของ (สิทธิ์ drive.file เห็นเฉพาะไฟล์ที่เว็บนี้สร้าง ไม่แชร์ให้ใคร)
+   เก็บรหัสไฟล์ไว้ที่ d.pdf.drive ซึ่งซิงก์ไปกับเด็ค เครื่องอื่นกด "ดึงจาก Google Drive" ได้เลย */
+const DRV="https://www.googleapis.com",DID=/^[\w-]{10,200}$/;
+const isPreview=/-git-.*\.vercel\.app$/.test(location.hostname)||/^[\w-]+-[a-z0-9]{9}-[\w-]+\.vercel\.app$/.test(location.hostname);
+async function driveBackup(d){
+  const tok=await SK.driveToken(),H={Authorization:"Bearer "+tok}; // ขอสิทธิ์ก่อน ให้ popup เปิดทันทีที่กด
+  const rec=await DB.get("pdfs",d.pdf.fp).catch(()=>null);if(!rec)throw new Error("ไม่เจอไฟล์ PDF ในเครื่องนี้");
+  const map=jl("sk.drivefp",{});let id=DID.test(map[d.pdf.fp]||"")?map[d.pdf.fp]:"";
+  if(id){const c=await fetch(`${DRV}/drive/v3/files/${id}?fields=id,trashed`,{headers:H});if(!c.ok||(await c.json()).trashed)id=""}
+  if(!id){const meta={name:d.pdf.name||"lecture.pdf",mimeType:"application/pdf",description:"สำรองจาก Study Kit"};
+    const s0=await fetch(`${DRV}/upload/drive/v3/files?uploadType=resumable&fields=id`,{method:"POST",headers:{...H,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":"application/pdf"},body:JSON.stringify(meta)});
+    if(!s0.ok)throw new Error("เริ่มอัปโหลดไม่ได้ (HTTP "+s0.status+")");const loc=s0.headers.get("Location");let u;
+    if(loc)u=await fetch(loc,{method:"PUT",headers:{"Content-Type":"application/pdf"},body:rec.data});
+    else{const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",new Blob([rec.data],{type:"application/pdf"}));
+      u=await fetch(`${DRV}/upload/drive/v3/files?uploadType=multipart&fields=id`,{method:"POST",headers:H,body:fd})}
+    if(!u.ok)throw new Error("อัปโหลดไม่สำเร็จ (HTTP "+u.status+")");id=(await u.json()).id;
+    map[d.pdf.fp]=id;js("sk.drivefp",map)}
+  d.pdf.drive=id;saveDecks(d);return id}
+async function driveFetch(d){
+  const tok=await SK.driveToken();
+  const r=await fetch(`${DRV}/drive/v3/files/${d.pdf.drive}?alt=media`,{headers:{Authorization:"Bearer "+tok}});
+  if(!r.ok)throw new Error(r.status===404?"ไม่เจอไฟล์ใน Drive (อาจถูกลบไปแล้ว)":"Drive ตอบ HTTP "+r.status);
+  return new File([await r.blob()],d.pdf.name||"lecture.pdf",{type:"application/pdf"})}
+const driveErr=e=>e&&e.code==="auth/popup-closed-by-user"?"ยกเลิกการอนุญาต Google Drive":e&&e.code==="auth/popup-blocked"?"เบราว์เซอร์บล็อกหน้าต่างอนุญาต ลองกดอีกครั้ง":String(e&&e.message||e);
 function drawBanner(){
-  const d=cur(),el=$("#banner");if(!d||!d.pdf||st.pdf[d.pdf.fp]){el.innerHTML="";return}
-  el.innerHTML=`<div class="banner" id="bnr"><div style="flex:1;min-width:220px"><b>ใส่ไฟล์สไลด์ PDF ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง</b><div class="sub">เด็คนี้ใช้รูปจากไฟล์ ${esc(d.pdf.name)}${d.pdf.pages?` (${d.pdf.pages} หน้า)`:""} ไฟล์อยู่ในเครื่องคุณเท่านั้น ไม่ถูกอัปโหลดขึ้นเว็บ</div></div><label class="btn" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" id="bnrPdf" accept="application/pdf" hidden></label></div>`;
+  const d=cur(),el=$("#banner");if(!d||!d.pdf){el.innerHTML="";return}
+  const signed=!!(window.SK&&SK.user);
+  if(st.pdf[d.pdf.fp]){ // มีไฟล์ในเครื่องแล้ว: ชวนสำรองไว้ใน Drive ถ้ายังไม่ได้ทำ
+    if(d.demo||d.pdf.drive||!signed||ui.noDrv&&ui.noDrv[d.id]){el.innerHTML="";return}
+    el.innerHTML=`<div class="banner soft" id="bnr"><div style="flex:1;min-width:220px"><b>อยากให้รูปขึ้นในมือถือหรือเครื่องอื่นด้วยไหม</b><div class="sub">สำรอง ${esc(d.pdf.name)} ไว้ใน Google Drive ของคุณ (ไม่แชร์ให้ใคร) เครื่องอื่นที่ login บัญชีนี้จะดึงไฟล์ได้เลยโดยไม่ต้องหาไฟล์ใหม่</div></div><button class="btn" id="bnrUp" type="button">สำรองไว้ใน Drive</button><button class="btn alt sm" id="bnrNo" type="button">ไม่ต้อง</button></div>`;
+    $("#bnrUp").onclick=async e=>{e.target.disabled=true;e.target.textContent="กำลังอัปโหลด…";
+      try{await driveBackup(d);toast("สำรอง PDF ไว้ใน Google Drive แล้ว");drawBanner()}catch(er){toast("สำรองไม่สำเร็จ: "+driveErr(er),"",null,6000);e.target.disabled=false;e.target.textContent="สำรองไว้ใน Drive"}};
+    $("#bnrNo").onclick=()=>{ui.noDrv=Object.assign({},ui.noDrv,{[d.id]:1});saveUi();drawBanner()};
+    return}
+  const drv=DID.test(d.pdf.drive||"");
+  el.innerHTML=`<div class="banner" id="bnr"><div style="flex:1;min-width:220px"><b>${drv?"ไฟล์สไลด์ของเด็คนี้สำรองไว้ใน Google Drive":"ใส่ไฟล์สไลด์ PDF ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง"}</b><div class="sub">เด็คนี้ใช้รูปจากไฟล์ ${esc(d.pdf.name)}${d.pdf.pages?` (${d.pdf.pages} หน้า)`:""} ${drv?(signed?"กดดึงไฟล์ครั้งเดียว รูปทุกการ์ดจะขึ้นเอง":"login ก่อนแล้วกดดึงไฟล์"):"ไฟล์เก็บในเบราว์เซอร์ของแต่ละเว็บ แต่ละเครื่องแยกกัน"}${isPreview?" ลิงก์ทดลอง (Preview) นับเป็นเว็บคนละที่อยู่กับเว็บจริง จึงยังไม่เห็นไฟล์ที่ใส่ไว้ในเว็บจริง":""}</div></div>${drv&&signed?`<button class="btn" id="bnrDrv" type="button">ดึงจาก Google Drive</button>`:""}<label class="btn ${drv&&signed?"alt":""}" style="cursor:pointer">เลือกไฟล์ PDF<input type="file" id="bnrPdf" accept="application/pdf" hidden></label></div>`;
   const b=$("#bnr");
   b.addEventListener("dragover",e=>{e.preventDefault();b.classList.add("drag")});b.addEventListener("dragleave",()=>b.classList.remove("drag"));
   b.addEventListener("drop",e=>{e.preventDefault();b.classList.remove("drag");attachPdf(e.dataTransfer.files[0])});
   $("#bnrPdf").onchange=e=>{attachPdf(e.target.files[0]);e.target.value=""};
+  $("#bnrDrv")&&($("#bnrDrv").onclick=async e=>{e.target.disabled=true;e.target.textContent="กำลังดึงไฟล์…";
+    try{await attachPdf(await driveFetch(d))}catch(er){toast("ดึงจาก Drive ไม่ได้: "+driveErr(er)+" ลองเลือกไฟล์ PDF เองแทน","",null,7000);e.target.disabled=false;e.target.textContent="ดึงจาก Google Drive"}});
 }
 async function attachPdf(f){
   const d=cur();if(!f||!d||!d.pdf)return;

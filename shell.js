@@ -97,7 +97,7 @@
 
     panel = document.createElement("div");
     panel.id = "sk-set"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "ตั้งค่า");
-    panel.innerHTML = "<h2>ตั้งค่า</h2><div class=\"sk-seg\" role=\"group\" aria-label=\"ธีม\">" +
+    panel.innerHTML = "<h2>ตั้งค่า</h2><h3>โปรไฟล์</h3><div id=\"sk-prof\"><p class=\"sk-pf-off\">กำลังโหลด…</p></div><h3>ธีม</h3><div class=\"sk-seg\" role=\"group\" aria-label=\"ธีม\">" +
       THEMES.map(function (t) { return '<button type="button" data-th="' + t[0] + '" aria-pressed="false"><span class="sk-sw" style="' + t[2] + '"></span>' + t[1] + "</button>"; }).join("") +
       "</div><p>ธีมครีมคือค่าเริ่มต้น เปลี่ยนแล้วจำไว้ในเครื่องนี้</p>";
     document.body.insertBefore(panel, nav.nextSibling);
